@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bookmark, Pencil, Trash2 } from "lucide-react";
+import { Bookmark, Pencil, QrCode, Trash2 } from "lucide-react";
 import { encode, type State } from "./model";
 import Transfer from "./transfer";
+import { QRDialog } from "./qr";
+import { keys } from "./transfer-model";
 import {
   maxName,
   readLibrary,
@@ -50,6 +52,7 @@ export function DeviceSave<T>({
   const [raw, setRaw] = useState<string | null>();
   const ready = raw !== undefined;
   const [name, setName] = useState("");
+  const [qr, showQR] = useState<Entry | null>(null);
   const [edit, setEdit] = useState<Edit | null>(null);
   const [feedback, report] = useState("");
   const [expanded, expand] = useState(false);
@@ -74,7 +77,12 @@ export function DeviceSave<T>({
     }
     refresh();
     window.addEventListener("storage", refresh);
-    return () => window.removeEventListener("storage", refresh);
+    const localRefresh = () => refresh();
+    window.addEventListener("cbs-saved", localRefresh);
+    return () => {
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("cbs-saved", localRefresh);
+    };
   }, [storageKey]);
 
   useEffect(() => {
@@ -198,8 +206,9 @@ export function DeviceSave<T>({
         </div>
       )}
       <small>
-        Saved in this browser. Move TV and desk lists by file. Photos, AR
-        positions and display calibration are excluded.
+        Saved in this browser. Use the QR icon to open one comparison on
+        another device or Export to move whole lists. Photos, AR positions and
+        display calibration are excluded.
       </small>
       <Transfer
         ready={ready}
@@ -304,6 +313,18 @@ export function DeviceSave<T>({
                     Restore
                   </button>
                   <button
+                    className="qrOpen"
+                    aria-label={"QR code for " + entry.name}
+                    title="Open on another device"
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                      setEdit(null);
+                      showQR(entry);
+                    }}
+                  >
+                    <QrCode />
+                  </button>
+                  <button
                     aria-label={"Rename " + entry.name}
                     title="Rename"
                     onClick={() => {
@@ -329,6 +350,13 @@ export function DeviceSave<T>({
           );
         })}
       </ul>
+      {qr && (
+        <QRDialog
+          entry={qr}
+          kind={storageKey === keys.tv ? "tv" : "desk"}
+          close={() => showQR(null)}
+        />
+      )}
       {entries.length > 3 && (
         <button
           className="showSaved"

@@ -234,7 +234,9 @@ export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
             <p>
               Saved comparisons live in this browser. Exported files contain
               names and settings. Only share them with people you trust.
-              Import reads the file on your device. Shared links exclude names.
+              Import reads the file on your device. Share links exclude names.
+              A QR code contains one comparison and can include its saved name.
+              Anyone who scans the code can read it.
               Photos and display calibration are never part of a comparison
               backup. Advertising and analytics are off.
             </p>

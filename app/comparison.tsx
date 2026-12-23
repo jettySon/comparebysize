@@ -5,6 +5,9 @@ import { standard } from "./studio-model";
 import RoomPanel from "./room";
 import PhotoPanel from "./photo";
 import Saved from "./saved";
+import { QRReceipt } from "./qr";
+import { readQR } from "./qr-model";
+import type { Entry } from "./saved-model";
 import { deskPath } from "./catalog";
 import { changed, signal, observeJourney } from "./usage";
 import {
@@ -236,6 +239,7 @@ export default function Comparison({
   );
   const viewsNav = useRef<HTMLElement>(null);
   const [s, set] = useState(start ?? defaults);
+  const [incoming, receive] = useState<Entry | null>(null);
   const focusRestoredView = useRef(false);
   // Move focus in the restore commit, before another keyboard action can run.
   useLayoutEffect(() => {
@@ -254,7 +258,13 @@ export default function Comparison({
   useEffect(() => lab ? observeJourney() : undefined, [lab]);
   useEffect(() => {
     function restore() {
-      const state = parse(location.search, defaults);
+      const scan = !location.search && location.hash.startsWith("#qr=");
+      const entry = scan ? readQR("tv", location.hash) : null;
+      receive(entry);
+      const state =
+        scan && !entry
+          ? null
+          : parse(entry?.query ?? location.search, defaults);
       set(state ?? defaults);
       msg(state ? "" : invalid);
       link("");
@@ -279,6 +289,7 @@ export default function Comparison({
     const action = changed(s, next);
     if (!action && track) return;
     if (track && action) signal(lab, action);
+    receive(null);
     history.pushState(
       null,
       "",
@@ -347,6 +358,17 @@ export default function Comparison({
         </div>
       </header>
       <main className="wrap" aria-busy={!ready}>
+        {incoming && (
+          <QRReceipt
+            kind="tv"
+            entry={incoming}
+            key={incoming.name + incoming.query}
+            dismiss={() => {
+              history.replaceState(null, "", "?" + incoming.query);
+              receive(null);
+            }}
+          />
+        )}
         {notice && <p role="status">{notice}</p>}
         {manual && (
           <label>

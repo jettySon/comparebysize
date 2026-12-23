@@ -1835,3 +1835,166 @@ noscript + button[aria-disabled="true"] {
     padding-bottom: 8px;
   }
 }
+
+.saved {
+  container-type: inline-size;
+}
+.qrOpen {
+  color: #145bd7;
+}
+@container (max-width: 390px) {
+  .restoreSave {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding-left: 0;
+  }
+  .restoreSave span {
+    width: 100%;
+  }
+}
+body:has(.qrDialog[open]) {
+  overflow: hidden;
+}
+.qrDialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(394px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 12px 20px 18px;
+  color: #15223c;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 18px 65px #0a1c4650;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.qrDialog::backdrop {
+  background: #101e3fc2;
+}
+.qrHead,
+.qrReceipt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.qrHead {
+  margin-right: -9px;
+}
+.qrHead h2 {
+  font-size: 18px;
+  margin: 0;
+  text-align: left;
+}
+.qrName {
+  margin: 6px 0;
+  color: #104cbd;
+  font-size: 15px;
+  font-weight: 800;
+}
+.qrSquare {
+  width: min(100%, 330px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  background: white;
+}
+.qrDialog .qrSquare svg.qrImage {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.qrDialog p {
+  display: block;
+  margin: 6px 0 10px;
+  color: #334666;
+  line-height: 1.5;
+}
+.qrDialog label {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  min-height: 44px;
+  font-size: 13px;
+  color: #233758;
+  cursor: pointer;
+  background: #f5f8ff;
+  border: none;
+}
+.qrDialog input[type="checkbox"] {
+  padding: 0;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  accent-color: var(--blue);
+}
+.qrCopy {
+  width: 100%;
+  margin-top: 12px;
+  border: 1px solid #cfdbed;
+  color: #154fad;
+}
+.qrReceipt {
+  border-radius: 14px;
+  background: #eaf2ff;
+  border: 1px solid #c6dbff;
+  padding: 10px 8px 10px 16px;
+  margin: 14px 0;
+}
+.qrReceipt > div {
+  flex: 1;
+  min-width: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.qrReceipt small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #38547e;
+}
+.qrReceipt .primary {
+  font-size: 13px;
+  padding: 0 10px;
+}
+@media (max-width: 390px) {
+  .qrDialog {
+    padding-inline: 14px;
+  }
+  .qrHead h2 {
+    font-size: 16px;
+  }
+}
+@media (min-width: 600px) and (max-height: 590px) {
+  .qrDialog[open] {
+    width: min(720px, calc(100vw - 24px));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-rows: repeat(7, auto);
+    column-gap: 16px;
+    align-items: center;
+    padding: 8px 16px;
+  }
+  .qrDialog > * {
+    grid-column: 2;
+  }
+  .qrDialog .qrSquare {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    width: min(100%, 320px, calc(100dvh - 46px));
+    align-self: start;
+    position: sticky;
+    top: 0;
+  }
+  .qrDialog .qrName,
+  .qrDialog p,
+  .qrDialog .qrCopy {
+    margin-block: 3px;
+  }
+}

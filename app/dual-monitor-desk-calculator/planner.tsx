@@ -29,7 +29,9 @@ import {
 } from "../desk-model";
 import Drawing from "./drawing";
 import { DeviceSave } from "../saved";
-import { deskTitle } from "../saved-model";
+import { deskTitle, type Entry } from "../saved-model";
+import { QRReceipt } from "../qr";
+import { readQR } from "../qr-model";
 import CalibrationPanel, { useDisplay } from "../calibration";
 import { sameDisplay, type Calibration } from "../calibration-model";
 import { is3D } from "./camera";
@@ -137,6 +139,7 @@ const names = { desk: "Desk", left: "Left", right: "Right", seat: "Seat" };
 export default function Planner({ start }: { start: Desk | null }) {
   const [preview, openPreview] = useState<"photo" | "ar" | null>(null);
   const [desk, set] = useState(start ?? defaultDesk);
+  const [incoming, receive] = useState<Entry | null>(null);
   const writeHistory = useDeskHistory();
   // Device measurements live only on this page, outside the shareable Desk.
   const [device, calibrate] = useState<Calibration | null>(null);
@@ -161,13 +164,20 @@ export default function Planner({ start }: { start: Desk | null }) {
   useEffect(() => {
     function restore() {
       openPreview(null);
-      const state = readDesk(new URLSearchParams(location.search));
+      const scan = !location.search && location.hash.startsWith("#qr=");
+      const entry = scan ? readQR("desk", location.hash) : null;
+      receive(entry);
+      const state =
+        scan && !entry
+          ? null
+          : readDesk(new URLSearchParams(entry?.query ?? location.search));
       clearDrafts((n) => n + 1);
       set(state ?? defaultDesk);
       select(state && is3D(state.view) ? "seat" : "desk");
       say(state ? "" : "Invalid link. Showing the default desk.");
       link("");
     }
+    if (location.hash.startsWith("#qr=")) restore();
     window.addEventListener("popstate", restore);
     return () => {
       window.removeEventListener("popstate", restore);
@@ -181,7 +191,12 @@ export default function Planner({ start }: { start: Desk | null }) {
     const query = deskQuery(next);
     const url =
       query === deskQuery(defaultDesk) ? location.pathname : "?" + query;
-    writeHistory(url, replace, query !== deskQuery(desk) || !!notice);
+    receive(null);
+    writeHistory(
+      url,
+      replace,
+      query !== deskQuery(desk) || !!notice || !!incoming,
+    );
   }
   function change(side: Side, patch: Partial<Monitor>, replace = false) {
     update({ [side]: { ...desk[side], ...patch } }, replace);
@@ -344,6 +359,17 @@ export default function Planner({ start }: { start: Desk | null }) {
           </div>
         </div>
         <noscript>Enable JavaScript to adjust this setup.</noscript>
+        {incoming && (
+          <QRReceipt
+            kind="desk"
+            entry={incoming}
+            key={incoming.name + incoming.query}
+            dismiss={() => {
+              history.replaceState(null, "", "?" + incoming.query);
+              receive(null);
+            }}
+          />
+        )}
         {notice && <p role="status">{notice}</p>}
         {manual && (
           <label>

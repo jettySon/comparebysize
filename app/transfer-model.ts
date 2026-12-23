@@ -12,7 +12,7 @@ import {
 
 export const keys = { tv: "cbs-comparison", desk: "cbs-desk" };
 export const kinds = ["tv", "desk"] as const;
-type Kind = (typeof kinds)[number];
+export type Kind = (typeof kinds)[number];
 export type Libraries = Record<Kind, Entry[]>;
 export const maxBytes = 10 * 1024 * 1024;
 const format = "CompareBySize";
@@ -20,7 +20,7 @@ const version = 1;
 
 // Rebuild queries from validated model fields. This also makes equivalent
 // settings match even when parameter order or omitted defaults differ.
-function canonical(kind: Kind, raw: string) {
+export function canonical(kind: Kind, raw: string) {
   if (kind === "tv") {
     const state = readSavedTV(raw);
     return state && encode(state);
