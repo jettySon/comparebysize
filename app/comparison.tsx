@@ -8,7 +8,7 @@ import Saved from "./saved";
 import { QRReceipt } from "./qr";
 import { readQR } from "./qr-model";
 import type { Entry } from "./saved-model";
-import { deskPath } from "./catalog";
+import { bedPath, deskPath } from "./catalog";
 import { changed, signal, observeJourney } from "./usage";
 import {
   lazy,
@@ -20,6 +20,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
+  BedDouble,
   MonitorCog,
   ScanLine,
   Share2,
@@ -389,6 +390,7 @@ export default function Comparison({
         </div>
         <nav ref={viewsNav} className="modeTabs" aria-label="Compare views">
           <button
+            aria-label="2D compare"
             aria-pressed={!sim}
             onClick={() => {
               if (sim && s.studio)
@@ -396,7 +398,7 @@ export default function Comparison({
             }}
           >
             <Monitor />
-            2D compare
+            <span>2D<span className="longModeLabel"> compare</span></span>
           </button>
           <button
             aria-pressed={!!sim}
@@ -427,6 +429,9 @@ export default function Comparison({
           </button>
           <a className="deskLink" href={deskPath} aria-label="Dual monitor desk calculator">
             <MonitorCog/> <span>Dual monitors</span><span>Desk</span>
+          </a>
+          <a className="deskLink bedLink" href={bedPath} aria-label="Bed size comparison">
+            <BedDouble /> Beds
           </a>
         </nav>
         {ar && (

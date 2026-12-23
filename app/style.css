@@ -1998,3 +1998,15 @@ body:has(.qrDialog[open]) {
     margin-block: 3px;
   }
 }
+.modeTabs .bedLink { margin-left: 0; }
+@media (max-width: 650px) {
+  .modeTabs .longModeLabel { display: none; }
+  .modeTabs :is(button, .deskLink) {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 52px;
+    padding-bottom: 8px;
+    line-height: 1.15;
+    font-size: clamp(10px, 2.65vw, 12px);
+  }
+}

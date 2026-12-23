@@ -1,6 +1,6 @@
 # CompareBySize · 실행 계획
 
-V1.3을 Vercel에 배포하고 공식 도메인의 HTTPS와 www 리디렉션을 확인했다. M5의 듀얼 모니터 계산기, 실제 크기 보정이 가능한 Three.js 좌석 시뮬레이터, 모바일 Desk AR, 책상 사진 미리보기, TV·듀얼 모니터 비교 설정의 이름별 저장과 기기 간 파일·QR 이동, 주간 집계 도구를 구현했다. 실제 기기 검증과 28일 관찰은 남아 있다. 각 단계의 인수 조건을 확인한 뒤 체크하고 하단에 검증 기록을 추가한다. M1은 첫 개발 단위이며 M1~M4가 첫 공개 범위다.
+V1.3을 Vercel에 배포하고 공식 도메인의 HTTPS와 www 리디렉션을 확인했다. M5의 듀얼 모니터 계산기, 실제 크기 보정이 가능한 Three.js 좌석 시뮬레이터, 모바일 Desk AR, 책상 사진 미리보기, TV·듀얼 모니터 비교 설정의 이름별 저장과 기기 간 파일·QR 이동, 주간 집계 도구를 구현했다. M6에서 6개국 침대·매트리스 비교를 추가했다. 실제 기기 검증과 28일 관찰은 남아 있다. 각 단계의 인수 조건을 확인한 뒤 체크하고 하단에 검증 기록을 추가한다. M1은 첫 개발 단위이며 M1~M4가 첫 공개 범위다.
 
 ## 준비 현황
 
@@ -135,6 +135,14 @@ V1.3을 Vercel에 배포하고 공식 도메인의 HTTPS와 www 리디렉션을 
 - [x] TV와 듀얼 모니터 저장 목록에서 선택한 한 항목으로 QR 코드를 만든다. 다른 기기의 카메라로 스캔한 링크는 해당 계산기에서 원래 보기와 3D 시점을 바로 연다.
 - [x] 이름을 제외하는 옵션과 이름 없는 링크 복사를 제공한다. 사진, AR 위치와 디스플레이 보정값을 제외하고 기기 안에서 코드를 생성한다.
 - [x] 수신 시 비교만 표시하고 Save here를 누를 때 저장한다. 기존 항목과 이름이 겹치면 같은 설정은 건너뛰고 다른 설정은 번호를 붙여 추가한다.
+
+## M6. 침대·매트리스 크기 비교
+
+- [x] 홈의 Beds와 듀얼 모니터 하단에서 [영어 침대 비교 화면](https://comparebysize.com/bed-size-comparison)으로 이동한다. 서버 렌더링 기본 비교는 미국 Queen과 King이다.
+- [x] 미국·영국·호주·독일·일본·한국 37개 규격과 출처를 제공한다. 두 국가와 규격을 독립적으로 선택하거나 Custom size로 제품 폭과 길이를 입력한다.
+- [x] 같은 축척으로 나란히 보거나 머리 쪽 중앙을 맞춰 겹친다. A와 B를 교체해 폭·길이·면적 변화율과 성인별 폭 증감을 확인한다. 단위는 in, cm, mm다.
+- [x] 성인 1~2명, 키 150~210cm, 반려동물 표시와 남는 길이를 제공한다. 프레임 제외와 실루엣 가정을 안내한다.
+- [x] 공유 링크, 뒤로 가기, 잘못된 값 복구와 키보드 조작을 지원한다. 사이트맵에는 쿼리 없는 주소만 추가한다.
 
 ## 검증 기록
 
@@ -321,3 +329,11 @@ V1.3을 Vercel에 배포하고 공식 도메인의 HTTPS와 www 리디렉션을 
 
 - b00f5c1의 자동 배포 실패 후 별도 디렉터리에서 같은 커밋을 npm ci --omit=dev로 설치하고 빌드했다. Next.js가 tests/qr.spec.ts의 jsqr 모듈을 찾지 못하는 TS2307 오류를 재현했다.
 - jsqr를 빌드 시 설치되는 dependencies로 옮겼다. 앱 코드에서 불러오지 않으며 테스트에서만 사용한다. 같은 디렉터리에서 npm ci --omit=dev와 npm run build를 다시 실행해 성공했고 해당 프로덕션 서버에서 QR 브라우저 테스트 5건이 모두 통과했다.
+
+### 2026-12-23 · M6 침대와 매트리스 비교
+
+- 매트리스의 폭과 길이를 mm로 계산하고 화면에 표시할 때 단위를 변환한다. 미국 Queen에서 King으로 바꾸면 폭 +16in, 성인 2명일 때 각 +8in, 면적 +26.7%다. 역방향 면적은 −21.1%다. 같은 이름의 영국 King과 한국 ACE King, 길이가 늘고 폭은 줄어드는 미국 King과 California King도 검사했다.
+- [Sleep Foundation](https://www.sleepfoundation.org/mattress-sizes), [National Bed Federation](https://bedadvice.co.uk/bed-buyers-guide/shopping-for-a-new-bed/), [Sealy Australia](https://www.sealy.com.au/mattress-sizes/), [IKEA Germany](https://www.ikea.com/de/de/p/akrehamn-schaummatratze-fest-weiss-10481640/), [France Bed Japan](https://interior.francebed.co.jp/spring/faq/about-mattress/size.php), [ACE Bed](https://www.acebed.com/product/bed/mattress/view.do?detailsKey=26) 자료를 사용했다. 국가별 예시 치수이며 브랜드와 제품별로 차이가 있다.
+- Chrome 320·360·390·768·1440px에서 가로 넘침을 확인했다. 모바일에서 단위 버튼을 가리던 교체 버튼을 이동했다. WebKit iPhone 13 에뮬레이션에서 선택란이 작게 나타나 높이 46px를 적용하고 다시 측정했다. 새 선택란과 버튼의 최소 높이를 테스트로 검사한다.
+- JavaScript 비활성 상태의 기본 결과와 링크, 단위 전환, 직접 입력과 오류 복구, 규격표, 공유 대체 경로, 키보드, 방문 기록 및 재로딩을 확인했다. 실물 스마트폰은 연결되지 않아 브라우저 에뮬레이션으로 검증했다. 침대 프레임, 매트리스 두께와 실제 자세에 따른 여유 공간은 계산하지 않는다.
+- `npm run lint`, `npm run typecheck`, `npm test` 49건, `npm run build` 통과. 로컬 프로덕션 서버에서 `TEST_URL=http://127.0.0.1:3245 npm run browser -- --workers=2` 82건이 통과했다. 침대 전용 단위 4건과 브라우저 4건을 포함한다. 홈의 Beds 링크 추가에 맞춰 키보드 왕복 테스트를 조정했다.

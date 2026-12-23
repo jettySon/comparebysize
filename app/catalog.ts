@@ -80,3 +80,4 @@ export function describe(guide?: Guide) {
 }
 
 export const deskPath = "/dual-monitor-desk-calculator";
+export const bedPath = "/bed-size-comparison";

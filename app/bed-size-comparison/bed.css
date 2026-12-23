@@ -1,0 +1,471 @@
+.bedApp {
+  padding-bottom: 40px;
+}
+.bedApp :is(a, select, button):focus-visible,
+.bedNav a:focus-visible {
+  outline: 3px solid #f29319;
+  outline-offset: 2px;
+}
+.bedApp p {
+  display: block;
+  margin: 12px 0 0;
+  line-height: 1.6;
+}
+.bedApp p[role="alert"] {
+  color: #912829;
+}
+.bedApp :is(a, select),
+.bedNav :is(a, span) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 7px;
+}
+.bedApp a,
+.bedNav [aria-current] {
+  color: #165cca;
+}
+.bedApp a:hover,
+.bedNav a:hover {
+  text-decoration: underline;
+}
+.bedNav,
+.bedFooter,
+.bedRow,
+.bedSwitch,
+.bedName,
+.bedShortcuts {
+  display: flex;
+  align-items: center;
+}
+.bedNav,
+.bedFooter {
+  gap: 24px;
+  justify-content: center;
+}
+.bedNav {
+  color: #53617d;
+  font-weight: 750;
+}
+.bedFooter {
+  margin-top: 20px;
+}
+.bedRow {
+  justify-content: space-between;
+  gap: 8px;
+}
+.bedGrid,
+.bedDetails {
+  display: grid;
+  grid-template-columns: 354px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.bedApp section {
+  padding: 20px;
+  min-width: 0;
+}
+.bedSwitch {
+  border-radius: 12px;
+  background: #eff3fa;
+  padding: 3px;
+}
+.bedSwitch button {
+  padding: 0 12px;
+}
+.bedSwitch [aria-pressed="true"] {
+  background: white;
+  color: #145adb;
+  box-shadow: 0 1px 5px #263a5a24;
+}
+.bedApp select,
+.bedFields input {
+  border: 1px solid #cad4e4;
+  border-radius: 10px;
+  width: 100%;
+  background: white;
+  padding: 0 10px;
+  min-width: 0;
+  color: #192842;
+  font-size: 16px;
+  font-weight: 700;
+}
+.bedApp select {
+  appearance: none;
+  height: 46px;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='%23314463' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 8px center;
+  padding-right: 25px;
+  cursor: pointer;
+}
+.bedApp select:hover {
+  border-color: #6593eb;
+}
+.bedA {
+  --ink: #155bce;
+  --tint: #eff6ff;
+}
+.bedB {
+  --ink: #7041c5;
+  --tint: #f6f2ff;
+}
+.bedName {
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.bedName span {
+  display: grid;
+  place-items: center;
+  border: 2px solid;
+  border-radius: 7px;
+  height: 26px;
+  width: 26px;
+  flex: none;
+  background: white;
+  font-size: 14px;
+}
+.bedB span {
+  border-style: dashed;
+}
+.bedSelectors {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.bedChoice {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  background: var(--tint);
+  padding: 12px;
+  border-radius: 14px;
+}
+.bedControls .bedRow {
+  gap: 4px;
+}
+.bedControls h2 {
+  font-size: 17px;
+}
+.bedControls .bedSwitch button {
+  padding: 0;
+}
+.bedSwap {
+  color: #155bce;
+  background: white;
+  box-shadow: 0 3px 10px #2337611a;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.bedSwap svg {
+  transform: rotate(90deg);
+}
+.bedFields {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 1fr 1fr;
+}
+.bedFields label {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  min-width: 0;
+  background: none;
+  border: 0;
+}
+.bedFields p {
+  grid-column: 1/-1;
+}
+.bedPeople .bedRow {
+  margin-top: 14px;
+}
+.bedPeople select {
+  width: 150px;
+}
+.bedPeople p {
+  font-size: 13px;
+}
+.bedPet {
+  padding: 0 12px;
+  border: 1px solid #cbd6e4;
+}
+.bedPet[aria-pressed="true"] {
+  background: #f1ebff;
+  color: #6035b9;
+  border-color: #724ac2;
+}
+.bedPreview {
+  grid-column: 2;
+  grid-row: 1/3;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.bedCanvas {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  background:
+    radial-gradient(#dce4f1 0.85px, transparent 1px) 0 0/15px 15px,
+    #f7faff;
+  border-radius: 14px;
+  margin-top: 18px;
+  padding: 14px 0 6px;
+}
+.bedLegend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 4% 8px;
+  align-items: center;
+}
+.bedLegend .bedName {
+  justify-content: center;
+  text-align: center;
+  font-size: 16px;
+}
+.bedDrawing.diagram {
+  font-size: 17px;
+  margin: 0 auto;
+  overflow: visible;
+}
+.bedDelta {
+  padding: 18px 4px 4px;
+}
+.bedDelta h3 {
+  font-weight: 800;
+  font-size: 16px;
+}
+.bedDelta > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 12px;
+  color: #586782;
+  font-size: 14px;
+}
+.bedDelta > div > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 15px;
+}
+.bedDelta strong {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(17px, 1.65vw, 23px);
+  color: #182841;
+  overflow-wrap: anywhere;
+}
+.bedShortcuts {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+.bedShortcuts button {
+  background: white;
+  border-radius: 24px;
+  border: 1px solid #d9e2f0;
+  padding: 0 16px;
+  color: #285bae;
+}
+.bedShortcuts button:hover {
+  background: #eaf2ff;
+}
+.bedDetails {
+  grid-template-columns: 1fr 1fr;
+}
+.bedDetails section {
+  align-self: stretch;
+}
+.bedDetails select {
+  margin-top: 14px;
+}
+.bedDetails table {
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 14px;
+}
+.bedDetails :is(td, th) {
+  padding: 12px 10px;
+}
+.bedDetails thead {
+  background: #eff4fb;
+}
+.bedDetails tr:last-child :is(td, th) {
+  border: 0;
+}
+.bedDetails tbody tr:nth-child(even) {
+  background: #f8faff;
+}
+@media (max-width: 1020px) {
+  .bedGrid {
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .bedApp section {
+    padding: 14px;
+  }
+  .bedDelta > div {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .bedDelta > div > div + div {
+    border: 0;
+    padding: 0;
+  }
+}
+@media (max-width: 830px) {
+  .bedNav {
+    display: none;
+  }
+  .bedGrid,
+  .bedDetails {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bedPreview {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .bedSelectors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .bedSwap svg {
+    transform: none;
+  }
+  .bedChoice {
+    grid-row: 1;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .bedChoice .bedName {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .bedControls .bedRow {
+    min-height: 50px;
+  }
+  .bedControls .bedSwitch,
+  .bedPeople .bedSwitch {
+    padding: 0;
+  }
+  .bedPeople .bedRow {
+    justify-content: start;
+    gap: 14px;
+  }
+  .bedPeople .bedRow > span {
+    min-width: 100px;
+  }
+  .bedPreview .bedRow {
+    justify-content: center;
+  }
+  .bedPreview h2 {
+    display: none;
+  }
+  .bedCanvas {
+    margin-top: 10px;
+  }
+  .bedDelta > div {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .bedFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bedDrawing.diagram {
+    font-size: 21px;
+  }
+}
+@media (max-width: 530px) {
+  .bedApp.wrap {
+    width: calc(100% - 20px);
+  }
+  .bedApp .title {
+    margin: 8px 4px;
+  }
+  .bedApp section {
+    padding: 10px;
+    border-radius: 15px;
+  }
+  .bedControls h2 {
+    font-size: 16px;
+  }
+  .bedChoice {
+    padding: 6px 4px;
+  }
+  .bedName,
+  .bedLegend .bedName {
+    font-size: clamp(11px, 3.2vw, 14px);
+    gap: 4px;
+  }
+  .bedName span {
+    font-size: 12px;
+    width: 21px;
+    height: 21px;
+  }
+  .bedChoice select {
+    padding: 0 18px 0 5px;
+    background-position: right 3px center;
+    font-size: 16px;
+    letter-spacing: -0.04em;
+  }
+  .bedCanvas {
+    padding: 10px 0;
+  }
+  .bedDrawing.diagram {
+    font-size: 24px;
+  }
+  .bedLegend {
+    margin: 0 1% 9px;
+  }
+  .bedDelta {
+    padding: 12px 0 4px;
+  }
+  .bedDelta h3 {
+    font-size: 14px;
+  }
+  .bedDelta > div {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .bedDelta strong {
+    font-size: clamp(14px, 4vw, 18px);
+  }
+  .bedPeople .bedRow {
+    gap: 7px;
+  }
+  .bedPeople .bedRow > span {
+    min-width: 84px;
+  }
+  .bedShortcuts {
+    gap: 6px;
+  }
+  .bedShortcuts button {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .bedDetails :is(td, th) {
+    font-size: 12px;
+    padding: 12px 5px;
+  }
+  .bedFooter {
+    font-size: 13px;
+    gap: 12px;
+  }
+}
+@media (max-width: 355px) {
+  .bedControls h2 {
+    font-size: 14px;
+  }
+  .bedPeople .bedRow {
+    flex-wrap: wrap;
+  }
+  .bedChoice select {
+    font-size: 14px;
+  }
+}

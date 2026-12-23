@@ -15,6 +15,7 @@ import {
   RotateCcw,
   Share2,
 } from "lucide-react";
+import { bedPath } from "../catalog";
 import { units, type Unit } from "../model";
 import {
   defaultDesk,
@@ -598,6 +599,7 @@ export default function Planner({ start }: { start: Desk | null }) {
             extra space for cables, mounting hardware and ventilation. Shared
             links include your dimensions and settings.
           </p>
+          <a className="inline-flex min-h-11 items-center text-blue-700 underline" href={bedPath}>Compare bed and mattress sizes</a>
         </article>
       </main>
     </div>
