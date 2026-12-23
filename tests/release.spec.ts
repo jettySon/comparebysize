@@ -18,7 +18,8 @@ test("search entry points are fully rendered before any JavaScript", async ({
   expect(await (await request.get("/robots.txt")).text()).toContain(
     site + "/sitemap.xml",
   );
-  expect(sitemap.match(/<loc>/g) ?? []).toHaveLength(4);
+  expect(sitemap.match(/<loc>/g) ?? []).toHaveLength(5);
+  expect(sitemap).toContain(site + "/dual-monitor-desk-calculator");
   const titles = new Set(),
     descriptions = new Set(),
     tables = new Set();
@@ -73,7 +74,7 @@ test("search entry points are fully rendered before any JavaScript", async ({
       ["33.1%", "39.7%", "33.1%", "28.4%"][i],
     );
     if (i) tables.add(await page.locator("article table").innerText());
-    await expect(page.getByRole("navigation").locator("a")).toHaveCount(3);
+    await expect(page.getByRole("navigation",{name:"Related comparisons"}).locator("a")).toHaveCount(3);
     expect(await page.locator("header noscript").textContent()).toContain(
       "Enable JavaScript",
     );

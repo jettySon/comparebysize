@@ -6,10 +6,11 @@
     "build": "next build --webpack",
     "start": "next start",
     "test": "node --import tsx --test tests/*.test.ts",
-    "lint": "eslint app tests",
+    "lint": "eslint app tests scripts",
     "typecheck": "tsc --noEmit",
     "browser": "playwright test",
-    "lab": "node tests/lab.mjs"
+    "lab": "node tests/lab.mjs",
+    "weekly": "node --import tsx scripts/report.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

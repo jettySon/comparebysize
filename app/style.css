@@ -88,7 +88,7 @@ button:disabled {
   opacity: 0.42;
   cursor: default;
 }
-svg:not(.diagram, .wallDiagram) {
+svg:not(.diagram, .wallDiagram, .deskArt, .deskArt *) {
   width: 19px;
   height: 19px;
   flex: none;
@@ -1590,5 +1590,35 @@ noscript + button[aria-disabled="true"] {
 @media (max-width: 600px) {
   .sizeChart span {
     display: block;
+  }
+}
+
+.deskLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 0 12px 5px;
+  font-size: 14px;
+  font-weight: 750;
+  color: #195ac9;
+  min-height: 44px;
+}
+.deskLink:hover { background: #edf3ff; }
+.deskLink:focus-visible { outline: 3px solid #f29319; }
+.deskLink span:last-child { display: none; }
+@media (max-width: 780px) {
+  .modeTabs .deskLink { padding: 0 0 4px; font-size: 13px; flex: 1; gap: 5px; }
+  .deskLink span:first-of-type { display: none; }
+  .deskLink span:last-child { display: inline; }
+}
+@media (max-width: 520px) {
+  .modeTabs :is(button, .deskLink) {
+    flex-direction: column;
+    font-size: clamp(10px, 3vw, 12px);
+    gap: 3px;
+    min-height: 52px;
+    padding-bottom: 8px;
   }
 }

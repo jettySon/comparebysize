@@ -1,0 +1,191 @@
+import { screen, units, type Unit } from "./model";
+
+export const ratios = ["16:9", "16:10", "21:9", "32:9", "4:3", "5:4"] as const;
+export type Monitor = {
+  diagonal: number;
+  ratio: (typeof ratios)[number];
+  portrait: boolean;
+  angle: number;
+  bezel: number;
+  thickness: number;
+  standWidth: number;
+  standDepth: number;
+};
+export type Desk = {
+  width: number;
+  depth: number;
+  gap: number;
+  left: Monitor;
+  right: Monitor;
+  unit: Unit;
+  view: "front" | "top";
+};
+export const limits = {
+  width: [200, 5000],
+  depth: [100, 2500],
+  gap: [0, 1000],
+  diagonal: [8, 65],
+  angle: [0, 60],
+  bezel: [0, 100],
+  thickness: [1, 300],
+  standWidth: [10, 1200],
+  standDepth: [10, 800],
+} as const;
+
+const panel: Monitor = {
+  diagonal: 27,
+  ratio: "16:9",
+  portrait: false,
+  angle: 15,
+  bezel: 7,
+  thickness: 45,
+  standWidth: 230,
+  standDepth: 200,
+};
+export const defaultDesk: Desk = {
+  width: 1400,
+  depth: 700,
+  gap: 10,
+  left: { ...panel },
+  right: { ...panel },
+  unit: "cm",
+  view: "front",
+};
+
+export function deskQuery({ left, right, ...desk }: Desk) {
+  const params = new URLSearchParams();
+  for (const [prefix, values] of [
+    ["", desk],
+    ["l_", left],
+    ["r_", right],
+  ] as const)
+    for (const [key, value] of Object.entries(values))
+      params.set(prefix + key, String(value));
+  return params.toString();
+}
+
+export function readDesk(params: URLSearchParams): Desk | null {
+  const desk = { ...defaultDesk, left: { ...panel }, right: { ...panel } };
+  const seen = new Set<string>();
+  for (const [name, raw] of params) {
+    if (seen.has(name)) return null;
+    seen.add(name);
+    const side = name.startsWith("l_")
+      ? desk.left
+      : name.startsWith("r_")
+        ? desk.right
+        : null;
+    const key = side ? name.slice(2) : name;
+    if (!Object.hasOwn(side ?? desk, key)) return null;
+    if (Object.hasOwn(limits, key)) {
+      const [min, max] = limits[key as keyof typeof limits];
+      if (
+        (key === "angle" && !Number.isInteger(+raw)) ||
+        !/^\d{1,5}(\.\d{1,18})?$/.test(raw) ||
+        +raw < min ||
+        +raw > max
+      )
+        return null;
+      Object.assign(side ?? desk, { [key]: +raw });
+    } else if (side && key === "ratio" && ratios.some((r) => r === raw))
+      side.ratio = raw as Monitor["ratio"];
+    else if (side && key === "portrait" && (raw === "true" || raw === "false"))
+      side.portrait = raw === "true";
+    else if (key === "unit" && Object.hasOwn(units, raw))
+      desk.unit = raw as Unit;
+    else if (key === "view" && (raw === "front" || raw === "top"))
+      desk.view = raw;
+    else return null;
+  }
+  return desk;
+}
+
+// x increases to the right, z toward the user. Rotate each panel around
+// its inner front edge, with the base centered under the cabinet center.
+type Point = { x: number; z: number };
+function assemble(m: Monitor, sign: -1 | 1, gap: number) {
+  const [a, b] = m.ratio.split(":").map(Number);
+  const active = screen(m.diagonal, a, b);
+  const w = (m.portrait ? active.h : active.w) + 2 * m.bezel;
+  const h = (m.portrait ? active.w : active.h) + 2 * m.bezel;
+  const radians = (m.angle * Math.PI) / 180;
+  const c = Math.cos(radians),
+    s = Math.sin(radians);
+  const center = {
+    x: (sign * (gap + w * c + m.thickness * s)) / 2,
+    z: (w * s - m.thickness * c) / 2,
+  };
+  function corners(width: number, depth: number) {
+    return [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([u, v]) => ({
+      x: center.x + (u * width * c - sign * v * depth * s) / 2,
+      z: center.z + (sign * u * width * s + v * depth * c) / 2,
+    }));
+  }
+  return {
+    ...m,
+    w,
+    h,
+    c,
+    s,
+    center,
+    sign,
+    body: corners(w, m.thickness),
+    foot: corners(m.standWidth, m.standDepth),
+  };
+}
+
+// A separating axis on either base means that the actual rectangles
+// clear one another, even if their axis-aligned bounding boxes intersect.
+function overlap(a: Point[], b: Point[]) {
+  for (const p of [a, b])
+    for (const i of [1, 3]) {
+      const dx = p[i].x - p[0].x,
+        dz = p[i].z - p[0].z;
+      const project = ({ x, z }: Point) => x * dx + z * dz;
+      const u = a.map(project),
+        v = b.map(project);
+      if (
+        Math.max(...u) <= Math.min(...v) + 1e-7 ||
+        Math.max(...v) <= Math.min(...u) + 1e-7
+      )
+        return false;
+    }
+  return true;
+}
+
+export function layout(desk: Desk) {
+  const monitors = [
+    assemble(desk.left, -1, desk.gap),
+    assemble(desk.right, 1, desk.gap),
+  ];
+  const points = monitors.flatMap((m) => [...m.body, ...m.foot]);
+  const xs = points.map((p) => p.x),
+    zs = points.map((p) => p.z);
+  const xMin = Math.min(...xs),
+    xMax = Math.max(...xs),
+    rear = Math.min(...zs);
+  const width = xMax - xMin,
+    depth = Math.max(...zs) - rear;
+  const clean = (v: number) => (Math.abs(v) < 1e-8 ? 0 : v);
+  const side = clean((desk.width - width) / 2),
+    front = clean(desk.depth - depth);
+  const collision = overlap(monitors[0].foot, monitors[1].foot);
+  return {
+    monitors,
+    width,
+    depth,
+    side,
+    front,
+    collision,
+    fits: !collision && side >= 0 && front >= 0,
+    rear,
+    centerX: (xMin + xMax) / 2,
+    height: Math.max(...monitors.map((m) => m.h)),
+  };
+}
+export type Layout = ReturnType<typeof layout>;

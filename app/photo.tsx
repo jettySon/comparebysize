@@ -206,6 +206,7 @@ function Editor({
   }, [stage, marking]);
 
   function advance(to: Stage) {
+    if (to === "mark") signal(lab, "corner_marking_started");
     if (to === "preview") signal(lab, "room_preview_completed");
     step(to);
     place(null);

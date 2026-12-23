@@ -1,0 +1,308 @@
+.deskApp a:focus-visible,
+.deskApp select:focus-visible {
+  outline: 3px solid #f29319;
+  outline-offset: 2px;
+}
+.deskHeading {
+  margin: 14px 0 22px;
+}
+.deskHeading a,
+.deskPair,
+.deskToolbar,
+.deskPresets,
+.deskField span,
+.deskAngles label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.deskHeading a {
+  width: fit-content;
+  color: #526484;
+  font-size: 14px;
+  min-height: 44px;
+}
+.deskHeading a:hover {
+  color: var(--blue);
+}
+.deskGrid {
+  display: grid;
+  grid-template-columns: 374px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.deskControls {
+  grid-area: 1/1;
+  padding: 20px;
+}
+.deskApp .group button,
+.deskPresets button {
+  flex: 1;
+  padding: 0 6px;
+}
+.deskFields,
+.deskSizes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.deskField,
+.deskAngles label {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: #455674;
+}
+.deskField {
+  display: block;
+  margin-top: 16px;
+}
+.deskField span,
+.deskField select {
+  margin-top: 6px;
+  border: 1px solid #ced8e9;
+  padding: 0 10px;
+  border-radius: 10px;
+  min-height: 46px;
+  width: 100%;
+}
+.deskField select {
+  font-size: 17px;
+  font-weight: 800;
+  color: #15223c;
+}
+.deskField input {
+  min-width: 0;
+}
+.deskField [aria-invalid="true"],
+.deskApp [role="alert"] {
+  color: #b23b1c;
+}
+.deskControls h2,
+.deskVerdict h2 {
+  font-size: 18px;
+}
+.deskPair {
+  margin-top: 12px;
+}
+.deskPair button,
+.copyDesk {
+  color: #145bd7;
+}
+.copyDesk {
+  width: 100%;
+  margin-top: 8px;
+}
+.deskPresets button {
+  border: 1px solid #d8e0ee;
+}
+.deskPresets [aria-pressed="true"] {
+  background: #edf4ff;
+  border-color: var(--blue);
+  color: #104ec8;
+}
+.deskApp p {
+  display: block;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.deskFields + .group {
+  margin-top: 14px;
+}
+.deskAngles {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.deskAngles label {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 36px;
+}
+.deskAngles input {
+  cursor: pointer;
+  accent-color: var(--blue);
+}
+.deskAngles label:last-child input {
+  accent-color: #7348d9;
+}
+.deskAngles span {
+  text-align: right;
+}
+.deskPreview {
+  overflow: hidden;
+  position: sticky;
+  top: 16px;
+  background:
+    radial-gradient(#dbe5f3 1px, transparent 1px) center/17px 17px,
+    #fff;
+}
+.deskToolbar {
+  padding: 18px 18px 0;
+}
+.deskToolbar .group:first-child button {
+  padding: 0 16px;
+}
+.deskPreview svg.deskArt {
+  width: 100%;
+  height: auto;
+  max-height: 430px;
+  margin: 8px auto;
+}
+.deskVerdict {
+  background: white;
+  border-top: 1px solid var(--line);
+  padding: 16px 24px 20px;
+}
+.deskVerdict h2,
+.deskVerdict h2 svg {
+  color: #00745c;
+}
+.deskVerdict[data-fit="false"] :is(h2, svg) {
+  color: #aa3918;
+}
+.deskMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px;
+}
+.deskMetrics > div,
+.deskSizes > div {
+  font-size: 14px;
+  color: #53637b;
+}
+.deskMetrics strong,
+.deskSizes strong {
+  color: #15223c;
+}
+.deskMetrics > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 12%;
+}
+.deskNotes {
+  margin: 32px auto 64px;
+  max-width: 860px;
+}
+.deskNotes p {
+  font-size: 15px;
+}
+.deskSizes > div {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+.deskSizes strong {
+  font-size: 19px;
+  margin: 4px 0;
+}
+@media (max-width: 1000px) {
+  .deskGrid {
+    grid-template-columns: 326px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .deskControls,
+  .deskVerdict {
+    padding: 14px;
+  }
+  .deskMetrics strong {
+    font-size: 19px;
+  }
+  .deskMetrics > div + div {
+    padding-left: 8%;
+  }
+  .deskToolbar .group:first-child button {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 780px) {
+  .deskHeading {
+    margin: 0 0 8px;
+  }
+  .deskHeading h1 {
+    font-size: clamp(19px, 5.3vw, 28px);
+  }
+  .deskHeading button span {
+    display: none;
+  }
+  .deskGrid {
+    display: flex;
+    flex-direction: column;
+  }
+  .deskGrid > section {
+    width: 100%;
+  }
+  .deskPreview {
+    position: static;
+  }
+  .deskToolbar {
+    padding: 10px 10px 0;
+    gap: 4px;
+  }
+  .deskToolbar .group:first-child button {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .deskMetrics {
+    margin-top: 8px;
+  }
+  .deskMetrics strong {
+    font-size: clamp(15px, 4.45vw, 20px);
+  }
+  .deskMetrics > div {
+    font-size: 12px;
+  }
+  .deskPreview svg.deskArt {
+    margin: 0 auto;
+    max-height: 280px;
+  }
+  .deskSizes {
+    grid-template-columns: 1fr;
+  }
+  .deskVerdict {
+    padding: 10px 12px 14px;
+  }
+  .deskVerdict h2 {
+    font-size: 16px;
+  }
+  .deskFields {
+    gap: 10px;
+  }
+  .deskControls .group button {
+    padding: 0 2px;
+  }
+}
+@media (max-width: 390px) {
+  .deskToolbar svg {
+    display: none;
+  }
+}
+@media (max-width: 345px) {
+  .deskToolbar {
+    flex-wrap: wrap;
+  }
+  .deskMetrics strong {
+    font-size: 13px;
+  }
+  .deskControls .group {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 520px) and (min-height: 740px) {
+  .deskPreview {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: 0 5px 16px #24395a12;
+  }
+  .deskPreview svg.deskArt {
+    max-height: 24vh;
+  }
+  .deskControls :is(button, input, select) {
+    scroll-margin-top: calc(24vh + 184px);
+  }
+}

@@ -2,13 +2,17 @@ import { chromium, expect } from "@playwright/test";
 import sharp from "sharp";
 
 const browser = await chromium.launch({ channel: "chrome" });
-const app = "http://127.0.0.1:3132";
-const lab = "http://127.0.0.1:3134";
+const app = process.env.TEST_URL ?? "http://127.0.0.1:3132";
+const lab = process.env.LAB_URL ?? "http://127.0.0.1:3134";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 async function exercise(width) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   await page.addInitScript(() => {
     window.actions = [];
+    window.stages = [];
+    window.addEventListener("cbs-stage", (event) =>
+      window.stages.push(event.detail),
+    );
     window.addEventListener("cbs-action", (event) =>
       window.actions.push(event.detail),
     );
@@ -72,6 +76,20 @@ async function exercise(width) {
   ])
     await canvas.click({ position: { x: box.width * x, y: box.height * y } });
   await button(page, "Preview TVs").click();
+  expect(await page.evaluate(() => window.stages)).toEqual([
+    "session",
+    "engaged",
+    "marking",
+    "previewed",
+  ]);
+  await button(page, "Share comparison").click();
+  expect(await page.evaluate(() => window.stages)).toEqual([
+    "session",
+    "engaged",
+    "marking",
+    "previewed",
+    "shared",
+  ]);
   const download = page.waitForEvent("download");
   await button(page, "Save image").click();
   await download;
@@ -81,12 +99,14 @@ async function exercise(width) {
     "layout_changed",
     "distance_changed",
     "share_succeeded",
+    "corner_marking_started",
     "room_preview_completed",
+    "share_succeeded",
     "image_exported",
   ]);
   console.log(
     width,
-    "px mock slot stable and six distinct actions delivered once",
+    "px mock slot stable, action order and five unique stages verified",
   );
   await page.close();
 }

@@ -5,7 +5,8 @@ import { standard } from "./studio-model";
 import RoomPanel from "./room";
 import PhotoPanel from "./photo";
 import Saved from "./saved";
-import { changed, signal } from "./usage";
+import { deskPath } from "./catalog";
+import { changed, signal, observeJourney } from "./usage";
 import {
   lazy,
   Suspense,
@@ -14,6 +15,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
+  MonitorCog,
   ScanLine,
   Share2,
   Box,
@@ -235,6 +237,7 @@ export default function Comparison({
   const [calibration, calibrate] = useState<Calibration | null>(null);
   const [notice, msg] = useState(start ? "" : invalid);
   const [manual, link] = useState("");
+  useEffect(() => lab ? observeJourney() : undefined, [lab]);
   useEffect(() => {
     function restore() {
       const state = parse(location.search, defaults);
@@ -386,6 +389,9 @@ export default function Comparison({
           <button aria-haspopup="dialog" onClick={() => setAR(true)}>
             <ScanLine /> Wall AR
           </button>
+          <a className="deskLink" href={deskPath} aria-label="Dual monitor desk calculator">
+            <MonitorCog/> <span>Dual monitors</span><span>Desk</span>
+          </a>
         </nav>
         {ar && (
           <Suspense fallback={<p role="status">Loading wall preview…</p>}>
