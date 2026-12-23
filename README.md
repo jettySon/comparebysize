@@ -14,6 +14,7 @@ Node.js 24.14.0, npm 11.9.0에서 검증했다. Next.js App Router, TypeScript s
 
 ```sh
 npm ci
+npx playwright install webkit
 npm run dev
 ```
 
@@ -27,7 +28,20 @@ npm run build
 npm start -- -H 127.0.0.1 -p 3132
 ```
 
-Google Chrome이 설치된 환경에서 다른 터미널로 `npm run browser`를 실행하면 Playwright가 3132 포트의 프로덕션 서버를 검사한다.
+Google Chrome이 설치된 환경에서 다른 터미널로 `npm run browser`를 실행하면 Playwright가 3132 포트의 프로덕션 서버를 Chrome과 WebKit에서 검사한다. WebKit의 iPhone 에뮬레이션은 실제 iOS Safari 검증과 구분한다.
+
+## M4 공개 준비와 로컬 검증
+
+- 대표 주소는 `/`, `/tv/55-vs-65`, `/tv/65-vs-75`, `/tv/75-vs-85`다. 대표 URL과 사이트맵 기준 도메인은 `app/catalog.ts`에서 관리한다.
+- 쿼리가 있는 비교는 서버에서 설정을 복원하고 noindex와 대표 URL을 제공한다. 공유 이미지에는 TV 크기와 기준만 사용한다. 공유 카드 생성과 검색 메타데이터에 Next.js 서버 런타임이 필요하다. 별도 데이터베이스는 사용하지 않는다.
+- **Save on device**는 현재 비교 하나를 브라우저에 저장한다. **Restore saved**를 직접 선택해야 불러오므로 저장값이 공유 링크를 덮어쓰지 않는다.
+- 기본 서버는 광고와 분석을 비활성화한다. 모의 광고 공간 및 이벤트 검사는 3132 서버를 유지한 채 별도 터미널에서 아래 서버를 실행하고 다른 터미널에서 `npm run lab`을 실행한다.
+
+```sh
+CBS_LOCAL_LAB=1 npm start -- -H 127.0.0.1 -p 3134
+```
+
+실험 서버는 결과표 아래에 100px 공간을 예약하고 값 없는 동작 이름을 브라우저 안에서만 전달한다. 공개 환경에는 이 변수를 설정하지 않는다. 실험 명령은 두 화면 폭에서 레이아웃과 이벤트를 검사한 뒤 기본 서버에서 모바일 네트워크와 CPU 제약을 적용해 3회 측정한다. 실사용 지표는 공개 이후 별도로 확인한다.
 
 ## 거실 사진 미리보기
 
@@ -44,4 +58,4 @@ Google Chrome이 설치된 환경에서 다른 터미널로 `npm run browser`를
 - [실행 계획](docs/PLAN.md) — M1부터 공개 후 실험까지 단계별 인수 조건
 - [검색 수요 기록](docs/SEARCH.md) — 후보 20개, 확인된 수치와 한계
 
-M3 거실 사진 미리보기까지 로컬 검증 완료. 다음 단계는 M4 공개 준비다.
+M4의 로컬 개발과 검증을 진행했다. 실제 기기 검증, 공개 배포와 공개 이후 작업은 docs/PLAN.md에서 구분한다.

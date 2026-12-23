@@ -20,12 +20,13 @@ import {
   ImagePlus,
   Scan,
 } from "lucide-react";
+import { signal } from "./usage";
 import { valid } from "./model";
 import { project, usable, type Point } from "./projection";
 import { openPhoto, savePreview } from "./photo-file";
 import { draw, magnify } from "./photo-canvas";
 
-type Props = { sizes: number[]; baseline: number };
+type Props = { lab: boolean; sizes: number[]; baseline: number };
 const names = ["top left", "top right", "bottom right", "bottom left"];
 const moves = [
   { name: "Left", x: -1, y: 0, Icon: ArrowLeft },
@@ -153,7 +154,12 @@ export default function PhotoPanel(props: Props) {
 
 type Stage = "confirm" | "mark" | "preview";
 type Snapshot = { points: Point[]; active: number };
-function Editor({ image, sizes, baseline }: Props & { image: ImageBitmap }) {
+function Editor({
+  image,
+  sizes,
+  baseline,
+  lab,
+}: Props & { image: ImageBitmap }) {
   const [stage, step] = useState<Stage>("confirm");
   const [diagonal, setSize] = useState(String(baseline));
   const [choice, choose] = useState<number | null>(null);
@@ -200,6 +206,7 @@ function Editor({ image, sizes, baseline }: Props & { image: ImageBitmap }) {
   }, [stage, marking]);
 
   function advance(to: Stage) {
+    if (to === "preview") signal(lab, "room_preview_completed");
     step(to);
     place(null);
     fail(false);
@@ -287,6 +294,7 @@ function Editor({ image, sizes, baseline }: Props & { image: ImageBitmap }) {
           target +
           "″ preview (solid) · Estimate",
       );
+      signal(lab, "image_exported");
     } catch {
       fail(true);
     } finally {

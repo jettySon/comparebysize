@@ -41,18 +41,18 @@ export function encode(s: State) {
 export function valid(x: string) {
   return /^\d{1,3}(\.\d{1,2})?$/.test(x) && +x >= 1 && +x <= 300;
 }
-export function parse(query: string): State | null {
+export function parse(query: string, defaults: State = initial): State | null {
   const q = new URLSearchParams(query);
-  const distance = readLength(q.get("distance") ?? String(initial.distance));
-  const wall = readLength(q.get("wall") ?? String(initial.wall));
-  const height = readLength(q.get("height") ?? String(initial.height));
+  const distance = readLength(q.get("distance") ?? String(defaults.distance));
+  const wall = readLength(q.get("wall") ?? String(defaults.wall));
+  const height = readLength(q.get("height") ?? String(defaults.height));
   if (distance === null || wall === null || height === null) return null;
-  const raw = (q.get("sizes") ?? "65,75").split(",");
+  const raw = (q.get("sizes") ?? defaults.sizes.join(",")).split(",");
   const sizes = raw.map(Number);
   const base = q.get("base") ?? "0",
-    unit = q.get("unit") ?? initial.unit,
-    view = q.get("view") ?? initial.view,
-    align = q.get("align") ?? initial.align;
+    unit = q.get("unit") ?? defaults.unit,
+    view = q.get("view") ?? defaults.view,
+    align = q.get("align") ?? defaults.align;
   if (
     [...q.keys()].some(
       (k) => !Object.hasOwn(initial, k) || q.getAll(k).length !== 1,

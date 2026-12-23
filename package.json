@@ -8,7 +8,8 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "lint": "eslint app tests",
     "typecheck": "tsc --noEmit",
-    "browser": "playwright test"
+    "browser": "playwright test",
+    "lab": "node tests/lab.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

@@ -1,0 +1,262 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import Comparison from "./comparison";
+import { parse, placement, screen, units, difference, encode } from "./model";
+import {
+  cm,
+  defaults,
+  describe,
+  guides,
+  matching,
+  origin,
+  path,
+  title,
+  type Guide,
+} from "./catalog";
+
+export type Query = Record<string, string | string[] | undefined>;
+function resolve(query: Query, guide?: Guide) {
+  const base = defaults(guide);
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined)
+      for (const v of Array.isArray(value) ? value : [value])
+        params.append(key, v);
+  }
+  const custom = params.size > 0;
+  const state = parse(params.toString(), base);
+  const canonical =
+    custom && state && params.has("sizes") ? matching(state.sizes) : guide;
+  return { base, state, custom, canonical };
+}
+export function seo(query: Query, guide?: Guide): Metadata {
+  const { canonical, custom, state } = resolve(query, guide);
+  const shared = custom && state;
+  const ref = shared && screen(shared.sizes[shared.base]);
+  const url = origin + path(canonical);
+  const name =
+    (shared ? shared.sizes.join(" vs ") + " inch TV" : title(canonical)) +
+    " | CompareBySize";
+  const description =
+    shared && ref
+      ? "Screen area compared with the " +
+        ref.d +
+        "-inch TV. " +
+        shared.sizes
+          .filter((d) => d !== ref.d)
+          .map((d) => {
+            const p = difference(screen(d), ref).p;
+            return (
+              "The " +
+              d +
+              "-inch TV has " +
+              Math.abs(p).toFixed(1) +
+              "% " +
+              (p > 0 ? "more" : "less") +
+              " screen area."
+            );
+          })
+          .join(" ")
+      : describe(canonical);
+  const card = shared
+    ? origin +
+      "/cards/shared?" +
+      new URLSearchParams({
+        sizes: shared.sizes.join(","),
+        base: String(shared.base),
+      })
+    : origin + "/cards/" + (canonical?.pair ?? "tv") + ".png";
+  return {
+    title: name,
+    description,
+    alternates: { canonical: url },
+    robots: { index: !custom, follow: true },
+    openGraph: {
+      title: name,
+      description,
+      url: shared ? origin + path(guide) + "?" + encode(shared) : url,
+      siteName: "CompareBySize",
+      type: "website",
+      images: [{ url: card, width: 1200, height: 630, alt: name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: name,
+      description,
+      images: [card],
+    },
+  };
+}
+export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
+  const { base, state } = resolve(query, guide);
+  return (
+    <>
+      <Comparison
+        defaults={base}
+        start={state}
+        preset={!!guide}
+        lab={process.env.CBS_LOCAL_LAB === "1"}
+      />
+      <div className="wrap reading">
+        {guide ? (
+          <GuideText guide={guide} />
+        ) : (
+          <article>
+            <h2>Which TV size should I choose?</h2>
+            <p>
+              Start with the TV you know. Measure its visible diagonal from
+              corner to corner, then set that size as your baseline. Switch to
+              Side by side to compare screen proportions, or use Overlay to see
+              how far the new edges will reach.
+            </p>
+            <h3>Why does a ten-inch upgrade look different at each size?</h3>
+            <p>
+              For 16:9 screens, ten extra diagonal inches always add the same
+              width. The relative change depends on where you start. Going from
+              55 to 65 inches adds more screen area as a percentage than going
+              from 75 to 85 inches.
+            </p>
+            <h3>How do I check my room?</h3>
+            <p>
+              Measure the clear wall width between obstacles and the distance
+              from your eyes to the screen. Enter both in the room planner. A
+              wider viewing angle means the picture spans more of your view from
+              that seat.
+            </p>
+          </article>
+        )}
+        <nav aria-label="Related comparisons">
+          <h2>More TV comparisons</h2>
+          <div>
+            {guides
+              .filter((g) => g !== guide)
+              .map((g) => (
+                <Link key={g.pair} prefetch={false} href={path(g)}>
+                  <span>
+                    {g.sizes.join("″ vs ")}″<small>{g.topic}</small>
+                  </span>
+                  <ArrowUpRight />
+                </Link>
+              ))}
+            {guide && (
+              <Link prefetch={false} href="/">
+                <span>
+                  All TV sizes<small>Compare up to four screens</small>
+                </span>
+                <ArrowUpRight />
+              </Link>
+            )}
+          </div>
+        </nav>
+      </div>
+      <footer>
+        <div className="wrap">
+          <div>
+            <strong>
+              CompareBy<span>Size</span>
+            </strong>
+            Compare anything by size.
+          </div>
+          <details>
+            <summary>Privacy &amp; storage</summary>
+            <p>
+              Shared links contain the sizes, layout, units and room
+              measurements shown in the address bar. Anyone with the link can
+              read them. The site receives these settings when you open the
+              link.
+            </p>
+            <p>
+              Photos and marked corners stay in this tab’s memory. Remove the
+              photo or reload to clear it. Saved images include the room. Check
+              them before sharing.
+            </p>
+            <p>
+              Save on device keeps one comparison in this browser until you
+              replace it, remove it or clear site data. It never saves your
+              photo. Advertising and analytics are off.
+            </p>
+          </details>
+        </div>
+      </footer>
+    </>
+  );
+}
+function GuideText({ guide }: { guide: Guide }) {
+  const [a, b] = guide.sizes.map((d) => screen(d));
+  const room = defaults(guide);
+  const rows = [
+    ["Width", cm(a.w), cm(b.w)],
+    ["Height", cm(a.h), cm(b.h)],
+    [
+      "Screen area",
+      ...[a, b].map(
+        (t) =>
+          Math.round(t.area / units.in ** 2).toLocaleString("en-US") + " in²",
+      ),
+    ],
+    [
+      "View at 2.8 m",
+      ...[a, b].map((t) => placement(t, room).angle.toFixed(1) + "°"),
+    ],
+    ["Space per side", ...[a, b].map((t) => cm(placement(t, room).side))],
+  ];
+  return (
+    <article>
+      <h2>{guide.question}</h2>
+      <p>{describe(guide)}</p>
+      <table>
+        <caption>16:9 screens centered on a {room.wall / 10} cm wall</caption>
+        <thead>
+          <tr>
+            <th scope="col">Measurement</th>
+            <th scope="col">{a.d}″ TV</th>
+            <th scope="col">{b.d}″ TV</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([name, x, y]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              <td>{x}</td>
+              <td>{y}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {guide.pair === "55-vs-65" ? (
+        <>
+          <h3>Can I keep the same shelf and soundbar?</h3>
+          <p>
+            On a 150 cm shelf, the 65-inch screen leaves{" "}
+            {cm(placement(b, room).side)} at each end when centered. Check the
+            spacing of the feet separately. If the bottom edge must clear a
+            soundbar, select Bottom in the overlay to see how much higher the
+            top edge moves.
+          </p>
+        </>
+      ) : guide.pair === "65-vs-75" ? (
+        <>
+          <h3>What if I move the sofa back?</h3>
+          <p>
+            Moving from 2.8 m to about{" "}
+            {((room.distance * b.w) / a.w / 1000).toFixed(2)} m gives the
+            75-inch screen the same horizontal viewing angle as the 65-inch
+            screen had before. The larger picture fills more of your view only
+            if you sit closer than that distance.
+          </p>
+        </>
+      ) : (
+        <>
+          <h3>What happens if the available width is only 180 cm?</h3>
+          <p>
+            The 85-inch screen extends {cm(b.w - 1800)} beyond that opening in
+            total. The 75-inch screen leaves {cm((1800 - a.w) / 2)} on each
+            side. Check the manufacturer’s full cabinet dimensions and
+            ventilation requirements before choosing a model.
+          </p>
+        </>
+      )}
+    </article>
+  );
+}
