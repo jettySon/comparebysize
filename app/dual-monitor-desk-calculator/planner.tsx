@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
+  Box,
   ArrowLeft,
   ArrowLeftRight,
   CheckCircle2,
@@ -23,6 +24,8 @@ import {
   type Monitor,
 } from "../desk-model";
 import Drawing from "./drawing";
+import { is3D } from "./camera";
+import { PairButtons, SeatView, SeatSettings } from "./seat";
 
 type Property = keyof typeof limits;
 function Field({
@@ -85,12 +88,50 @@ function Field({
   );
 }
 
+function useDeskHistory() {
+  const pending = useRef<{ timer: number; url: string } | null>(null);
+  function flushDrag() {
+    if (!pending.current) return;
+    window.clearTimeout(pending.current.timer);
+    history.replaceState(null, "", pending.current.url);
+    pending.current = null;
+  }
+  useEffect(() => {
+    function cancelDrag() {
+      window.clearTimeout(pending.current?.timer);
+      pending.current = null;
+    }
+    window.addEventListener("popstate", cancelDrag);
+    window.addEventListener("pagehide", flushDrag);
+    return () => {
+      cancelDrag();
+      window.removeEventListener("popstate", cancelDrag);
+      window.removeEventListener("pagehide", flushDrag);
+    };
+  }, []);
+  return function write(url: string, replace: boolean, changed: boolean) {
+    // Keep the scene live, but coalesce continuous pointer/slider events
+    // into one history write on mobile browsers.
+    if (replace) {
+      window.clearTimeout(pending.current?.timer);
+      pending.current = { url, timer: window.setTimeout(flushDrag, 150) };
+    } else {
+      flushDrag();
+      if (changed) history.pushState(null, "", url);
+    }
+  };
+}
+
 const sides = ["left", "right"] as const;
 type Side = (typeof sides)[number];
-const names = { desk: "Desk", left: "Left", right: "Right" };
+const names = { desk: "Desk", left: "Left", right: "Right", seat: "Seat" };
 export default function Planner({ start }: { start: Desk | null }) {
   const [desk, set] = useState(start ?? defaultDesk);
-  const [tab, select] = useState<"desk" | Side>("desk");
+  const writeHistory = useDeskHistory();
+  const three = is3D(desk.view);
+  const [tab, select] = useState<"desk" | Side | "seat">(
+    three ? "seat" : "desk",
+  );
   const [revision, clearDrafts] = useState(0);
   const [manual, link] = useState("");
   const [notice, say] = useState(
@@ -107,11 +148,14 @@ export default function Planner({ start }: { start: Desk | null }) {
       const state = readDesk(new URLSearchParams(location.search));
       clearDrafts((n) => n + 1);
       set(state ?? defaultDesk);
+      select(state && is3D(state.view) ? "seat" : "desk");
       say(state ? "" : "Invalid link. Showing the default desk.");
       link("");
     }
     window.addEventListener("popstate", restore);
-    return () => window.removeEventListener("popstate", restore);
+    return () => {
+      window.removeEventListener("popstate", restore);
+    };
   }, []);
   function update(patch: Partial<Desk>, replace = false) {
     const next = { ...desk, ...patch };
@@ -121,9 +165,7 @@ export default function Planner({ start }: { start: Desk | null }) {
     const query = deskQuery(next);
     const url =
       query === deskQuery(defaultDesk) ? location.pathname : "?" + query;
-    if (replace) history.replaceState(null, "", url);
-    else if (query !== deskQuery(desk) || notice)
-      history.pushState(null, "", url);
+    writeHistory(url, replace, query !== deskQuery(desk) || !!notice);
   }
   function change(side: Side, patch: Partial<Monitor>, replace = false) {
     update({ [side]: { ...desk[side], ...patch } }, replace);
@@ -269,23 +311,39 @@ export default function Planner({ start }: { start: Desk | null }) {
             <input readOnly value={manual} onFocus={(e) => e.target.select()} />
           </label>
         )}
-        <div className="deskGrid">
+        <div className="deskGrid" data-three={three}>
           <section className="deskPreview" aria-label="Desk preview">
             <div className="deskToolbar">
               <div className="group">
                 <button
                   aria-pressed={desk.view === "front"}
-                  onClick={() => update({ view: "front" })}
+                  onClick={() => {
+                    if (tab === "seat") select("desk");
+                    update({ view: "front" });
+                  }}
                 >
                   <Display />
                   Front
                 </button>
                 <button
                   aria-pressed={desk.view === "top"}
-                  onClick={() => update({ view: "top" })}
+                  onClick={() => {
+                    if (tab === "seat") select("desk");
+                    update({ view: "top" });
+                  }}
                 >
                   <PanelsTopLeft />
                   Top
+                </button>
+                <button
+                  aria-pressed={three}
+                  aria-label="3D desk"
+                  onClick={() => {
+                    select("seat");
+                    update({ view: "seated" });
+                  }}
+                >
+                  <Box /> 3D
                 </button>
               </div>
               <div className="group">
@@ -300,7 +358,16 @@ export default function Planner({ start }: { start: Desk | null }) {
                 ))}
               </div>
             </div>
-            <Drawing desk={desk} result={result} measure={measure} />
+            {three ? (
+              <SeatView
+                desk={desk}
+                result={result}
+                update={update}
+                measure={measure}
+              />
+            ) : (
+              <Drawing desk={desk} result={result} measure={measure} />
+            )}
             <div className="deskVerdict" aria-live="polite" data-fit={fits}>
               <h2>
                 {fits ? <CheckCircle2 /> : <CircleAlert />}
@@ -332,18 +399,24 @@ export default function Planner({ start }: { start: Desk | null }) {
           </section>
           <section className="deskControls" aria-label="Setup">
             <div className="group">
-              {(["desk", ...sides] as const).map((t) => (
-                <button
-                  key={t}
-                  aria-pressed={tab === t}
-                  onClick={() => select(t)}
-                >
-                  {names[t]}
-                  {t !== "desk" ? " " + desk[t].diagonal + "″" : ""}
-                </button>
-              ))}
+              {(["desk", ...sides, "seat"] as const)
+                .filter((t) => t !== "seat" || three)
+                .map((t) => (
+                  <button
+                    key={t}
+                    aria-pressed={tab === t}
+                    onClick={() => select(t)}
+                  >
+                    {names[t]}
+                    {(t === "left" || t === "right") && !three
+                      ? " " + desk[t].diagonal + "″"
+                      : ""}
+                  </button>
+                ))}
             </div>
-            {tab === "desk" ? (
+            {tab === "seat" ? (
+              <SeatSettings desk={desk} update={update} measure={measure} />
+            ) : tab === "desk" ? (
               <>
                 <div className="deskFields">
                   {field("Desk width", "width", desk.width, (width) =>
@@ -363,24 +436,7 @@ export default function Planner({ start }: { start: Desk | null }) {
                     Swap
                   </button>
                 </div>
-                <div className="deskPresets">
-                  {[24, 27, 32].map((diagonal) => (
-                    <button
-                      key={diagonal}
-                      aria-pressed={sides.every(
-                        (t) => desk[t].diagonal === diagonal,
-                      )}
-                      onClick={() =>
-                        update({
-                          left: { ...left, diagonal },
-                          right: { ...right, diagonal },
-                        })
-                      }
-                    >
-                      2 × {diagonal}″
-                    </button>
-                  ))}
-                </div>
+                <PairButtons desk={desk} update={update} />
                 <p>
                   Select Left or Right to edit one screen, rotate it or adjust
                   its stand.
@@ -421,6 +477,14 @@ export default function Planner({ start }: { start: Desk | null }) {
             its outer edge closer to you. Use Top to see the space left for your
             keyboard.
           </p>
+          {three && (
+            <p>
+              Drag sideways or use the arrows to turn. The angles below the
+              scene show each active screen’s horizontal span from your seat,
+              even in Overview. The keyboard and mouse are size references shown
+              when space allows.
+            </p>
+          )}
           <div className="deskSizes">
             {result.monitors.map((m, i) => (
               <div key={i}>

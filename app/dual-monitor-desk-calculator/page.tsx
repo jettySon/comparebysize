@@ -7,7 +7,7 @@ import "./desk.css";
 type Props = { searchParams: Promise<Query> };
 const title = "Dual Monitor Desk Calculator | CompareBySize";
 const description =
-  "See how much desk space two monitors need. Adjust screen sizes, angles, bezels and stands, then check width and depth in front and top views.";
+  "Compare two monitors in a seated 3D view. Adjust sizes, angles and stands, then check desk width and depth from the front or above.";
 const url = origin + deskPath;
 export async function generateMetadata({ searchParams }: Props) {
   const index = Object.keys(await searchParams).length === 0;

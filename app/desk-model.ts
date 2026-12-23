@@ -11,16 +11,35 @@ export type Monitor = {
   standWidth: number;
   standDepth: number;
 };
-export type Desk = {
+// Eye position in mm from the inner front edges, desk surface and desk
+// centerline. Signed camera angles are in degrees.
+export const initialSeat = {
+  distance: 900,
+  eye: 430,
+  offset: 0,
+  turn: 0,
+  tilt: -16,
+  orbit: 28,
+};
+export type Desk = typeof initialSeat & {
   width: number;
   depth: number;
   gap: number;
   left: Monitor;
   right: Monitor;
   unit: Unit;
-  view: "front" | "top";
+  view: "front" | "top" | "seated" | "overview";
 };
+export const seatLimits = {
+  distance: [350, 2500],
+  eye: [250, 750],
+  offset: [-600, 600],
+  turn: [-65, 65],
+  tilt: [-45, 35],
+  orbit: [-70, 70],
+} as const;
 export const limits = {
+  ...seatLimits,
   width: [200, 5000],
   depth: [100, 2500],
   gap: [0, 1000],
@@ -43,6 +62,7 @@ const panel: Monitor = {
   standDepth: 200,
 };
 export const defaultDesk: Desk = {
+  ...initialSeat,
   width: 1400,
   depth: 700,
   gap: 10,
@@ -59,8 +79,15 @@ export function deskQuery({ left, right, ...desk }: Desk) {
     ["l_", left],
     ["r_", right],
   ] as const)
-    for (const [key, value] of Object.entries(values))
+    for (const [key, value] of Object.entries(values)) {
+      if (
+        !prefix &&
+        Object.hasOwn(initialSeat, key) &&
+        value === initialSeat[key as keyof typeof initialSeat]
+      )
+        continue;
       params.set(prefix + key, String(value));
+    }
   return params.toString();
 }
 
@@ -80,8 +107,10 @@ export function readDesk(params: URLSearchParams): Desk | null {
     if (Object.hasOwn(limits, key)) {
       const [min, max] = limits[key as keyof typeof limits];
       if (
+        (Object.hasOwn(seatLimits, key)
+          ? !/^-?\d{1,4}$/.test(raw)
+          : !/^\d{1,5}(\.\d{1,18})?$/.test(raw)) ||
         (key === "angle" && !Number.isInteger(+raw)) ||
-        !/^\d{1,5}(\.\d{1,18})?$/.test(raw) ||
         +raw < min ||
         +raw > max
       )
@@ -93,7 +122,13 @@ export function readDesk(params: URLSearchParams): Desk | null {
       side.portrait = raw === "true";
     else if (key === "unit" && Object.hasOwn(units, raw))
       desk.unit = raw as Unit;
-    else if (key === "view" && (raw === "front" || raw === "top"))
+    else if (
+      key === "view" &&
+      (raw === "front" ||
+        raw === "top" ||
+        raw === "seated" ||
+        raw === "overview")
+    )
       desk.view = raw;
     else return null;
   }
@@ -175,6 +210,7 @@ export function layout(desk: Desk) {
   const side = clean((desk.width - width) / 2),
     front = clean(desk.depth - depth);
   const collision = overlap(monitors[0].foot, monitors[1].foot);
+  const height = Math.max(...monitors.map((m) => m.h));
   return {
     monitors,
     width,
@@ -185,7 +221,8 @@ export function layout(desk: Desk) {
     fits: !collision && side >= 0 && front >= 0,
     rear,
     centerX: (xMin + xMax) / 2,
-    height: Math.max(...monitors.map((m) => m.h)),
+    height,
+    screenY: height / 2 + 90,
   };
 }
 export type Layout = ReturnType<typeof layout>;

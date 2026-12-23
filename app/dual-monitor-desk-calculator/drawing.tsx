@@ -193,7 +193,7 @@ export default function Drawing({
         const faceW = m.w * m.c * k,
           faceH = m.h * k;
         const fx = x((m.body[2].x + m.body[3].x) / 2) - faceW / 2;
-        const fy = base - (height / 2 + 90) * k - faceH / 2;
+        const fy = base - result.screenY * k - faceH / 2;
         const points = (shape: typeof m.foot) =>
           shape.map((p) => x(p.x) + "," + y(p.z)).join(" ");
         return top ? (
