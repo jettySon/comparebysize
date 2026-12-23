@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Camera,
@@ -21,6 +15,7 @@ import type { startTracking, Tracking } from "./ar-engine";
 import { paint } from "./interior-art";
 import { readLength, screen, units, type Unit } from "./model";
 import "./ar.css";
+import { rearCamera, useAROverlay } from "./ar-overlay";
 
 type Engine = typeof startTracking;
 type Mode = "intro" | "xr" | "waiting" | "camera";
@@ -120,18 +115,8 @@ export default function AR({
     [stop],
   );
 
+  const control = useAROverlay(root, mode, close, back, stop);
   useEffect(() => {
-    const overlay = root.current!;
-    const previous = document.activeElement;
-    const others = Array.from(document.body.children).filter(
-      (el): el is HTMLElement =>
-        el instanceof HTMLElement && el !== overlay && !el.inert,
-    );
-    others.forEach((el) => (el.inert = true));
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const prevent = (e: Event) => e.preventDefault();
-    overlay.addEventListener("beforexrselect", prevent);
     const observer = new ResizeObserver(([entry]) => setBox(entry.contentRect));
     observer.observe(stage.current!);
     let active = true;
@@ -146,42 +131,17 @@ export default function AR({
       }
     }
     void probe();
-    const leave = () => back();
-    const hide = () => {
-      if (document.hidden && !engine.current) leave();
-    };
-    window.addEventListener("pagehide", leave);
-    document.addEventListener("visibilitychange", hide);
     return () => {
       active = false;
       observer.disconnect();
-      overlay.removeEventListener("beforexrselect", prevent);
-      window.removeEventListener("pagehide", leave);
-      document.removeEventListener("visibilitychange", hide);
-      stop();
-      document.body.style.overflow = overflow;
-      others.forEach((el) => (el.inert = false));
-      if (previous instanceof HTMLElement)
-        previous.focus({ preventScroll: true });
     };
-  }, [back, stop]);
-  useEffect(() => {
-    root.current?.focus({ preventScroll: true });
-  }, [mode]);
-
+  }, []);
   async function camera() {
     const token = ++generation.current;
     setMode("waiting");
     setError("");
     try {
-      const media = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          facingMode: { ideal: "environment" },
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-        },
-      });
+      const media = await rearCamera();
       if (token !== generation.current) {
         media.getTracks().forEach((t) => t.stop());
         return;
@@ -231,27 +191,6 @@ export default function AR({
     }
     setError("");
     setMarks([...marks.slice(0, 2), source]);
-  }
-  function control(e: KeyboardEvent) {
-    if (e.key === "Escape") {
-      close();
-      return;
-    }
-    if (e.key === "Tab") {
-      const list = Array.from(
-        root.current!.querySelectorAll<HTMLElement>(
-          "button:enabled, input, select, [tabindex='0']",
-        ),
-      ).filter((el) => el.getClientRects().length);
-      const edge = e.shiftKey ? list[0] : list.at(-1);
-      if (
-        document.activeElement === edge ||
-        document.activeElement === root.current
-      ) {
-        e.preventDefault();
-        (e.shiftKey ? list.at(-1) : list[0])?.focus();
-      }
-    }
   }
   const hint = tracked
     ? hints[status]

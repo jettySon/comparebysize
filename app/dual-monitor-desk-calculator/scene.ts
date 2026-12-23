@@ -64,40 +64,23 @@ export function createDeskScene(canvas: HTMLCanvasElement) {
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(55, 1, 3, 50000);
   scene.background = new T.Color("#dedcd5");
-  const light = new T.DirectionalLight("#fff1d6", 2.05);
-  light.position.set(-4, 6, 2);
-  scene.add(light, new T.HemisphereLight("#f8fcff", "#eadac7", 1.7));
-  const textures = new Set<T.Texture>();
-  function texture(source: HTMLCanvasElement) {
-    const map = new T.CanvasTexture(source);
-    map.colorSpace = T.SRGBColorSpace;
-    map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-    textures.add(map);
-    return map;
-  }
-  const cube = new T.BoxGeometry(),
-    plane = new T.PlaneGeometry();
-  // Leave the front open. A solid box just behind the display can bleed
-  // through at oblique angles on devices with a low-precision depth buffer.
-  const shell = cube.clone();
-  const normal = shell.getAttribute("normal");
-  shell.setIndex(
-    Array.from(shell.getIndex()!.array).filter((i) => normal.getZ(i) < 1),
-  );
-  shell.clearGroups();
-  const rounded = new RoundedBoxGeometry(1, 1, 1, 2, 0.075);
-  const lit = (color: string) =>
-    new T.MeshStandardMaterial({ color, roughness: 0.65 });
-  const ink = lit("#171d26"),
-    alloy = lit("#485461"),
-    edge = lit("#b98861"),
+  const {
+    cube,
+    plane,
+    rounded,
+    ink,
+    alloy,
+    shadow,
+    texture,
+    lit,
+    mesh,
+    block,
+    flat,
+    update,
+    dispose,
+  } = monitorStage(scene, renderer);
+  const edge = lit("#b98861"),
     felt = lit("#414954");
-  const shadow = new T.MeshBasicMaterial({
-    map: texture(paint("shadow", "")),
-    transparent: true,
-    depthWrite: false,
-    opacity: 0.68,
-  });
   const wood = new T.MeshStandardMaterial({
     map: texture(paint("timber", "#d8ae83")),
     roughness: 0.85,
@@ -105,32 +88,6 @@ export function createDeskScene(canvas: HTMLCanvasElement) {
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
-  function mesh(parent: T.Object3D, geo: T.BufferGeometry, mat: T.Material) {
-    const o = new T.Mesh(geo, mat);
-    parent.add(o);
-    return o;
-  }
-  function block(
-    parent: T.Object3D,
-    mat: T.Material,
-    w: number,
-    h: number,
-    d: number,
-    x: number,
-    y: number,
-    z: number,
-    geometry: T.BufferGeometry = cube,
-  ) {
-    const o = mesh(parent, geometry, mat);
-    o.scale.set(w, h, d);
-    o.position.set(x, y, z);
-    return o;
-  }
-  function flat(parent: T.Object3D, mat: T.Material) {
-    const o = mesh(parent, plane, mat);
-    o.rotation.x = -Math.PI / 2;
-    return o;
-  }
   const wall = mesh(
     scene,
     plane,
@@ -190,34 +147,6 @@ export function createDeskScene(canvas: HTMLCanvasElement) {
     new T.SphereGeometry(1, 20, 14),
   );
   block(accessories, alloy, 6, 5, 17, 198, 35, -14, rounded);
-  const panels = [true, false].map((cool) => {
-    const group = new T.Group();
-    scene.add(group);
-    const frame = mesh(group, shell, ink);
-    const rim = [-1, 1].map((sign) => ({
-      sign,
-      vertical: mesh(group, plane, ink),
-      horizontal: mesh(group, plane, ink),
-    }));
-    const base = mesh(group, rounded, alloy);
-    const neck = mesh(group, rounded, alloy);
-    const contact = flat(group, shadow);
-    const map = texture(wallpaper(cool));
-    const display = mesh(group, plane, new T.MeshBasicMaterial({ map }));
-    const glow = flat(
-      group,
-      new T.MeshBasicMaterial({
-        map: shadow.map,
-        color: cool ? "#769fff" : "#ffbdac",
-        blending: T.AdditiveBlending,
-        transparent: true,
-        opacity: 0.4,
-        depthWrite: false,
-      }),
-    );
-    return { group, frame, rim, base, neck, contact, map, display, glow };
-  });
-
   function render(
     d: Desk,
     r: Layout,
@@ -261,6 +190,112 @@ export function createDeskScene(canvas: HTMLCanvasElement) {
     });
     accessories.visible = d.width >= 620 && r.front >= 280;
     accessories.position.z = d.depth / 2 - Math.min(207, r.front - 118);
+    update(r);
+    renderer.render(scene, camera);
+  }
+  return {
+    render,
+    dispose() {
+      caps.dispose();
+      dispose();
+      scene.clear();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}
+
+// Same millimeter geometry and materials in seated and camera views.
+export function monitorStage(scene: T.Scene, renderer: T.WebGLRenderer) {
+  const light = new T.DirectionalLight("#fff1d6", 2.05);
+  light.position.set(-4, 6, 2);
+  scene.add(light, new T.HemisphereLight("#f8fcff", "#eadac7", 1.7));
+  const textures = new Set<T.Texture>();
+  function texture(source: HTMLCanvasElement) {
+    const map = new T.CanvasTexture(source);
+    map.colorSpace = T.SRGBColorSpace;
+    map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    textures.add(map);
+    return map;
+  }
+  const cube = new T.BoxGeometry(),
+    plane = new T.PlaneGeometry();
+  // Leave the front open. A solid box just behind the display can bleed
+  // through at oblique angles on devices with a low-precision depth buffer.
+  const shell = cube.clone();
+  const normal = shell.getAttribute("normal");
+  shell.setIndex(
+    Array.from(shell.getIndex()!.array).filter((i) => normal.getZ(i) < 1),
+  );
+  shell.clearGroups();
+  const rounded = new RoundedBoxGeometry(1, 1, 1, 2, 0.075);
+  const lit = (color: string) =>
+    new T.MeshStandardMaterial({ color, roughness: 0.65 });
+  const ink = lit("#171d26"),
+    alloy = lit("#485461");
+  const shadow = new T.MeshBasicMaterial({
+    map: texture(paint("shadow", "")),
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.68,
+  });
+  function mesh(parent: T.Object3D, geo: T.BufferGeometry, mat: T.Material) {
+    const o = new T.Mesh(geo, mat);
+    parent.add(o);
+    return o;
+  }
+  function block(
+    parent: T.Object3D,
+    mat: T.Material,
+    w: number,
+    h: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    geometry: T.BufferGeometry = cube,
+  ) {
+    const o = mesh(parent, geometry, mat);
+    o.scale.set(w, h, d);
+    o.position.set(x, y, z);
+    return o;
+  }
+  function flat(parent: T.Object3D, mat: T.Material) {
+    const o = mesh(parent, plane, mat);
+    o.rotation.x = -Math.PI / 2;
+    return o;
+  }
+  const mount = new T.Group();
+  scene.add(mount);
+  const panels = [true, false].map((cool) => {
+    const group = new T.Group();
+    mount.add(group);
+    const frame = mesh(group, shell, ink);
+    const rim = [-1, 1].map((sign) => ({
+      sign,
+      vertical: mesh(group, plane, ink),
+      horizontal: mesh(group, plane, ink),
+    }));
+    const base = mesh(group, rounded, alloy);
+    const neck = mesh(group, rounded, alloy);
+    const contact = flat(group, shadow);
+    const map = texture(wallpaper(cool));
+    const display = mesh(group, plane, new T.MeshBasicMaterial({ map }));
+    const glow = flat(
+      group,
+      new T.MeshBasicMaterial({
+        map: shadow.map,
+        color: cool ? "#769fff" : "#ffbdac",
+        blending: T.AdditiveBlending,
+        transparent: true,
+        opacity: 0.4,
+        depthWrite: false,
+      }),
+    );
+    return { group, frame, rim, base, neck, contact, map, display, glow };
+  });
+
+  function update(r: Layout) {
     panels.forEach(
       ({ group, frame, rim, base, neck, contact, map, display, glow }, i) => {
         const m = r.monitors[i];
@@ -306,26 +341,35 @@ export function createDeskScene(canvas: HTMLCanvasElement) {
         contact.visible = glow.visible = r.fits;
       },
     );
-    renderer.render(scene, camera);
+  }
+  function dispose() {
+    const materials = new Set<T.Material>();
+    const geometry = new Set<T.BufferGeometry>();
+    scene.traverse((o) => {
+      if (o instanceof T.Mesh) {
+        geometry.add(o.geometry);
+        materials.add(o.material);
+      }
+    });
+
+    geometry.forEach((g) => g.dispose());
+    materials.forEach((m) => m.dispose());
+    textures.forEach((t) => t.dispose());
   }
   return {
-    render,
-    dispose() {
-      const materials = new Set<T.Material>();
-      const geometry = new Set<T.BufferGeometry>();
-      scene.traverse((o) => {
-        if (o instanceof T.Mesh) {
-          geometry.add(o.geometry);
-          materials.add(o.material);
-        }
-      });
-      caps.dispose();
-      geometry.forEach((g) => g.dispose());
-      materials.forEach((m) => m.dispose());
-      textures.forEach((t) => t.dispose());
-      scene.clear();
-      renderer.dispose();
-      renderer.forceContextLoss();
-    },
+    cube,
+    plane,
+    rounded,
+    ink,
+    alloy,
+    shadow,
+    texture,
+    lit,
+    mesh,
+    block,
+    flat,
+    mount,
+    update,
+    dispose,
   };
 }

@@ -827,3 +827,13 @@ body:has(.deskControls .calibrate dialog[open]) {
   :is(button, input, select) {
   scroll-margin: 8px;
 }
+.deskHeading .openDeskAR {
+  padding: 0 14px;
+  color: #104cbd;
+  background: #e5efff;
+  border: 1px solid #c3d8fc;
+  border-radius: 24px;
+}
+.deskHeading .openDeskAR:hover {
+  background: #d5e6ff;
+}

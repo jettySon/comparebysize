@@ -1,0 +1,282 @@
+.tableAR .arStage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  contain: size;
+  min-width: 0;
+}
+.tableAR video {
+  object-fit: contain;
+}
+.tableAR .arStage video[hidden],
+.tableAR [hidden] {
+  display: none;
+}
+.tableFrame {
+  position: relative;
+  isolation: isolate;
+}
+.tableFrame canvas,
+.tableFrame .deskArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tableFrame .arTarget {
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
+  display: block;
+  padding: 0;
+}
+.tableFrame .arMark {
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+}
+.tableHint {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+  border-radius: 16px;
+  background: #10192ad9;
+  padding: 6px 12px;
+}
+.tableAR .arIntro h2 {
+  font-size: 22px;
+}
+.tableSample {
+  background: linear-gradient(#d5e2eb 77%, #b48a6c 77%, #e6c4a5);
+  height: 124px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  gap: 3px;
+  perspective: 300px;
+}
+.tableSample div {
+  width: min(40%, 122px);
+  aspect-ratio: 16/9;
+  border: 4px solid #172436;
+  border-radius: 4px;
+  position: relative;
+  top: -11px;
+  background:
+    radial-gradient(circle at 68% 42%, #f0fcfd 0 11%, transparent 12%),
+    linear-gradient(156deg, transparent 54%, #29486b 55% 73%, transparent 74%),
+    linear-gradient(#659ada, #bfecfe 70%, #5b92cb 71%);
+  transform: rotateY(15deg);
+}
+.tableSample div + div {
+  transform: rotateY(-15deg);
+  background:
+    radial-gradient(circle at 71% 42%, #fffeca 0 11%, transparent 12%),
+    linear-gradient(30deg, #4b4169 36%, transparent 37%),
+    linear-gradient(#748bce, #ffb175 70%, #b5728f 71%);
+}
+.tableSample div:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 36%;
+  left: 32%;
+  height: 22px;
+  background: linear-gradient(
+    90deg,
+    transparent 38%,
+    #303c4d 38% 62%,
+    transparent 62%
+  );
+  border-bottom: 5px solid #303c4d;
+}
+.tableFields {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0 16px;
+}
+.tableFields label,
+.tableSlide {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  margin: 0;
+  font-size: 13px;
+}
+.tableFields label {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  color: #445572;
+}
+.tableFields span {
+  margin-top: 4px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  border: 1px solid #ced8e9;
+}
+.tableFields input,
+.tableSlide input {
+  min-width: 0;
+}
+.tableAR .arDock {
+  max-height: 58dvh;
+  overflow: auto;
+  flex: none;
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+}
+.tableAR .arDock p {
+  min-height: 20px;
+  font-size: 13px;
+}
+.tableAR .arDock small {
+  margin-top: 6px;
+}
+.tableAR .arDock button {
+  font-size: 13px;
+}
+.tableAR .tableSizes {
+  grid-template-columns: repeat(4, 1fr) 1.9fr;
+  gap: 5px;
+  margin-top: 6px;
+}
+.tableAR .tableSizes svg {
+  width: 14px;
+  height: 14px;
+}
+.tableAR .arSizes button {
+  padding: 0 2px;
+}
+.tableSlide {
+  color: white;
+  white-space: nowrap;
+  gap: 12px;
+}
+.tableSlide input {
+  accent-color: #86c1ff;
+  cursor: pointer;
+}
+.tableSlide span {
+  min-width: 38px;
+  text-align: right;
+}
+.tableAR .arDimensions {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.tableAR .arDimensions b {
+  color: #ffca91;
+}
+.tableAR .arActions {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.tableAR .arActions button {
+  padding: 0 6px;
+  gap: 5px;
+  line-height: 1.15;
+}
+.tableAR .arActions svg {
+  margin: 0;
+}
+.tableAR .arActions button:only-child {
+  grid-column: 1/-1;
+}
+.tableGuide {
+  width: 124px;
+  height: 48px;
+  border: 2px solid #7e96b3;
+  margin: 17px auto 19px;
+  position: relative;
+  transform: perspective(180px) rotateX(22deg);
+  background: #24334d;
+}
+.tableGuide span {
+  position: absolute;
+  inset: -12px auto auto -12px;
+  width: 24px;
+  height: 24px;
+  background: #445877;
+  color: white;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 24px;
+}
+.tableGuide span:nth-child(2),
+.tableGuide span:nth-child(3) {
+  left: auto;
+  right: -12px;
+}
+.tableGuide span:nth-child(n + 3) {
+  top: auto;
+  bottom: -12px;
+}
+.tableGuide span[data-next="true"] {
+  background: #1469fa;
+  outline: 2px solid white;
+}
+@media (max-width: 365px) {
+  .tableAR .tableSizes svg {
+    display: none;
+  }
+  .tableAR .arTop {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .tableAR .arTop span {
+    font-size: 13px;
+    padding: 10px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .tableAR .arDock {
+    max-height: 100%;
+    padding: 8px max(10px, env(safe-area-inset-right)) 8px 10px;
+    align-content: safe center;
+  }
+  .tableAR .arTop {
+    gap: 4px;
+    padding: 4px;
+  }
+  .tableAR .arTop span,
+  .tableAR .tableSizes svg {
+    display: none;
+  }
+  .tableAR .arDock button {
+    font-size: 12px;
+  }
+  .tableAR[data-hidden="true"] {
+    grid-template-columns: 1fr;
+  }
+  .tableAR .arDock p {
+    margin-bottom: 4px;
+  }
+  .tableAR .arStage {
+    min-width: 0;
+  }
+}
+
+.tableFrame .markLens {
+  width: 92px;
+  height: 92px;
+  top: 4px;
+  z-index: 1;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 14px #13213688;
+}
+.tableAR .arTop .arToggle {
+  background: #293952ed;
+}
+.tableAR .arTop .arToggle:hover {
+  background: #3c5274;
+}

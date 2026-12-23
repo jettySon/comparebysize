@@ -1,5 +1,6 @@
 import {
   CanvasTexture,
+  type Object3D,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
@@ -20,6 +21,49 @@ export function startTracking(
   update: (state: Tracking) => void,
   ended: () => void,
   failed: () => void,
+) {
+  return startPlaneTracking(root, size, update, ended, failed, wallPose, () => {
+    const texture = new CanvasTexture(paint("film", ""));
+    texture.colorSpace = SRGBColorSpace;
+    const tv = new Mesh(
+      new PlaneGeometry(),
+      new MeshBasicMaterial({ map: texture, transparent: true }),
+    );
+    return {
+      object: tv,
+      apply(diagonal, locked) {
+        const { w, h } = screen(diagonal);
+        tv.scale.set(w / 1000, h / 1000, 1);
+        tv.material.opacity = locked ? 1 : 0.64;
+      },
+      dispose() {
+        tv.geometry.dispose();
+        tv.material.dispose();
+        texture.dispose();
+      },
+    };
+  });
+}
+
+// Keep WebXR session ownership and hit-test lifecycle common to wall and tabletop.
+export function startPlaneTracking<T>(
+  root: HTMLElement,
+  value: T,
+  update: (state: Tracking) => void,
+  ended: () => void,
+  failed: () => void,
+  locate: (
+    matrix: ArrayLike<number>,
+    eye: DOMPointReadOnly,
+  ) => ReturnType<typeof wallPose>,
+  build: (
+    scene: Scene,
+    renderer: WebGLRenderer,
+  ) => {
+    object: Object3D;
+    apply: (value: T, locked: boolean) => void;
+    dispose: () => void;
+  },
 ) {
   let session: XRSession | undefined;
   let renderer: WebGLRenderer | undefined;
@@ -95,48 +139,42 @@ export function startTracking(
     local.addEventListener("reset", move);
     const scene = new Scene();
     const camera = new PerspectiveCamera();
-    const texture = new CanvasTexture(paint("film", ""));
-    texture.colorSpace = SRGBColorSpace;
-    const tv = new Mesh(
-      new PlaneGeometry(),
-      new MeshBasicMaterial({ map: texture, transparent: true }),
-    );
-    scene.add(tv);
+    const target = build(scene, gl);
+    const { object } = target;
+    scene.add(object);
     release = () => {
       local.removeEventListener("reset", move);
       gl.domElement.removeEventListener("webglcontextlost", fail);
-      tv.geometry.dispose();
-      tv.material.dispose();
-      texture.dispose();
+      target.dispose();
     };
-    let drawn = 0;
+    let drawn: T | undefined;
+    let fixed: boolean | undefined;
     gl.setAnimationLoop((_, frame) => {
       if (stopped || !frame) return;
       try {
         const view = frame.getViewerPose(local);
-        tv.visible = false;
+        object.visible = false;
         if (!view || view.emulatedPosition) {
           report("lost");
         } else if (locked) {
-          tv.visible = true;
+          object.visible = true;
           report("placed");
         } else {
           const hit = frame.getHitTestResults(source)[0]?.getPose(local);
           const pose =
-            hit && wallPose(hit.transform.matrix, view.transform.position);
+            hit && locate(hit.transform.matrix, view.transform.position);
           if (pose) {
-            tv.position.set(pose.x, pose.y, pose.z);
-            tv.rotation.y = pose.yaw;
-            tv.visible = true;
+            object.position.set(pose.x, pose.y, pose.z);
+            object.rotation.y = pose.yaw;
+            object.visible = true;
           }
           report(pose ? "ready" : "scan");
         }
-        if (drawn !== size) {
-          const { w, h } = screen(size);
-          tv.scale.set(w / 1000, h / 1000, 1);
-          drawn = size;
+        if (drawn !== value || fixed !== locked) {
+          target.apply(value, locked);
+          drawn = value;
+          fixed = locked;
         }
-        tv.material.opacity = locked ? 1 : 0.64;
         if (view) gl.render(scene, camera);
       } catch {
         fail();
@@ -145,8 +183,8 @@ export function startTracking(
   }
   void begin().catch(fail);
   return {
-    resize(d: number) {
-      size = d;
+    resize(next: T) {
+      value = next;
     },
     place() {
       if (status !== "ready") return;
