@@ -14,6 +14,8 @@ TV를 바꾸려는 사람이 새 화면의 크기와 거실에서 보이는 모�
 
 배포를 확인할 때는 [Vercel 배포 목록](https://vercel.com/compare-by-size/comparebysize/deployments)에서 `main`의 커밋 ID가 GitHub와 일치하고 해당 배포가 `Production`, `Ready`, `Current`로 표시되는지 확인한다.
 
+`vercel.json`은 설치와 빌드 명령에서 npm이 인식하지 못하는 `npm_config_cache_dir`과 그 대문자 표기만 제거한다. 운영 빌드는 `npm ci --omit=dev` 후 `npm run build`를 실행한다. ESLint와 단위 테스트 실행기 tsx는 개발용으로만 설치한다. Next.js가 빌드 중 앱과 테스트 파일을 함께 타입 검사하므로 Three.js 타입과 Playwright 테스트 타입은 운영 빌드에도 필요하다. 로컬에서 린트와 테스트를 실행하려면 아래와 같이 개발 의존성까지 설치한다.
+
 ## 로컬 실행
 
 Node.js 24.14.0, npm 11.9.0에서 검증했다. Next.js App Router, TypeScript strict, Tailwind CSS와 SVG를 사용한다. 샌드박스에서 Turbopack의 내부 포트 바인딩이 차단되어 개발과 빌드에 Webpack을 사용한다.

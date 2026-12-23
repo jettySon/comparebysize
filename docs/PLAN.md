@@ -161,3 +161,9 @@ V1.3을 Vercel에 배포하고 공식 도메인의 HTTPS와 www 리디렉션을 
 
 - Vercel GitHub 앱 설치 대상으로 [jettySon/comparebysize](https://github.com/jettySon/comparebysize)만 선택하고 기존 프로젝트에 연결했다.
 - [Production 설정](https://vercel.com/compare-by-size/comparebysize/settings/environments/production)에서 `main`의 각 push가 프로덕션 배포를 생성하고 운영 도메인을 자동 할당하는 설정을 확인했다. 기존 DNS와 도메인 연결은 그대로 유지했다.
+
+### 2026-12-23 · 운영 빌드의 npm 경고 정리
+
+- [자동 배포 d95183b](https://vercel.com/compare-by-size/comparebysize/GyXx2hZiSw8WTc7BmAkc8JAQ6AhV)에서 설치와 빌드 각각에 `cache-dir` 경고가 한 번씩, 설치 시 tsx의 하위 의존성인 `esbuild@0.28.2`의 설치 스크립트 경고가 한 번 발생했다.
+- Vercel 명령에서 해당 환경 변수만 제외하고 개발 전용 도구를 운영 설치에서 분리했다. 패키지 버전과 무결성 값은 유지했다. npm 경고 수준과 설치 스크립트 권한은 변경하지 않았다.
+- 로컬에서 린트, 타입 검사, 단위 테스트 15건과 프로덕션 빌드를 통과했다. 별도 Node.js 26.15.1 및 npm 11.21.3 환경에서 문제의 환경 변수를 설정한 뒤 `vercel.json`의 설치 및 빌드 명령을 새 작업 폴더에서 실행해 npm 경고 0건을 확인했다. 이 빌드로 Chrome 및 WebKit 브라우저 테스트 30건을 통과했다.
