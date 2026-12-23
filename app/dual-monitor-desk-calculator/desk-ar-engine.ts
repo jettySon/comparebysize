@@ -2,7 +2,7 @@ import * as T from "three";
 import { startPlaneTracking, type Tracking } from "../ar-engine";
 import type { Layout } from "../desk-model";
 import { monitorStage } from "./scene";
-import { tablePose, type Center, type Table } from "./tabletop";
+import { tablePose, type Center, type Frame, type Table } from "./tabletop";
 
 export function trackDesk(
   root: HTMLElement,
@@ -51,15 +51,15 @@ export function transparentDesk(canvas: HTMLCanvasElement) {
   const camera = new T.Camera();
   const stage = monitorStage(scene, gl);
   return {
-    draw(table: Table, r: Layout, offset: Center) {
+    draw(table: Table, r: Layout, offset: Center, output?: Frame) {
       const rect = canvas.getBoundingClientRect();
       const ratio = Math.min(
         devicePixelRatio,
         2,
         1600 / Math.max(rect.width, rect.height),
       );
-      const w = Math.max(1, Math.round(rect.width * ratio)),
-        h = Math.max(1, Math.round(rect.height * ratio));
+      const w = output?.width ?? Math.max(1, Math.round(rect.width * ratio)),
+        h = output?.height ?? Math.max(1, Math.round(rect.height * ratio));
       if (canvas.width !== w || canvas.height !== h) gl.setSize(w, h, false);
       camera.projectionMatrix.set(...table.matrix);
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();

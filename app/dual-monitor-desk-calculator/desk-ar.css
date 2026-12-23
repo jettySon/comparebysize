@@ -2,7 +2,7 @@
   display: grid;
   place-items: center;
   min-height: 0;
-  contain: size;
+  container-type: size;
   min-width: 0;
 }
 .tableAR video {
@@ -25,6 +25,8 @@
   pointer-events: none;
 }
 .tableFrame .arTarget {
+  min-width: 0;
+  min-height: 0;
   touch-action: pinch-zoom;
   user-select: none;
   -webkit-touch-callout: none;
@@ -279,4 +281,140 @@
 }
 .tableAR .arTop .arToggle:hover {
   background: #3c5274;
+}
+.tableAR[data-photo="true"] .arTop {
+  gap: 4px;
+  padding-inline: max(6px, env(safe-area-inset-left))
+    max(6px, env(safe-area-inset-right));
+}
+.tableAR[data-photo="true"] .arTop .arToggle {
+  font-size: 13px;
+  padding: 0 10px;
+  gap: 5px;
+}
+.tableAR .arTop .arToggle[aria-pressed="true"] {
+  background: #e4efff;
+  color: #0a3385;
+}
+.tableAR[data-original="true"] .tableFrame canvas:not(.deskSource) {
+  visibility: hidden;
+}
+.tableAR[data-original="true"] .tableHint {
+  display: none;
+}
+.tableAR .fileLimit {
+  margin-top: 10px;
+}
+.tableAR .photoCorners {
+  margin: 14px 0;
+  grid-template-columns: 1fr 1fr;
+}
+.tableFrame .arMark[data-selected="true"] {
+  background: #ffdf97;
+  color: #122034;
+  outline: 2px solid #162842;
+}
+@media (max-width: 400px), (orientation: landscape) and (max-height: 560px) {
+  .tableAR[data-photo="true"] .arTop .arToggle {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .tableAR[data-photo="true"] .arTop button svg:not(.deskArt) {
+    width: 16px;
+    height: 16px;
+  }
+  .tableAR[data-photo="true"] .arActions svg {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .tableAR[data-photo="true"] .arTop button.arToggle svg {
+    display: none;
+  }
+}
+.photoDimensions {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.photoDimensions label {
+  gap: 6px;
+  color: #d3e0f3;
+  background: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.photoDimensions :is(input, select) {
+  background: #23334e;
+  color: #f6faff;
+  border: 1px solid #536a8b;
+  border-radius: 9px;
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 0 7px;
+}
+.photoDimensions input::placeholder {
+  color: #c0d3ea;
+}
+.photoDimensions input[aria-invalid="true"] {
+  border-color: #ffac78;
+}
+.tableAR .photoDimensions + small[role="alert"] {
+  color: #ffce9a;
+}
+.tableAR[data-photo="true"] .arTop > :first-child {
+  margin-right: auto;
+}
+@media (min-width: 900px) {
+  .tableAR[data-photo="true"] .arTop {
+    padding-inline: 20px;
+    gap: 10px;
+  }
+  .tableAR[data-photo="true"].camera {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(37%, 410px);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .tableAR[data-photo="true"].camera .arTop {
+    grid-column: 1/-1;
+    position: static;
+  }
+  .tableAR[data-photo="true"].camera .arDock {
+    align-self: center;
+    max-height: 100%;
+    padding: 22px;
+    border-radius: 18px 0 0 18px;
+    background: #15233a;
+  }
+  .tableAR[data-photo="true"].camera[data-hidden="true"] {
+    grid-template-columns: 1fr;
+  }
+  .tableAR[data-photo="true"] .arDock .arSizes {
+    margin-top: 12px;
+  }
+  .tableAR[data-photo="true"] .arDimensions {
+    margin-bottom: 16px;
+  }
+  .tableAR[data-photo="true"] .tableSlide {
+    margin: 10px 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 899px) {
+  .tableAR[data-photo="true"].camera {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .tableAR[data-photo="true"].camera .arDock {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .tableAR[data-photo="true"].camera .arTop {
+    position: static;
+  }
 }

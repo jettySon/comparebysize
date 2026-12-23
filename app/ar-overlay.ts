@@ -13,7 +13,8 @@ export function useAROverlay(
   stop: () => void,
 ) {
   const hidden = useEffectEvent(() => {
-    if (document.hidden && mode !== "xr") back();
+    // A mobile file picker can temporarily hide the page. Only stop active camera requests.
+    if (document.hidden && (mode === "waiting" || mode === "camera")) back();
   });
   useEffect(() => {
     const overlay = root.current!;

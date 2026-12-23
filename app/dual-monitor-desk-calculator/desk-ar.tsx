@@ -8,6 +8,8 @@ import {
 import { createPortal } from "react-dom";
 import {
   Camera,
+  ImagePlus,
+  Trash2,
   ScanLine,
   X,
   LockKeyhole,
@@ -22,12 +24,13 @@ import { units } from "../model";
 import { readMeasure } from "../calibration-model";
 import type { Point } from "../projection";
 import { placement, tabletop, type Center } from "./tabletop";
-import { TablePreview } from "./table-preview";
+import { PhotoPicker, SavePhoto, PhotoDimensions } from "./desk-photo";
+import { TablePreview, type PhotoLayer } from "./table-preview";
 import type { trackDesk } from "./desk-ar-engine";
 import "../ar.css";
 import "./desk-ar.css";
 
-type Mode = "intro" | "waiting" | "camera" | "xr";
+type Mode = "intro" | "photo" | "waiting" | "camera" | "xr";
 const hints = {
   scan: "Move slowly. Aim at the clear desk surface, not the floor.",
   ready: "Aim between the two stands, then place.",
@@ -36,7 +39,15 @@ const hints = {
 };
 const corners = ["back left", "back right", "front right", "front left"];
 type Target = "Both" | "Left" | "Right";
-function Adjust({ desk, setDesk }: { desk: Desk; setDesk: (d: Desk) => void }) {
+function Adjust({
+  desk,
+  setDesk,
+  photo,
+}: {
+  photo: boolean;
+  desk: Desk;
+  setDesk: (d: Desk) => void;
+}) {
   const [target, choose] = useState<Target>("Both");
   const m = target === "Right" ? desk.right : desk.left;
   const both = target === "Both";
@@ -87,6 +98,14 @@ function Adjust({ desk, setDesk }: { desk: Desk; setDesk: (d: Desk) => void }) {
           Portrait
         </button>
       </div>
+      {photo && (
+        <PhotoDimensions
+          key={target}
+          screen={m}
+          other={both ? desk.right : undefined}
+          edit={edit}
+        />
+      )}
       <label className="tableSlide">
         Angle
         <input
@@ -107,16 +126,21 @@ function Adjust({ desk, setDesk }: { desk: Desk; setDesk: (d: Desk) => void }) {
   );
 }
 
-export default function DeskAR({
+export default function DeskPreview({
+  photo,
   initial,
   close,
   apply,
 }: {
+  photo: boolean;
   initial: Desk;
   close: () => void;
   apply: (d: Desk) => void;
 }) {
   const [desk, setDesk] = useState(initial);
+  const [original, showOriginal] = useState(false);
+  const [editing, selectCorner] = useState<number | null>(null);
+  const layer = useRef<PhotoLayer>(null);
   const [mode, modeTo] = useState<Mode>("intro");
   const [status, report] = useState<Tracking>("scan");
   const [hidden, hide] = useState(false);
@@ -136,8 +160,6 @@ export default function DeskAR({
   const [marks, mark] = useState<Point[]>([]);
   const [cursor, aim] = useState<Point | null>(null);
   const [center, move] = useState<Center | null>(null);
-  const [box, resize] = useState({ width: 1, height: 1 });
-  const stage = useRef<HTMLDivElement>(null);
   const { unit } = desk;
   const factor = units[unit];
   const [lengths, measure] = useState({
@@ -154,16 +176,13 @@ export default function DeskAR({
     (k) => length(k) >= limits[k][0] && length(k) <= limits[k][1],
   );
   const result = layout(desk);
-  const table = frame && tabletop(marks, desk, frame);
+  const table = frame && editing === null ? tabletop(marks, desk, frame) : null;
   const offset = placement(desk, result, center);
   const tracked = mode === "xr",
     camera = mode === "camera";
   const placed = tracked ? status === "placed" : !!table;
-  const scale = frame
-    ? Math.min(box.width / frame.width, box.height / frame.height)
-    : 1;
   const canUse =
-    window.isSecureContext && !!navigator.mediaDevices?.getUserMedia;
+    !photo && window.isSecureContext && !!navigator.mediaDevices?.getUserMedia;
   const stop = useCallback(() => {
     generation.current++;
     xr.current?.dispose();
@@ -173,6 +192,8 @@ export default function DeskAR({
     if (video.current) video.current.srcObject = null;
   }, []);
   const reset = useCallback(() => {
+    showOriginal(false);
+    selectCorner(null);
     mark([]);
     aim(null);
     move(null);
@@ -192,8 +213,6 @@ export default function DeskAR({
   );
   const control = useAROverlay(root, mode, close, back, stop);
   useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => resize(entry.contentRect));
-    observer.observe(stage.current!);
     let active = true;
     async function probe() {
       try {
@@ -205,12 +224,11 @@ export default function DeskAR({
         /* A fixed camera works without surface tracking. */
       }
     }
-    void probe();
+    if (!photo) void probe();
     return () => {
       active = false;
-      observer.disconnect();
     };
-  }, []);
+  }, [photo]);
   useEffect(() => {
     xr.current?.resize({ layout: layout(desk), rotation });
   }, [desk, rotation]);
@@ -261,6 +279,16 @@ export default function DeskAR({
         );
     }
   }
+  function acceptPhoto(bitmap: ImageBitmap) {
+    const image = still.current!;
+    image.width = bitmap.width;
+    image.height = bitmap.height;
+    image.getContext("2d")!.drawImage(bitmap, 0, 0);
+    reset();
+    setDesk({ ...desk, width: length("width"), depth: length("depth") });
+    setFrame({ width: bitmap.width, height: bitmap.height });
+    modeTo("photo");
+  }
   function freeze() {
     const el = video.current!,
       image = still.current!;
@@ -277,7 +305,9 @@ export default function DeskAR({
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left,
       y = e.clientY - rect.top;
-    const p = { x: x / scale, y: y / scale };
+    if (!rect.width || !rect.height) return;
+    const scale = rect.width / frame.width;
+    const p = { x: x / scale, y: (y * frame.height) / rect.height };
     const glass = lens.current;
     if (glass) {
       const ctx = glass.getContext("2d")!;
@@ -305,15 +335,24 @@ export default function DeskAR({
     }
     return p;
   }
-  function tap(p: Point) {
+  function tap(p: Point, target: HTMLButtonElement) {
     if (!frame) return;
     error("");
+    if (editing !== null) {
+      const next = marks.map((m, i) => (i === editing ? p : m));
+      if (!tabletop(next, desk, frame))
+        error("Keep the four corners in order.");
+      else mark(next);
+      return;
+    }
     if (table) {
+      showOriginal(false);
       const pos = table.locate(p);
       if (pos) move(pos);
       else error("Tap inside the tabletop to move the pair.");
       return;
     }
+    const scale = target.getBoundingClientRect().width / frame.width;
     if (marks.some((m) => Math.hypot(p.x - m.x, p.y - m.y) * scale < 12)) {
       error("Choose a different corner.");
       return;
@@ -347,37 +386,76 @@ export default function DeskAR({
         );
       }),
     );
-  const hint = tracked
-    ? hints[status]
-    : !frame
-      ? "Fit all four desk corners in the frame. Leave space above for the monitors."
-      : table
-        ? clipped
-          ? "Partly out of frame. Retake from farther back."
-          : "Tap the desk to move both monitors."
-        : `Step ${marks.length + 1} of 4 · Tap the ${corners[marks.length]} corner.`;
+  const hint =
+    editing !== null
+      ? "Tap to move the " + corners[editing] + " corner."
+      : original
+        ? "Original photo · Show monitors to compare."
+        : tracked
+          ? hints[status]
+          : !frame
+            ? "Fit all four desk corners in the frame. Leave space above for the monitors."
+            : table
+              ? clipped
+                ? photo
+                  ? "Partly out of frame. Try a wider photo."
+                  : "Partly out of frame. Retake from farther back."
+                : "Tap the desk to move both monitors."
+              : `Step ${marks.length + 1} of 4 · Tap the ${corners[marks.length]} corner.`;
   return createPortal(
     <div
       ref={root}
       role="dialog"
-      aria-label="Desk AR"
+      aria-label={photo ? "Desk photo" : "Desk AR"}
       aria-modal="true"
       tabIndex={-1}
       onKeyDown={control}
-      className={"ar tableAR " + mode}
+      className={"ar tableAR " + (mode === "photo" ? "camera" : mode)}
+      data-original={original}
+      data-photo={photo}
       data-hidden={hidden && placed}
     >
       <div className="arTop">
-        <span>
-          <ScanLine />
-          {tracked
-            ? "Desk tracking"
-            : frame
-              ? "Frozen view"
-              : camera
-                ? "Fixed camera"
-                : "Desk AR"}
-        </span>
+        {photo ? (
+          frame ? (
+            <button
+              className="arToggle"
+              aria-label="Remove photo"
+              onClick={() => back()}
+            >
+              <Trash2 />
+              Remove
+            </button>
+          ) : (
+            <span>
+              <ImagePlus />
+              Desk photo
+            </span>
+          )
+        ) : (
+          <span>
+            <ScanLine />
+            {tracked
+              ? "Desk tracking"
+              : frame
+                ? "Frozen view"
+                : camera
+                  ? "Fixed camera"
+                  : "Desk AR"}
+          </span>
+        )}
+        {photo && placed && (
+          <button
+            className="arToggle"
+            aria-pressed={original}
+            onClick={() => {
+              error("");
+              showOriginal(!original);
+            }}
+          >
+            {original ? "Show monitors" : "Original"}
+          </button>
+        )}
         {placed && (
           <button
             className="arToggle"
@@ -391,29 +469,41 @@ export default function DeskAR({
           <X />
         </button>
       </div>
-      <div className="arStage" ref={stage}>
-        <video
-          ref={video}
-          playsInline
-          muted
-          autoPlay
-          aria-label="Desk camera"
-          hidden={!!frame}
-        />
+      <div className="arStage">
+        {!photo && (
+          <video
+            ref={video}
+            playsInline
+            muted
+            autoPlay
+            aria-label="Desk camera"
+            hidden={!!frame}
+          />
+        )}
         <div
           className="tableFrame"
           hidden={!frame}
           style={
             frame
-              ? { width: frame.width * scale, height: frame.height * scale }
+              ? {
+                  // Fit to the stage in the first layout pass. A delayed measurement
+                  // can give the initial tap the button’s minimum size as its bounds.
+                  width: `min(100cqw, ${(100 * frame.width) / frame.height}cqh)`,
+                  height: `min(100cqh, ${(100 * frame.height) / frame.width}cqw)`,
+                }
               : undefined
           }
         >
-          <canvas ref={still} aria-label="Frozen desk" />
+          <canvas
+            className="deskSource"
+            ref={still}
+            aria-label={photo ? "Your desk photo" : "Frozen desk"}
+          />
           {frame && (
             <>
               {table && (
                 <TablePreview
+                  layer={layer}
                   table={table}
                   frame={frame}
                   result={result}
@@ -421,6 +511,7 @@ export default function DeskAR({
                 />
               )}
               <button
+                disabled={original}
                 className="arTarget"
                 aria-label="Mark desk. Use arrow keys to aim and Enter to select"
                 onPointerDown={(e) => {
@@ -445,7 +536,7 @@ export default function DeskAR({
                     p.y >= 0 &&
                     p.y <= frame.height
                   ) {
-                    tap(p);
+                    tap(p, e.currentTarget);
                     aim(null);
                   }
                 }}
@@ -455,7 +546,7 @@ export default function DeskAR({
                     x: frame.width / 2,
                     y: frame.height / 2,
                   };
-                  tap(p);
+                  tap(p, e.currentTarget);
                   aim(p);
                 }}
                 onKeyDown={(e) => {
@@ -473,7 +564,9 @@ export default function DeskAR({
                       x: frame.width / 2,
                       y: frame.height / 2,
                     },
-                    step = (e.shiftKey ? 20 : 3) / scale;
+                    step =
+                      ((e.shiftKey ? 20 : 3) * frame.width) /
+                      e.currentTarget.getBoundingClientRect().width;
                   aim({
                     x: Math.max(
                       0,
@@ -524,18 +617,25 @@ export default function DeskAR({
                     {marks.map((m, i) => (
                       <span
                         className="arMark"
+                        data-selected={editing === i}
                         key={i}
-                        style={{ left: m.x * scale, top: m.y * scale }}
+                        style={{
+                          left: (100 * m.x) / frame.width + "%",
+                          top: (100 * m.y) / frame.height + "%",
+                        }}
                       >
                         {i + 1}
                       </span>
                     ))}
                   </>
                 )}
-                {cursor && (
+                {cursor && !original && (
                   <span
                     className="arCross"
-                    style={{ left: cursor.x * scale, top: cursor.y * scale }}
+                    style={{
+                      left: (100 * cursor.x) / frame.width + "%",
+                      top: (100 * cursor.y) / frame.height + "%",
+                    }}
                   >
                     <Crosshair />
                   </span>
@@ -545,13 +645,15 @@ export default function DeskAR({
           )}
         </div>
       </div>
-      {!camera && !tracked ? (
+      {!camera && !tracked && !frame ? (
         <div className="arIntro">
           <div className="tableSample" aria-hidden="true">
             <div />
             <div />
           </div>
-          <h2>See both on your desk</h2>
+          <h2>
+            {photo ? "Preview in your desk photo" : "See both on your desk"}
+          </h2>
           {message && <p role="alert">{message}</p>}
           {mode === "waiting" ? (
             <p role="status">Waiting for camera access…</p>
@@ -569,16 +671,28 @@ export default function DeskAR({
                   </button>
                 </>
               )}
-              {canUse ? (
+              {photo || canUse ? (
                 <>
-                  <h3>
-                    {launch ? "Or use a fixed camera" : "Fixed camera preview"}
-                  </h3>
-                  <p>
-                    Measure your rectangular desktop. Freeze a view from the
-                    front, slightly above it, then mark all four corners. The
-                    preview estimates perspective.
-                  </p>
+                  {photo ? (
+                    <p>
+                      Enter your desk measurements. Choose a photo from slightly
+                      above the desk with all four corners visible and space for
+                      the monitors.
+                    </p>
+                  ) : (
+                    <>
+                      <h3>
+                        {launch
+                          ? "Or use a fixed camera"
+                          : "Fixed camera preview"}
+                      </h3>
+                      <p>
+                        Measure your rectangular desktop. Freeze a view from the
+                        front, slightly above it, then mark all four corners.
+                        The preview estimates perspective.
+                      </p>
+                    </>
+                  )}
                   <div className="tableFields">
                     {(["width", "depth"] as const).map((k) => (
                       <label key={k}>
@@ -602,14 +716,22 @@ export default function DeskAR({
                       Use a width of 20–500 cm and depth of 10–250 cm.
                     </p>
                   )}
-                  <button
-                    className={launch ? "arSecondary" : "primary"}
-                    disabled={!valid}
-                    onClick={start}
-                  >
-                    <Camera />
-                    Start camera
-                  </button>
+                  {photo ? (
+                    <PhotoPicker
+                      valid={valid}
+                      accept={acceptPhoto}
+                      report={error}
+                    />
+                  ) : (
+                    <button
+                      className={launch ? "arSecondary" : "primary"}
+                      disabled={!valid}
+                      onClick={start}
+                    >
+                      <Camera />
+                      Start camera
+                    </button>
+                  )}
                 </>
               ) : (
                 <p>
@@ -625,7 +747,9 @@ export default function DeskAR({
           )}
           <small>
             <LockKeyhole />
-            Camera views stay on this device.
+            {photo
+              ? "Photos and marks stay on this device."
+              : "Camera views stay on this device."}
           </small>
         </div>
       ) : (
@@ -637,7 +761,28 @@ export default function DeskAR({
           )}
           <div className="arDock" hidden={hidden && placed}>
             <p role="status">{message || hint}</p>
-            {frame && !placed && (
+            {editing !== null && (
+              <div
+                className="arSizes photoCorners"
+                aria-label="Choose a corner"
+                role="group"
+              >
+                {corners.map((name, i) => (
+                  <button
+                    key={name}
+                    aria-pressed={editing === i}
+                    onClick={() => {
+                      selectCorner(i);
+                      aim(marks[i]);
+                      error("");
+                    }}
+                  >
+                    {i + 1} · {name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {frame && !placed && editing === null && (
               <div className="tableGuide" aria-hidden="true">
                 {corners.map((c, i) => (
                   <span data-next={i === marks.length} key={c}>
@@ -648,7 +793,15 @@ export default function DeskAR({
             )}
             {placed && (
               <>
-                <Adjust desk={desk} setDesk={setDesk} />
+                <Adjust
+                  photo={photo}
+                  desk={desk}
+                  setDesk={(next) => {
+                    error("");
+                    showOriginal(false);
+                    setDesk(next);
+                  }}
+                />
                 {tracked && (
                   <label className="tableSlide">
                     Rotate pair
@@ -675,7 +828,41 @@ export default function DeskAR({
               </>
             )}
             <div className="arActions">
-              {tracked ? (
+              {photo && placed ? (
+                <>
+                  <button
+                    onClick={() => {
+                      selectCorner(0);
+                      aim(marks[0]);
+                      showOriginal(false);
+                      error("");
+                    }}
+                  >
+                    Edit corners
+                  </button>
+                  <SavePhoto
+                    original={original}
+                    source={still}
+                    layer={layer}
+                    desk={desk}
+                    report={error}
+                  />
+                </>
+              ) : editing !== null ? (
+                <>
+                  <button onClick={reset}>Reset marks</button>
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      selectCorner(null);
+                      aim(null);
+                      error("");
+                    }}
+                  >
+                    Done
+                  </button>
+                </>
+              ) : tracked ? (
                 <>
                   <button onClick={() => back()}>Setup</button>
                   {placed ? (
@@ -702,7 +889,7 @@ export default function DeskAR({
                 </>
               ) : (
                 <>
-                  <button onClick={start}>Retake</button>
+                  {!photo && <button onClick={start}>Retake</button>}
                   {placed ? (
                     <button onClick={reset}>Reset marks</button>
                   ) : (
@@ -736,7 +923,9 @@ export default function DeskAR({
                 : !frame
                   ? "Camera stops when you freeze the view."
                   : table
-                    ? "Estimated scale · Check fit by hand."
+                    ? photo
+                      ? "Estimated scale · Use setup applies settings only."
+                      : "Estimated scale · Check fit by hand."
                     : "Hold and slide to aim. Release to mark."}
             </small>
           </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import {
   Camera,
+  ImagePlus,
   Box,
   ArrowLeft,
   ArrowLeftRight,
@@ -31,7 +32,7 @@ import { sameDisplay, type Calibration } from "../calibration-model";
 import { is3D } from "./camera";
 import { PairButtons, SeatView, SeatSettings } from "./seat";
 
-const DeskAR = dynamic(() => import("./desk-ar"), { ssr: false });
+const DeskPreview = dynamic(() => import("./desk-ar"), { ssr: false });
 type Property = keyof typeof limits;
 function Field({
   name,
@@ -131,7 +132,7 @@ const sides = ["left", "right"] as const;
 type Side = (typeof sides)[number];
 const names = { desk: "Desk", left: "Left", right: "Right", seat: "Seat" };
 export default function Planner({ start }: { start: Desk | null }) {
-  const [ar, openAR] = useState(false);
+  const [preview, openPreview] = useState<"photo" | "ar" | null>(null);
   const [desk, set] = useState(start ?? defaultDesk);
   const writeHistory = useDeskHistory();
   // Device measurements live only on this page, outside the shareable Desk.
@@ -156,7 +157,7 @@ export default function Planner({ start }: { start: Desk | null }) {
   };
   useEffect(() => {
     function restore() {
-      openAR(false);
+      openPreview(null);
       const state = readDesk(new URLSearchParams(location.search));
       clearDrafts((n) => n + 1);
       set(state ?? defaultDesk);
@@ -299,20 +300,28 @@ export default function Planner({ start }: { start: Desk | null }) {
         <div className="deskHeading">
           <div className="flex items-center justify-between">
             <Link href="/" prefetch={false}>
-              <ArrowLeft /> TV comparison
+              <ArrowLeft /> TV<span className="deskBackText">comparison</span>
             </Link>
-            <button className="openDeskAR" onClick={() => openAR(true)}>
-              <Camera /> Desk AR
-            </button>
+            <div className="deskMedia">
+              <button onClick={() => openPreview("photo")}>
+                <ImagePlus />
+                Desk photo
+              </button>
+              <button onClick={() => openPreview("ar")}>
+                <Camera />
+                Desk AR
+              </button>
+            </div>
           </div>
-          {ar && (
-            <DeskAR
+          {preview && (
+            <DeskPreview
+              photo={preview === "photo"}
               initial={desk}
-              close={() => openAR(false)}
+              close={() => openPreview(null)}
               apply={(next) => {
                 clearDrafts((n) => n + 1);
                 update(next);
-                openAR(false);
+                openPreview(null);
               }}
             />
           )}
