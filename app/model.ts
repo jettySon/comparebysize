@@ -1,3 +1,4 @@
+import { readStudio, standard, type Studio } from "./studio-model";
 export const units = { cm: 10, mm: 1, in: 25.4 };
 export type Unit = keyof typeof units;
 export function screen(d: number, a = 16, b = 9) {
@@ -13,6 +14,7 @@ export const aligns = ["Center", "Bottom", "Left"];
 export type Room = { distance: number; wall: number; height: number };
 export type State = Room & {
   sizes: number[];
+  studio?: Studio;
   base: number;
   unit: Unit;
   view: string;
@@ -29,20 +31,21 @@ export const initial: State = {
   align: aligns[0],
 };
 export function encode(s: State) {
-  return new URLSearchParams({
-    ...s,
-    distance: String(s.distance),
-    wall: String(s.wall),
-    height: String(s.height),
-    sizes: s.sizes.join(","),
-    base: String(s.base),
-  }).toString();
+  const { studio, ...rest } = s;
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries({ ...rest, ...studio }))
+    params.set(key, String(value));
+  return params.toString();
 }
+const studioKeys = standard(65, 2800);
 export function valid(x: string) {
   return /^\d{1,3}(\.\d{1,2})?$/.test(x) && +x >= 1 && +x <= 300;
 }
 export function parse(query: string, defaults: State = initial): State | null {
   const q = new URLSearchParams(query);
+  const hasStudio = [...q.keys()].some((k) => Object.hasOwn(studioKeys, k));
+  const studio = hasStudio ? readStudio(q) : null;
+  if (hasStudio && !studio) return null;
   const distance = readLength(q.get("distance") ?? String(defaults.distance));
   const wall = readLength(q.get("wall") ?? String(defaults.wall));
   const height = readLength(q.get("height") ?? String(defaults.height));
@@ -55,11 +58,16 @@ export function parse(query: string, defaults: State = initial): State | null {
     align = q.get("align") ?? defaults.align;
   if (
     [...q.keys()].some(
-      (k) => !Object.hasOwn(initial, k) || q.getAll(k).length !== 1,
+      (k) =>
+        (!Object.hasOwn(initial, k) && !Object.hasOwn(studioKeys, k)) ||
+        q.getAll(k).length !== 1,
     ) ||
     sizes.length < 2 ||
     sizes.length > 4 ||
     !raw.every(valid) ||
+    (studio &&
+      (!sizes.includes(studio.tv) ||
+        (distance <= 9200 && studio.depth < distance + 800))) ||
     new Set(sizes).size !== sizes.length ||
     !/^\d$/.test(base) ||
     +base >= sizes.length ||
@@ -72,6 +80,7 @@ export function parse(query: string, defaults: State = initial): State | null {
     distance,
     wall,
     height,
+    ...(studio ? { studio } : {}),
     sizes,
     base: +base,
     unit: unit as Unit,

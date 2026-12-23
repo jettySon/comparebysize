@@ -1029,3 +1029,321 @@ noscript + button[aria-disabled="true"] {
     font-size: 12px;
   }
 }
+.modeTabs {
+  display: flex;
+  gap: 6px;
+  margin: -10px 0 18px;
+  border-bottom: 1px solid #dbe2ec;
+}
+.modeTabs button {
+  padding: 0 16px 5px;
+  position: relative;
+}
+.modeTabs [aria-pressed="true"] {
+  color: var(--blue);
+}
+.modeTabs [aria-pressed="true"]::after {
+  position: absolute;
+  content: "";
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 8px;
+  background: var(--blue);
+}
+.studio {
+  padding: 20px;
+  order: 0;
+}
+.studioGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: start;
+}
+.stage {
+  min-width: 0;
+}
+.viewButtons,
+.spin,
+.trySizes,
+.studioStats,
+.settingHead,
+.adjust span,
+.fallbackNote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.roomScene {
+  margin: 12px auto;
+  position: relative;
+  aspect-ratio: 1.7;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e7edf5;
+  display: grid;
+  place-items: center;
+}
+.roomScene canvas,
+.roomScene svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.roomScene span {
+  position: relative;
+}
+.roomScene.orbit {
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+.roomScene.orbit:active {
+  cursor: grabbing;
+}
+.spin {
+  margin: -10px auto 4px;
+  max-width: 330px;
+  font-size: 13px;
+}
+.spin button,
+.viewButtons > button {
+  background: #eff3f9;
+}
+.trySizes {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.trySizes button {
+  flex: 1;
+  border: 1px solid var(--line);
+  font-size: 17px;
+  padding: 0 9px;
+  background: white;
+}
+.trySizes button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.studioStats {
+  margin: 18px 0 0;
+  color: #556781;
+  font-size: 13px;
+  text-align: center;
+}
+.studioStats div {
+  flex: 1;
+}
+.studioStats div + div {
+  border-left: 1px solid var(--line);
+}
+.studioStats strong {
+  justify-content: center;
+  color: #15223c;
+  font-size: 22px;
+}
+.studio p,
+.fallbackNote {
+  font-size: 13px;
+  margin: 14px 0 0;
+  line-height: 1.5;
+}
+.studioSettings {
+  padding: 0 0 6px 22px;
+  border-left: 1px solid var(--line);
+}
+.studioSelect {
+  justify-content: space-between;
+  margin: 14px 0;
+  color: #182740;
+}
+.studioSelect select {
+  height: 44px;
+  min-width: 50%;
+  font: inherit;
+  color: var(--blue);
+  text-align: right;
+}
+.adjust,
+.outlineSwitch {
+  border: none;
+  display: block;
+  padding: 0;
+  color: #324258;
+  font-size: 14px;
+}
+.adjust output {
+  font-weight: 800;
+  color: #154eb0;
+  font-size: 15px;
+}
+.adjust input {
+  display: block;
+  accent-color: var(--blue);
+  cursor: pointer;
+  margin: 0;
+}
+.mount {
+  margin: 6px 0 16px;
+}
+.mount button,
+.finishes button {
+  flex: 1;
+  padding: 0 5px;
+}
+.outlineSwitch {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  margin: 4px 0;
+}
+.outlineSwitch input {
+  height: 19px;
+  width: 19px;
+  accent-color: var(--blue);
+}
+.studio summary {
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  color: #155bcd;
+  font-weight: 700;
+  font-size: 14px;
+}
+.studio summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 19px;
+}
+.studio details[open] summary::after {
+  content: "−";
+}
+.finishes {
+  margin-bottom: 14px;
+}
+.stage dialog {
+  border: none;
+  padding: 14px;
+  border-radius: 16px;
+  width: min(96vw, 145svh);
+  max-width: 100%;
+  max-height: 96svh;
+  margin: auto;
+  color: inherit;
+}
+.stage dialog::backdrop {
+  background: #071326d9;
+}
+.stage dialog .roomScene {
+  max-height: calc(94svh - 192px);
+  min-height: 144px;
+}
+.invalidRoom {
+  text-align: center;
+  padding: 10px;
+  max-width: 340px;
+}
+.invalidRoom button {
+  margin: 5px auto;
+  color: var(--blue);
+}
+@media (max-width: 960px) {
+  .studioGrid {
+    grid-template-columns: minmax(0, 1fr) 245px;
+    gap: 12px;
+  }
+  .studioSettings {
+    padding-left: 12px;
+  }
+  .studio {
+    padding: 12px;
+  }
+  .roomScene {
+    aspect-ratio: 1.38;
+  }
+}
+@media (max-width: 780px) {
+  .modeTabs {
+    margin: -6px 0 13px;
+    gap: 0;
+  }
+  .modeTabs button {
+    font-size: 13px;
+    padding: 0 0 4px;
+    gap: 5px;
+    flex: 1;
+  }
+  .modeTabs svg {
+    max-width: 16px;
+  }
+  .studioGrid {
+    display: block;
+  }
+  .studioSettings {
+    margin-top: 14px;
+    padding: 8px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .studioStats strong {
+    font-size: 16px;
+  }
+  .studioStats {
+    font-size: 11px;
+    margin: 10px 0;
+  }
+  .studio p {
+    font-size: 12px;
+    margin: 9px 0 0;
+  }
+  .trySizes {
+    gap: 5px;
+  }
+  .trySizes button {
+    font-size: 15px;
+  }
+  .studioSelect {
+    margin: 6px 0 16px;
+  }
+  .studioSelect select {
+    font-size: 16px;
+  }
+  .roomScene {
+    border-radius: 10px;
+    margin: 10px 0;
+    aspect-ratio: 1.32;
+  }
+  .viewButtons .group button {
+    gap: 5px;
+  }
+}
+.studio select:focus-visible {
+  outline: 3px solid #f29319;
+}
+.studio .photoError {
+  color: #ac3716;
+}
+@media (max-width: 780px) and (min-height: 650px) {
+  .stage {
+    display: contents;
+  }
+  .stage > .livePanel {
+    position: sticky;
+    top: 0;
+    background: white;
+    padding: 6px 0 10px;
+    z-index: 2;
+    border-bottom: 1px solid var(--line);
+  }
+  .stage > .livePanel .roomScene {
+    max-height: 32svh;
+    width: 100%;
+  }
+}

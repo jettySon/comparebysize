@@ -16,6 +16,12 @@ export function changed(before: State, after: State): Action | null {
     return "comparison_changed";
   if (before.distance !== after.distance) return "distance_changed";
   if (
+    (before.studio !== after.studio &&
+      (!before.studio ||
+        !after.studio ||
+        (
+          Object.keys(before.studio) as (keyof NonNullable<State["studio"]>)[]
+        ).some((key) => before.studio?.[key] !== after.studio?.[key]))) ||
     before.view !== after.view ||
     before.align !== after.align ||
     before.unit !== after.unit ||

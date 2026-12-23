@@ -64,11 +64,11 @@ test("keyboard only", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Share comparison" }),
   ).toBeFocused();
-  for (let n = 0; n < 4; n++) await press("Tab");
+  for (let n = 0; n < 7; n++) await press("Tab");
   await expect(page.getByRole("button", { name: "55″" }).first()).toBeFocused();
   await press("Enter");
   await expect(page.locator(".summary")).toContainText("55″");
-  for (let n = 0; n < 4; n++) await press("Shift+Tab");
+  for (let n = 0; n < 7; n++) await press("Shift+Tab");
   await expect(
     page.getByRole("button", { name: "Share comparison" }),
   ).toBeFocused();

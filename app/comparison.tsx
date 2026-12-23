@@ -1,4 +1,6 @@
 "use client";
+import Simulator from "./simulator";
+import { standard } from "./studio-model";
 import RoomPanel from "./room";
 import PhotoPanel from "./photo";
 import Saved from "./saved";
@@ -6,6 +8,8 @@ import { changed, signal } from "./usage";
 import { useState, useEffect, useSyncExternalStore } from "react";
 import {
   Share2,
+  Box,
+  Camera,
   RotateCcw,
   Plus,
   X,
@@ -233,6 +237,14 @@ export default function Comparison({
   }, [defaults]);
   function change(p: Partial<State>, track = true) {
     const next = { ...s, ...p };
+    if (!track) next.studio = p.studio;
+    if (next.studio && !next.sizes.includes(next.studio.tv))
+      next.studio = { ...next.studio, tv: next.sizes[next.base] };
+    if (next.studio && p.distance && next.studio.depth < p.distance + 800)
+      next.studio = {
+        ...next.studio,
+        depth: Math.min(10000, Math.ceil(p.distance + 800)),
+      };
     set(next);
     msg("");
     link("");
@@ -269,6 +281,7 @@ export default function Comparison({
     }
   }
   const { sizes, base, unit } = s;
+  const sim = s.studio && s.studio.camera !== "flat";
   const items = sizes.map((d, i) => ({ ...screen(d), i }));
   const ref = items[base];
   const measure = (n: number) => (n / units[unit]).toFixed(1) + " " + unit;
@@ -324,133 +337,178 @@ export default function Comparison({
             Reset
           </button>
         </div>
-        <div className="workspace">
-          <section className="controls">
-            <h2>
-              <Monitor />
-              TV sizes
-            </h2>
-            {items.map(({ d, i }) => (
-              <div
-                className="editor"
-                key={i}
-                style={{ "--tone": colors[i] } as React.CSSProperties}
-              >
-                <div className="flex items-center gap-2">
-                  <b />{" "}
-                  <button
-                    className="base"
-                    aria-label={"Set " + d + " inch as baseline"}
-                    aria-pressed={base === i}
-                    onClick={() => change({ base: i })}
-                  >
-                    {base === i ? "Baseline" : "Set as baseline"}
-                  </button>
-                  {items.length > 2 && (
+        <nav className="modeTabs" aria-label="Compare views">
+          <button
+            aria-pressed={!sim}
+            onClick={() => {
+              if (sim && s.studio)
+                change({ studio: { ...s.studio, camera: "flat" } });
+            }}
+          >
+            <Monitor />
+            2D compare
+          </button>
+          <button
+            aria-pressed={!!sim}
+            onClick={() => {
+              if (!sim)
+                change({
+                  studio: s.studio
+                    ? { ...s.studio, camera: "sofa" }
+                    : standard(ref.d, s.distance),
+                });
+            }}
+          >
+            <Box />
+            3D room
+          </button>
+          <button
+            onClick={() => {
+              const section = document.getElementById("photo");
+              section?.focus({ preventScroll: true });
+              section?.scrollIntoView();
+            }}
+          >
+            <Camera />
+            My photo
+          </button>
+        </nav>
+        {sim ? (
+          <Simulator state={s} change={change} />
+        ) : (
+          <div className="workspace">
+            <section className="controls">
+              <h2>
+                <Monitor />
+                TV sizes
+              </h2>
+              {items.map(({ d, i }) => (
+                <div
+                  className="editor"
+                  key={i}
+                  style={{ "--tone": colors[i] } as React.CSSProperties}
+                >
+                  <div className="flex items-center gap-2">
+                    <b />{" "}
                     <button
-                      aria-label={"Remove " + d + " inch"}
-                      onClick={() =>
-                        change({
-                          sizes: sizes.filter((v) => v !== d),
-                          base: base === i ? 0 : base > i ? base - 1 : base,
-                        })
-                      }
+                      className="base"
+                      aria-label={"Set " + d + " inch as baseline"}
+                      aria-pressed={base === i}
+                      onClick={() => change({ base: i })}
                     >
-                      <X />
+                      {base === i ? "Baseline" : "Set as baseline"}
                     </button>
-                  )}
-                  <SizeInput
-                    key={d + "-" + encode(s)}
-                    value={d}
-                    others={sizes.filter((v) => v !== d)}
-                    save={(v) => {
-                      if (v !== d)
-                        change({ sizes: sizes.map((n) => (n === d ? v : n)) });
-                    }}
-                  />
+                    {items.length > 2 && (
+                      <button
+                        aria-label={"Remove " + d + " inch"}
+                        onClick={() =>
+                          change({
+                            sizes: sizes.filter((v) => v !== d),
+                            base: base === i ? 0 : base > i ? base - 1 : base,
+                          })
+                        }
+                      >
+                        <X />
+                      </button>
+                    )}
+                    <SizeInput
+                      key={d + "-" + encode(s)}
+                      value={d}
+                      others={sizes.filter((v) => v !== d)}
+                      save={(v) => {
+                        if (v !== d)
+                          change({
+                            sizes: sizes.map((n) => (n === d ? v : n)),
+                          });
+                      }}
+                    />
+                  </div>
+                  <div className="chips">
+                    {presets.map((v) => (
+                      <button
+                        key={v}
+                        disabled={sizes.includes(v) && v !== d}
+                        aria-pressed={v === d}
+                        onClick={() =>
+                          change({ sizes: sizes.map((n) => (n === d ? v : n)) })
+                        }
+                      >
+                        {v}″
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="chips">
-                  {presets.map((v) => (
+              ))}
+              {items.length < 4 && (
+                <button
+                  className="add"
+                  onClick={() =>
+                    change({
+                      sizes: [
+                        ...sizes,
+                        presets.find((v) => !sizes.includes(v))!,
+                      ],
+                    })
+                  }
+                >
+                  <Plus />
+                  Add TV
+                </button>
+              )}
+              <div className="units">
+                Units
+                <div className="group">
+                  {Object.keys(units).map((u) => (
                     <button
-                      key={v}
-                      disabled={sizes.includes(v) && v !== d}
-                      aria-pressed={v === d}
-                      onClick={() =>
-                        change({ sizes: sizes.map((n) => (n === d ? v : n)) })
-                      }
+                      key={u}
+                      aria-pressed={unit === u}
+                      onClick={() => change({ unit: u as Unit })}
                     >
-                      {v}″
+                      {u}
                     </button>
                   ))}
                 </div>
               </div>
-            ))}
-            {items.length < 4 && (
-              <button
-                className="add"
-                onClick={() =>
-                  change({
-                    sizes: [...sizes, presets.find((v) => !sizes.includes(v))!],
-                  })
-                }
-              >
-                <Plus />
-                Add TV
-              </button>
-            )}
-            <div className="units">
-              Units
-              <div className="group">
-                {Object.keys(units).map((u) => (
-                  <button
-                    key={u}
-                    aria-pressed={unit === u}
-                    onClick={() => change({ unit: u as Unit })}
-                  >
-                    {u}
-                  </button>
+            </section>
+            <section className="preview">
+              <div className="toolbar">
+                {[views, aligns].map((list, j) => (
+                  <div className="group" key={j}>
+                    {list.map((v, k) => {
+                      const Icon = icons[k + 2 * j];
+                      return (
+                        <button
+                          key={v}
+                          title={v}
+                          aria-label={v}
+                          aria-pressed={v === (j ? s.align : s.view)}
+                          onClick={() => change(j ? { align: v } : { view: v })}
+                        >
+                          <Icon />
+                          {!j && v}
+                        </button>
+                      );
+                    })}
+                  </div>
                 ))}
               </div>
-            </div>
-          </section>
-          <section className="preview">
-            <div className="toolbar">
-              {[views, aligns].map((list, j) => (
-                <div className="group" key={j}>
-                  {list.map((v, k) => {
-                    const Icon = icons[k + 2 * j];
-                    return (
-                      <button
-                        key={v}
-                        title={v}
-                        aria-label={v}
-                        aria-pressed={v === (j ? s.align : s.view)}
-                        onClick={() => change(j ? { align: v } : { view: v })}
-                      >
-                        <Icon />
-                        {!j && v}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-            <Diagram items={items} s={s} measure={measure} />
-            <div className="legend">
-              {items.map((t) => (
-                <span key={t.i}>
-                  <em
-                    style={{
-                      borderColor: colors[t.i],
-                      borderStyle: t.i === base ? "dashed" : "solid",
-                    }}
-                  />
-                  {t.d}″ {t.i === base ? "baseline" : "TV"}
-                </span>
-              ))}
-            </div>
-          </section>
-        </div>
+              <Diagram items={items} s={s} measure={measure} />
+              <div className="legend">
+                {items.map((t) => (
+                  <span key={t.i}>
+                    <em
+                      style={{
+                        borderColor: colors[t.i],
+                        borderStyle: t.i === base ? "dashed" : "solid",
+                      }}
+                    />
+                    {t.d}″ {t.i === base ? "baseline" : "TV"}
+                  </span>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
         <section className="results" aria-live="polite">
           {items
             .filter((t) => t !== ref)
