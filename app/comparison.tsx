@@ -1,4 +1,5 @@
 "use client";
+import type { Calibration } from "./calibration-model";
 import Simulator from "./simulator";
 import { standard } from "./studio-model";
 import RoomPanel from "./room";
@@ -222,6 +223,7 @@ export default function Comparison({
     () => false,
   );
   const [s, set] = useState(start ?? defaults);
+  const [calibration, calibrate] = useState<Calibration | null>(null);
   const [notice, msg] = useState(start ? "" : invalid);
   const [manual, link] = useState("");
   useEffect(() => {
@@ -374,7 +376,12 @@ export default function Comparison({
           </button>
         </nav>
         {sim ? (
-          <Simulator state={s} change={change} />
+          <Simulator
+            state={s}
+            change={change}
+            device={calibration}
+            calibrate={calibrate}
+          />
         ) : (
           <div className="workspace">
             <section className="controls">

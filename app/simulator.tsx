@@ -21,22 +21,30 @@ import {
   sofaProjection,
   sofaFov,
 } from "./studio-model";
+import CalibrationPanel, { useDisplay } from "./calibration";
+import { type Calibration, viewFov, sameDisplay } from "./calibration-model";
 import type { createRoom } from "./interior";
 
 export type SceneInput = {
+  calibration: Calibration | null;
   settings: Studio;
   screen: ReturnType<typeof screen>;
   reference: ReturnType<typeof screen>;
   height: number;
   distance: number;
 };
-type Props = { state: State; change: (patch: Partial<State>) => void };
+type Props = {
+  device: Calibration | null;
+  calibrate: (value: Calibration | null) => void;
+  state: State;
+  change: (patch: Partial<State>) => void;
+};
 type CameraStatus = "loading" | "ready" | "fallback";
 
-function FlatView({ input }: { input: SceneInput }) {
+function FlatView({ input, fov }: { input: SceneInput; fov: number }) {
   const { screen, settings, height, distance, reference } = input;
   const projection = (x: number, y: number) =>
-    sofaProjection(x, y, distance, settings.seat, settings.eye);
+    sofaProjection(x, y, distance, settings.seat, settings.eye, fov);
   function shape(tv: typeof screen) {
     const center = settings.mount === "stand" ? standBase + tv.h / 2 : height;
     return [
@@ -82,6 +90,74 @@ function FlatView({ input }: { input: SceneInput }) {
         />
       )}
     </svg>
+  );
+}
+// The locator is deliberately separate from the calibrated scene: it shows
+// the viewport and TV at a reduced, common scale when the bezel is offscreen.
+function CropGuide({
+  input,
+  fov,
+  aspect,
+}: {
+  input: SceneInput;
+  fov: number;
+  aspect: number;
+}) {
+  const { settings, screen, height, distance } = input;
+  const corners = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([x, y]) =>
+    sofaProjection(
+      (screen.w * x) / 2,
+      height + (screen.h * y) / 2,
+      distance,
+      settings.seat,
+      settings.eye,
+      fov,
+    ),
+  );
+  if (corners.some((p) => p.depth <= 0)) return null;
+  const half = 0.5 / aspect;
+  const xs = corners.map((p) => p.x),
+    ys = corners.map((p) => p.y);
+  const left = Math.min(-0.5, ...xs),
+    top = Math.min(-half, ...ys);
+  const w = Math.max(0.5, ...xs) - left,
+    h = Math.max(half, ...ys) - top;
+  const pad = Math.max(w, h) * 0.045;
+  return (
+    <div className="cropGuide">
+      <svg
+        aria-label="TV outline and visible area"
+        role="img"
+        viewBox={[left - pad, top - pad, w + pad * 2, h + pad * 2].join(" ")}
+      >
+        <polygon
+          points={corners.map((p) => p.x + "," + p.y).join(" ")}
+          fill="#e1e8f0"
+          stroke="#36445a"
+          strokeWidth={pad * 0.42}
+        />
+        <rect
+          x={-0.5}
+          y={-half}
+          width={1}
+          height={half * 2}
+          fill="#145fec"
+          fillOpacity=".28"
+          stroke="#145fec"
+          strokeWidth={pad * 0.3}
+        />
+      </svg>
+      <div>
+        <h3>Only part of the TV fits</h3>
+        Blue shows your current view. Enlarge it, rotate your device or use a
+        larger display.
+      </div>
+    </div>
   );
 }
 function Viewport({
@@ -210,7 +286,7 @@ function Slider({
   );
 }
 
-export default function Simulator({ state, change }: Props) {
+export default function Simulator({ state, change, device, calibrate }: Props) {
   const [draft, setDraft] = useState<Partial<State>>({});
   const [status, report] = useState<CameraStatus>("loading");
   const [expanded, enlarge] = useState(false);
@@ -218,13 +294,16 @@ export default function Simulator({ state, change }: Props) {
   const drag = useRef<{ start: number; a: number; last: number } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const shell = useRef<HTMLDivElement>(null);
-  const [aspect, setAspect] = useState(1.7);
+  const display = useDisplay();
+  const [clean, hideControls] = useState(false);
+  const [frame, resize] = useState({ width: 0, height: 0 });
+  const aspect = frame.height ? frame.width / frame.height : 1.7;
   useEffect(() => {
     const el = shell.current?.querySelector(".roomScene");
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      if (height) setAspect(width / height);
+      if (width && height) resize({ width, height });
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -238,7 +317,11 @@ export default function Simulator({ state, change }: Props) {
   const tv = screen(s.tv),
     ref = screen(sizes[base]);
   const actual = s.mount === "wall" ? height : standBase + tv.h / 2;
+  const calibration =
+    sofa && device && sameDisplay(device.display, display) ? device : null;
+  const fov = viewFov(frame.width, calibration);
   const input = {
+    calibration,
     settings: s,
     screen: tv,
     reference: ref,
@@ -288,12 +371,19 @@ export default function Simulator({ state, change }: Props) {
   const blocked =
     tv.w > s.width || actual + tv.h / 2 > s.ceiling || actual - tv.h / 2 < 0;
   const clip = [-1, 1].some((i) => {
-    const p = sofaProjection((tv.w * i) / 2, actual, distance, s.seat, s.eye);
+    const p = sofaProjection(
+      (tv.w * i) / 2,
+      actual,
+      distance,
+      s.seat,
+      s.eye,
+      fov,
+    );
     const farEdge = Math.abs(s.eye - actual) + tv.h / 2;
     return (
       p.depth <= 0 ||
       Math.abs(p.x) > 0.5 ||
-      farEdge * aspect > p.depth * Math.tan((sofaFov * Math.PI) / 360)
+      farEdge * aspect > p.depth * Math.tan((fov * Math.PI) / 360)
     );
   });
   const sliders = (
@@ -334,7 +424,13 @@ export default function Simulator({ state, change }: Props) {
       r.width === s.width && r.depth === s.depth && r.ceiling === s.ceiling,
   );
   const stage = (
-    <div className="livePanel">
+    <div
+      className={
+        "livePanel" +
+        (expanded && calibration ? " calibratedLarge" : "") +
+        (expanded && calibration && clean ? " unobstructed" : "")
+      }
+    >
       <div className="viewButtons">
         <div className="group">
           <button aria-pressed={sofa} onClick={seatView}>
@@ -385,11 +481,22 @@ export default function Simulator({ state, change }: Props) {
             </button>
           </div>
         ) : status === "fallback" ? (
-          <FlatView input={input} />
+          <FlatView input={input} fov={fov} />
         ) : (
           <Viewport key={retry} input={input} status={status} report={report} />
         )}
       </div>
+      {calibration && fits && (
+        <div className="matchStatus" role="status">
+          <span>Calibrated · {measure(calibration.eyeMM)} away</span>
+          {clip && <span className="crop">Cropped</span>}
+          {expanded && (
+            <button onClick={() => hideControls(!clean)}>
+              {clean ? "Show controls" : "Hide controls"}
+            </button>
+          )}
+        </div>
+      )}
       {status === "fallback" && (
         <div className="fallbackNote">
           3D unavailable. Showing the seated projection.
@@ -445,7 +552,10 @@ export default function Simulator({ state, change }: Props) {
           <dialog
             aria-label="Large TV preview"
             ref={dialog}
-            onClose={() => enlarge(false)}
+            onClose={() => {
+              enlarge(false);
+              hideControls(false);
+            }}
           >
             {expanded && stage}
           </dialog>
@@ -461,6 +571,27 @@ export default function Simulator({ state, change }: Props) {
               <strong>{measure(tv.w)}</strong>Screen width
             </div>
           </div>
+          {sofa && (
+            <CalibrationPanel
+              display={display}
+              value={device}
+              set={calibrate}
+              imperial={unit === "in"}
+            />
+          )}
+          {calibration && fits && clip && (
+            <CropGuide input={input} fov={fov} aspect={aspect} />
+          )}
+          {calibration && fits && (
+            <p className="angleNote">
+              Preview width {measure(frame.width * calibration.pitch)} ·{" "}
+              {fov.toFixed(1)}° horizontal field of view.{" "}
+              {s.seat === 0 &&
+                "The full screen image needs " +
+                  measure((tv.w * calibration.eyeMM) / distance) +
+                  " of display width."}
+            </p>
+          )}
           {blocked ? (
             <p className="photoError">
               This screen extends beyond the room. Adjust the dimensions or TV
@@ -470,7 +601,7 @@ export default function Simulator({ state, change }: Props) {
             <p className="photoError">
               The screen overlaps the media console. Raise the TV center.
             </p>
-          ) : clip && sofa ? (
+          ) : clip && sofa && !calibration ? (
             <p className="photoError">
               The edges extend beyond the camera view. Move the sofa back.
             </p>
@@ -483,11 +614,13 @@ export default function Simulator({ state, change }: Props) {
             )}
           <p>
             <Info />
-            {sofa
-              ? "A fixed " +
-                sofaFov +
-                "° camera shows relative size. Your display affects how large it appears."
-              : "The blue dot marks your eye position. The shaded angle shows how much of your view the TV fills."}{" "}
+            {calibration
+              ? "The viewing angle is estimated from your measurements."
+              : sofa
+                ? "A fixed " +
+                  sofaFov +
+                  "° camera shows relative size. Your display affects how large it appears."
+                : "The blue dot marks your eye position. The shaded angle shows how much of your view the TV fills."}{" "}
             Check frame, stand and clearances before installing.
           </p>
         </div>

@@ -115,10 +115,11 @@ export function sofaProjection(
   distance: number,
   seat: number,
   eye: number,
+  horizontal = sofaFov,
 ) {
   const radius = Math.hypot(distance, seat);
   const depth = radius - (x * seat) / radius;
-  const scale = 0.5 / (Math.tan((sofaFov * Math.PI) / 360) * depth);
+  const scale = 0.5 / (Math.tan((horizontal * Math.PI) / 360) * depth);
   return { x: ((x * distance) / radius) * scale, y: (eye - y) * scale, depth };
 }
 

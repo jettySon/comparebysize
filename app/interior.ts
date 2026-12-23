@@ -1,10 +1,10 @@
+import { viewFov } from "./calibration-model";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { paint } from "./interior-art";
 import {
   orbitCamera,
   standBase,
-  sofaFov,
   verticalFov,
   type Studio,
 } from "./studio-model";
@@ -495,8 +495,7 @@ export function createRoom(canvas: HTMLCanvasElement) {
       room = furnish(s);
       key = next;
     }
-    const width = canvas.clientWidth,
-      height = canvas.clientHeight;
+    const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
     const pixelRatio = Math.min(window.devicePixelRatio, 1.75, 1550 / width);
     const rw = Math.round(width * pixelRatio),
@@ -506,7 +505,10 @@ export function createRoom(canvas: HTMLCanvasElement) {
     room.update(input);
     camera.aspect = width / height;
     if (s.camera === "sofa") {
-      camera.fov = verticalFov(sofaFov, camera.aspect);
+      camera.fov = verticalFov(
+        viewFov(width, input.calibration),
+        camera.aspect,
+      );
       camera.position.set(s.seat / 1000, s.eye / 1000, input.distance / 1000);
       camera.lookAt(0, s.eye / 1000, 0);
     } else {

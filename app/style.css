@@ -1347,3 +1347,226 @@ noscript + button[aria-disabled="true"] {
     width: 100%;
   }
 }
+.calibrate {
+  border: 1px solid #d6e4fd;
+  background: #f5f9ff;
+  border-radius: 14px;
+  margin-top: 16px;
+  padding: 3px 15px 12px;
+}
+.calRow,
+.setupHeading,
+.matchStatus,
+.measureField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.calibrate p {
+  margin: 0;
+}
+.calibrate .setupButton {
+  color: #1652bf;
+  padding-right: 5px;
+}
+.calibrate dialog {
+  width: min(440px, 94vw);
+  max-width: 94vw;
+  max-height: 92dvh;
+  padding: 22px;
+  text-align: left;
+  overscroll-behavior: contain;
+}
+.setupHeading h2 {
+  font-size: 20px;
+}
+.calibrate h3 {
+  font-weight: 800;
+  font-size: 15px;
+  margin: 18px 0 8px;
+}
+.calibrate form p {
+  font-size: 14px;
+  margin: 8px 0;
+}
+.calibrate .methods button {
+  flex: 1;
+}
+.referenceLine {
+  margin: 26px auto;
+  border-top: 3px solid var(--blue);
+  height: 0;
+  position: relative;
+}
+.referenceLine:before,
+.referenceLine:after {
+  content: "";
+  width: 2px;
+  height: 23px;
+  position: absolute;
+  background: var(--blue);
+  top: -13px;
+}
+.referenceLine:before {
+  left: 0;
+}
+.referenceLine:after {
+  right: 0;
+}
+.measureField {
+  border: 1px solid #b7c8df;
+  border-radius: 10px;
+  padding: 0 10px;
+  gap: 10px;
+}
+.measureField input {
+  min-width: 0;
+}
+.measureField select {
+  min-width: 66px;
+  height: 44px;
+  color: #1454b8;
+  cursor: pointer;
+  font-size: 16px;
+}
+.calibrate form .primary {
+  margin-top: 20px;
+  width: 100%;
+}
+.calibrate small {
+  display: block;
+  color: #536681;
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+.studio .measureError,
+.studio .crop {
+  color: #a53e08;
+}
+.matchStatus {
+  background: #e7f7ef;
+  color: #0d684b;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.matchStatus .crop {
+  white-space: nowrap;
+}
+.stage dialog:has(.calibratedLarge) {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0;
+  border-radius: 0;
+}
+.calibratedLarge .roomScene {
+  position: absolute;
+  inset: 0;
+  max-height: none !important;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.calibratedLarge .viewButtons,
+.calibratedLarge .trySizes,
+.calibratedLarge .matchStatus,
+.calibratedLarge .fallbackNote {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96%, 480px);
+  padding: 4px;
+  border-radius: 12px;
+  background: #fffffff2;
+}
+.calibratedLarge .viewButtons {
+  top: 8px;
+}
+.calibratedLarge .trySizes {
+  bottom: 8px;
+}
+.calibratedLarge .matchStatus {
+  bottom: 66px;
+  margin: 0;
+  padding: 0 10px;
+}
+.calibratedLarge .fallbackNote {
+  top: 66px;
+}
+.calibratedLarge.unobstructed .viewButtons,
+.calibratedLarge.unobstructed .trySizes,
+.calibratedLarge.unobstructed .fallbackNote,
+.calibratedLarge.unobstructed .matchStatus span {
+  display: none;
+}
+.calibratedLarge.unobstructed .matchStatus {
+  inset: 0;
+  transform: none;
+  width: 100%;
+  background: transparent;
+}
+.calibratedLarge.unobstructed .matchStatus button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: transparent;
+  background: transparent;
+}
+.calibratedLarge.unobstructed .matchStatus button:focus-visible {
+  outline-offset: -6px;
+}
+@media (max-width: 780px) {
+  .calibrate dialog {
+    padding: 12px 16px;
+  }
+  .setupHeading h2 {
+    font-size: 17px;
+  }
+  .calibrate .methods button {
+    font-size: 13px;
+  }
+  .calibrate {
+    padding: 3px 9px 10px;
+  }
+  .matchStatus,
+  .matchStatus button {
+    font-size: 12px;
+  }
+}
+.cropGuide {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: #465671;
+  line-height: 1.5;
+}
+.cropGuide svg {
+  width: 110px;
+  height: 72px;
+}
+.cropGuide h3 {
+  font-weight: 800;
+  color: #17294b;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+@media (max-width: 480px) {
+  .cropGuide svg {
+    width: 86px;
+  }
+  .cropGuide {
+    font-size: 12px;
+    gap: 9px;
+  }
+}
