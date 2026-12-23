@@ -1,4 +1,11 @@
-import { initial, parse } from "./model";
+import { initial, parse, type State } from "./model";
+import type { Desk } from "./desk-model";
+
+export const tvTitle = (s: State) => s.sizes.map((d) => d + "″").join(" vs ");
+export const deskTitle = ({ left, right }: Desk) =>
+  [left, right]
+    .map((m) => m.diagonal + "″" + (m.portrait ? " vertical" : ""))
+    .join(" + ");
 
 export type Entry = { name: string; query: string };
 export const maxName = 60;
@@ -11,17 +18,16 @@ export function readSavedTV(raw: string) {
     : null;
 }
 
+export const nameKey = (name: string) => name.normalize().toLowerCase();
+
 export function sameName(a: string, b: string) {
-  return a.normalize().toLowerCase() === b.normalize().toLowerCase();
+  return nameKey(a) === nameKey(b);
 }
 
 export function suggestName(base: string, entries: Entry[]) {
-  const taken = new Set(
-    entries.map(({ name }) => name.normalize().toLowerCase()),
-  );
+  const taken = new Set(entries.map(({ name }) => nameKey(name)));
   let name = base;
-  for (let n = 2; taken.has(name.normalize().toLowerCase()); n++)
-    name = base + " (" + n + ")";
+  for (let n = 2; taken.has(nameKey(name)); n++) name = base + " (" + n + ")";
   return name;
 }
 
@@ -51,7 +57,7 @@ export function readLibrary<T>(
     if (typeof item?.name !== "string" || typeof item.query !== "string")
       continue;
     const name = item.name.trim();
-    const key = name.normalize().toLowerCase();
+    const key = nameKey(name);
     if (!name || name.length > maxName || names.has(key) || !decode(item.query))
       continue;
     names.add(key);

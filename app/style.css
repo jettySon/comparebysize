@@ -990,6 +990,101 @@ main > .saved {
   color: #104cbd;
   width: 100%;
 }
+.transfer {
+  margin-top: 10px;
+}
+.transferActions,
+.transferCounts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.transferActions button {
+  flex: 1;
+  padding: 0 8px;
+}
+.transferActions button:not(.primary) {
+  border: 1px solid #cfdbed;
+  color: #154fad;
+}
+.transfer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  color: #104cbd;
+}
+.transferPanel {
+  background: #f3f7ff;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #d9e5fd;
+}
+.transferPanel h3 {
+  font-size: 15px;
+  font-weight: 800;
+}
+.transferPanel label {
+  margin: 0;
+  color: #203a66;
+  font-size: 14px;
+  min-height: 44px;
+  border: none;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.transferPanel label:has(:disabled) {
+  color: #65738d;
+  cursor: default;
+}
+.transferPanel input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  padding: 0;
+  accent-color: var(--blue);
+}
+.transferCounts {
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.transferCounts span {
+  color: #104cbd;
+  background: #e2ecff;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.transferNames {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.transferNames summary {
+  display: list-item;
+  line-height: 44px;
+  color: #104cbd;
+  cursor: pointer;
+  font-weight: 700;
+}
+.transferNames > div {
+  max-height: 144px;
+  overflow-y: auto;
+  padding: 6px 10px;
+  background: white;
+  margin-bottom: 10px;
+  border-radius: 8px;
+}
+.transferNames h4 {
+  color: #526484;
+  font-size: 12px;
+}
+.transferPanel .transferActions {
+  margin-top: 6px;
+}
+.transferPanel .primary {
+  flex: 2;
+}
 @media (min-width: 780px) {
   main > .saved {
     display: grid;
@@ -997,14 +1092,14 @@ main > .saved {
     column-gap: 36px;
     align-content: start;
     align-items: start;
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-rows: repeat(7, auto) 1fr;
   }
   main > .saved > * {
     grid-column: 1;
   }
   main > .saved > ul:not(:empty) {
     grid-column: 2;
-    grid-row: 1 / 6;
+    grid-row: 1 / -1;
     margin: 0;
   }
   main > .saved > ul:first-of-type li:first-child {

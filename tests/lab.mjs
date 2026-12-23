@@ -63,7 +63,7 @@ async function exercise(width) {
     .png()
     .toBuffer();
   await page
-    .locator("input[type=file]")
+    .locator("#photo input[type=file]")
     .setInputFiles({ name: "sample.png", mimeType: "image/png", buffer });
   await button(page, "Mark corners").click();
   const canvas = page.locator(".photoFrame canvas");

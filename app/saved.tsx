@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, Pencil, Trash2 } from "lucide-react";
 import { encode, type State } from "./model";
+import Transfer from "./transfer";
 import {
   maxName,
   readLibrary,
@@ -8,14 +9,13 @@ import {
   sameName,
   suggestName,
   type Entry,
+  tvTitle,
 } from "./saved-model";
 
 type Props<T> = {
   state: T;
   restore: (state: T) => void;
 };
-
-const tvTitle = (s: State) => s.sizes.map((d) => d + "″").join(" vs ");
 
 export default function Saved(props: Props<State>) {
   return (
@@ -142,6 +142,7 @@ export function DeviceSave<T>({
   }, [entries, expanded, title, deserialize]);
   return (
     <div
+      id="saved-comparisons"
       className="saved"
       role="region"
       aria-label="Saved comparisons"
@@ -189,9 +190,25 @@ export function DeviceSave<T>({
         </div>
       )}
       <small>
-        Saved in this browser only. Excludes photos, AR positions and display
-        calibration.
+        Saved in this browser. Move TV and desk lists by file. Photos, AR
+        positions and display calibration are excluded.
       </small>
+      <Transfer
+        storageKey={storageKey}
+        start={() => {
+          setEdit(null);
+          report("");
+        }}
+        finish={(message) => {
+          try {
+            setRaw(localStorage.getItem(storageKey));
+          } catch {
+            // A blocked browser still needs to show the transfer message.
+          }
+          setEdit(null);
+          report(message);
+        }}
+      />
       {damaged && (
         <p role="alert">
           Couldn’t read some saved settings. Saving again will keep only valid

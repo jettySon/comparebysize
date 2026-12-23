@@ -232,10 +232,11 @@ export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
               a preview. We never upload or save the video or wall positions.
             </p>
             <p>
-              Saved comparisons and their names stay in this browser until you
-              delete them or clear site data. Shared links never include your
-              saved names. Photos and display calibration are excluded from
-              saved comparisons. Advertising and analytics are off.
+              Saved comparisons live in this browser. Exported files contain
+              names and settings. Only share them with people you trust.
+              Import reads the file on your device. Shared links exclude names.
+              Photos and display calibration are never part of a comparison
+              backup. Advertising and analytics are off.
             </p>
           </details>
         </div>

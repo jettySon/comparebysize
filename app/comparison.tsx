@@ -13,6 +13,7 @@ import {
   useState,
   useRef,
   useEffect,
+  useLayoutEffect,
   useSyncExternalStore,
 } from "react";
 import {
@@ -235,6 +236,17 @@ export default function Comparison({
   );
   const viewsNav = useRef<HTMLElement>(null);
   const [s, set] = useState(start ?? defaults);
+  const focusRestoredView = useRef(false);
+  // Move focus in the restore commit, before another keyboard action can run.
+  useLayoutEffect(() => {
+    if (!focusRestoredView.current) return;
+    focusRestoredView.current = false;
+    const active = viewsNav.current?.querySelector<HTMLButtonElement>(
+      'button[aria-pressed="true"]',
+    );
+    active?.focus({ preventScroll: true });
+    viewsNav.current?.scrollIntoView({ block: "start" });
+  }, [s]);
   const [ar, setAR] = useState(false);
   const [calibration, calibrate] = useState<Calibration | null>(null);
   const [notice, msg] = useState(start ? "" : invalid);
@@ -580,15 +592,8 @@ export default function Comparison({
         <Saved
           state={s}
           restore={(v) => {
+            focusRestoredView.current = true;
             change(v, false);
-            // The comparison is above the saved list, often several screens away.
-            requestAnimationFrame(() => {
-              const active = viewsNav.current?.querySelector<HTMLButtonElement>(
-                'button[aria-pressed="true"]',
-              );
-              active?.focus({ preventScroll: true });
-              viewsNav.current?.scrollIntoView({ block: "start" });
-            });
           }}
         />
         <PhotoPanel lab={lab} sizes={sizes} baseline={ref.d} />

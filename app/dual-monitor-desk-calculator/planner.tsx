@@ -29,16 +29,13 @@ import {
 } from "../desk-model";
 import Drawing from "./drawing";
 import { DeviceSave } from "../saved";
+import { deskTitle } from "../saved-model";
 import CalibrationPanel, { useDisplay } from "../calibration";
 import { sameDisplay, type Calibration } from "../calibration-model";
 import { is3D } from "./camera";
 import { PairButtons, SeatView, SeatSettings } from "./seat";
 
 const DeskPreview = dynamic(() => import("./desk-ar"), { ssr: false });
-const deskTitle = ({ left, right }: Desk) =>
-  [left, right]
-    .map((m) => m.diagonal + "″" + (m.portrait ? " vertical" : ""))
-    .join(" + ");
 type Property = keyof typeof limits;
 function Field({
   name,

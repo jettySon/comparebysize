@@ -203,7 +203,7 @@ test("WebKit iPhone viewport, blocked storage and cancelled share", async ({
       .png()
       .toBuffer();
     await page
-      .locator("input[type=file]")
+      .locator("#photo input[type=file]")
       .setInputFiles({ name: "test.png", mimeType: "image/png", buffer });
     await button(page, "Mark corners").tap();
     const canvas = page.locator(".photoFrame canvas");
