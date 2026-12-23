@@ -232,9 +232,10 @@ export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
               a preview. We never upload or save the video or wall positions.
             </p>
             <p>
-              Save on device keeps one comparison in this browser until you
-              replace it, remove it or clear site data. It never saves your
-              photo. Advertising and analytics are off.
+              Saved comparisons and their names stay in this browser until you
+              delete them or clear site data. Shared links never include your
+              saved names. Photos and display calibration are excluded from
+              saved comparisons. Advertising and analytics are off.
             </p>
           </details>
         </div>

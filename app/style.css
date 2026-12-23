@@ -863,28 +863,156 @@ figcaption,
 .adSpace {
   order: 3;
 }
-.saved {
-  margin: -12px 0 18px;
-}
-.saved > div,
 .reading nav > div,
 footer .wrap {
   display: flex;
   gap: 14px;
   align-items: center;
 }
-.saved button {
-  font-size: 13px;
-  padding: 0 6px;
-}
-.saved button:first-child,
 .reading a,
 footer summary,
 .fallback a {
   color: var(--blue);
 }
-.saved p {
-  margin: 0 0 10px;
+main > .saved {
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin: 0 0 22px;
+}
+.saved {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.saved h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+.saved h2 span {
+  color: #104cbd;
+  font-size: 13px;
+  border-radius: 12px;
+  padding: 3px 9px;
+  background: #eaf1ff;
+}
+.saved form,
+.saved li,
+.saveConfirm {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.saved form,
+.saveConfirm {
+  gap: 8px;
+}
+.saved input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #ced8e9;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.saved input::placeholder {
+  color: #596c88;
+  font-size: 14px;
+}
+.saved button {
+  font-size: 13px;
+}
+.saved .primary,
+.removeSave {
+  padding: 0 12px;
+}
+.saved small {
+  display: block;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #536584;
+  margin-top: 6px;
+}
+.saved p[role] {
+  display: block;
+  color: #1e488c;
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+.saved p[role="status"] {
+  scroll-margin-bottom: 84px;
+}
+.saved p[role="alert"] {
+  color: #a6311a;
+}
+.saved ul:not(:empty) {
+  margin-top: 12px;
+}
+.saved li {
+  border-top: 1px solid var(--line);
+  padding: 5px 0;
+}
+.restoreSave {
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  padding: 6px;
+  overflow-wrap: normal;
+  color: #104cbd;
+}
+.restoreSave span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-size: 14px;
+  color: #15223c;
+}
+.restoreSave small {
+  margin: 2px 0 0;
+}
+.saveConfirm {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.saveConfirm span {
+  flex: 1 0 min(100%, 155px);
+}
+.saved .removeSave {
+  color: white;
+  background: #b43129;
+}
+.saved .showSaved {
+  color: #104cbd;
+  width: 100%;
+}
+@media (min-width: 780px) {
+  main > .saved {
+    display: grid;
+    grid-template-columns: minmax(240px, 2fr) minmax(340px, 3fr);
+    column-gap: 36px;
+    align-content: start;
+    align-items: start;
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+  main > .saved > * {
+    grid-column: 1;
+  }
+  main > .saved > ul:not(:empty) {
+    grid-column: 2;
+    grid-row: 1 / 6;
+    margin: 0;
+  }
+  main > .saved > ul:first-of-type li:first-child {
+    border-top: 0;
+  }
+  main > .saved > .showSaved {
+    grid-column: 2;
+  }
 }
 .adSpace {
   height: 100px;
@@ -984,16 +1112,6 @@ summary:focus-visible {
   outline-offset: 3px;
 }
 @media (max-width: 780px) {
-  .saved > div {
-    gap: 0;
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-  .saved button {
-    font-size: 12px;
-    padding: 0;
-    gap: 3px;
-  }
   .reading h2 {
     font-size: 22px;
   }

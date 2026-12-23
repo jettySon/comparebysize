@@ -1,11 +1,21 @@
-import { useState } from "react";
-import { Bookmark } from "lucide-react";
-import { encode, parse, type State } from "./model";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Bookmark, Pencil, Trash2 } from "lucide-react";
+import { encode, type State } from "./model";
+import {
+  maxName,
+  readLibrary,
+  readSavedTV,
+  sameName,
+  suggestName,
+  type Entry,
+} from "./saved-model";
 
 type Props<T> = {
   state: T;
   restore: (state: T) => void;
 };
+
+const tvTitle = (s: State) => s.sizes.map((d) => d + "″").join(" vs ");
 
 export default function Saved(props: Props<State>) {
   return (
@@ -13,74 +23,297 @@ export default function Saved(props: Props<State>) {
       {...props}
       storageKey="cbs-comparison"
       serialize={encode}
-      deserialize={parse}
+      deserialize={readSavedTV}
+      title={tvTitle}
     />
   );
 }
 
-// Storage is only accessed in response to a button press. A saved setup
-// must never override an incoming link, a preset or history navigation.
+type Edit = { action: "rename" | "delete" | "replace"; entry: Entry };
+const unavailable = "Storage is unavailable. Use Share to keep a link.";
+
 export function DeviceSave<T>({
   state,
   restore,
   storageKey,
   serialize,
   deserialize,
-  hint,
+  title,
 }: Props<T> & {
   storageKey: string;
   serialize: (value: T) => string;
   deserialize: (raw: string) => T | null;
-  hint?: string;
+  title: (value: T) => string;
 }) {
-  const [feedback, set] = useState<{ value: string; message: string } | null>(
-    null,
+  const [raw, setRaw] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [edit, setEdit] = useState<Edit | null>(null);
+  const [feedback, report] = useState("");
+  const [expanded, expand] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
+  const { entries, damaged } = useMemo(
+    () => readLibrary(raw, deserialize, title),
+    [raw, deserialize, title],
   );
-  function act(action: "save" | "load" | "clear") {
-    let next: T | null = null;
-    function report(message: string, value = state) {
-      set({ value: serialize(value), message });
+
+  useEffect(() => {
+    function refresh(event?: StorageEvent) {
+      if (event?.key && event.key !== storageKey) return;
+      try {
+        setRaw(localStorage.getItem(storageKey));
+        setEdit(null);
+        report("");
+      } catch {
+        // Leave comparison usable and explain on save.
+      }
     }
+    refresh();
+    window.addEventListener("storage", refresh);
+    return () => window.removeEventListener("storage", refresh);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (feedback && feedback !== "Comparison restored.")
+      status.current?.scrollIntoView({ block: "nearest" });
+  }, [feedback]);
+
+  function commit(next: Entry[], message: string) {
     try {
-      if (action === "save") {
-        localStorage.setItem(storageKey, serialize(state));
-        report(
-          "Saved on this device without photos. Saving again replaces this comparison.",
-        );
-        return;
+      const latest = localStorage.getItem(storageKey);
+      if (latest !== raw) {
+        setRaw(latest);
+        setEdit(null);
+        report("Saved comparisons changed in another tab. Please try again.");
+        return false;
       }
-      if (action === "clear") {
-        localStorage.removeItem(storageKey);
-        report("Saved comparison removed.");
-        return;
-      }
-      const raw = localStorage.getItem(storageKey);
-      if (raw === null) return report("No saved comparison on this device.");
-      next = raw ? deserialize(raw) : null;
+      const data = next.length ? JSON.stringify(next) : null;
+      if (data) localStorage.setItem(storageKey, data);
+      else localStorage.removeItem(storageKey);
+      setRaw(data);
+      setEdit(null);
+      report(message);
+      return true;
     } catch {
-      report("Storage is unavailable. Use Share to keep a link.");
+      report(unavailable);
+      return false;
+    }
+  }
+
+  function save(confirmed?: Entry) {
+    const label = name.trim() || suggestName(title(state), entries);
+    const existing = entries.find((e) => sameName(e.name, label));
+    if (existing && existing !== confirmed) {
+      setEdit({ action: "replace", entry: existing });
+      report("");
       return;
     }
-    if (!next)
-      return report(
-        "Couldn’t read the saved comparison. Save again to replace it.",
-      );
-    restore(next);
-    report("Comparison restored.", next);
+    const query = serialize(state);
+    if (!deserialize(query))
+      return report("Check your settings before saving.");
+    if (
+      commit(
+        [{ name: label, query }, ...entries.filter((e) => e !== existing)],
+        "Saved on this device as “" + label + "”.",
+      )
+    )
+      setName("");
   }
+
+  function rename(entry: Entry, label: string) {
+    if (!label) return report("Enter a name for this comparison.");
+    if (entries.some((e) => e !== entry && sameName(e.name, label)))
+      return report("That name is already in use. Choose another.");
+    if (
+      commit(
+        entries.map((e) => (e === entry ? { ...e, name: label } : e)),
+        "Comparison renamed.",
+      )
+    )
+      input.current?.focus({ preventScroll: true });
+  }
+
+  const visible = useMemo(() => {
+    const list = expanded ? entries : entries.slice(0, 3);
+    return list.map((entry) => ({
+      entry,
+      sizes: title(deserialize(entry.query)!),
+    }));
+  }, [entries, expanded, title, deserialize]);
   return (
-    <div className="saved">
-      <div>
-        <button onClick={() => act("save")}>
-          <Bookmark />
-          Save on device
+    <div
+      className="saved"
+      role="region"
+      aria-label="Saved comparisons"
+      onKeyDown={(e) => {
+        if (edit && e.key === "Escape") {
+          setEdit(null);
+          report("");
+          input.current?.focus({ preventScroll: true });
+        }
+      }}
+    >
+      <h2>
+        <Bookmark /> Saved comparisons <span>{entries.length}</span>
+      </h2>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          save();
+        }}
+      >
+        <input
+          aria-label="Comparison name"
+          placeholder="Name (optional)"
+          ref={input}
+          autoComplete="off"
+          maxLength={maxName}
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            setEdit(null);
+            report("");
+          }}
+        />
+        <button className="primary">Save on device</button>
+      </form>
+      {edit?.action === "replace" && (
+        <div className="saveConfirm">
+          <span>Replace “{edit.entry.name}” with your current settings?</span>
+          <button autoFocus onClick={() => setEdit(null)}>
+            Cancel
+          </button>
+          <button className="primary" onClick={() => save(edit.entry)}>
+            Replace
+          </button>
+        </div>
+      )}
+      <small>
+        Saved in this browser only. Excludes photos, AR positions and display
+        calibration.
+      </small>
+      {damaged && (
+        <p role="alert">
+          Couldn’t read some saved settings. Saving again will keep only valid
+          comparisons.
+        </p>
+      )}
+      {feedback && (
+        <p role="status" ref={status}>
+          {feedback}
+        </p>
+      )}
+      <ul>
+        {visible.map(({ entry, sizes }) => {
+          return (
+            <li key={entry.name}>
+              {edit?.entry === entry && edit.action === "rename" ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    rename(
+                      entry,
+                      String(new FormData(e.currentTarget).get("label")).trim(),
+                    );
+                  }}
+                >
+                  <input
+                    aria-label="New name"
+                    name="label"
+                    defaultValue={entry.name}
+                    maxLength={maxName}
+                    autoComplete="off"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEdit(null);
+                      report("");
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button className="primary">Rename</button>
+                </form>
+              ) : edit?.entry === entry && edit.action === "delete" ? (
+                <div className="saveConfirm">
+                  <span>Delete “{entry.name}”?</span>
+                  <button autoFocus onClick={() => setEdit(null)}>
+                    Cancel
+                  </button>
+                  <button
+                    className="removeSave"
+                    onClick={() => {
+                      if (
+                        commit(
+                          entries.filter((e) => e !== entry),
+                          "Saved comparison removed.",
+                        )
+                      )
+                        input.current?.focus({ preventScroll: true });
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <button
+                    className="restoreSave"
+                    aria-label={"Restore " + entry.name}
+                    onClick={() => {
+                      restore(deserialize(entry.query)!);
+                      setEdit(null);
+                      report("Comparison restored.");
+                    }}
+                  >
+                    <span>
+                      <bdi>{entry.name}</bdi>
+                      {entry.name !== sizes &&
+                        !entry.name.startsWith(sizes + " (") && (
+                          <small>{sizes}</small>
+                        )}
+                    </span>
+                    Restore
+                  </button>
+                  <button
+                    aria-label={"Rename " + entry.name}
+                    title="Rename"
+                    onClick={() => {
+                      setEdit({ action: "rename", entry });
+                      report("");
+                    }}
+                  >
+                    <Pencil />
+                  </button>
+                  <button
+                    aria-label={"Delete " + entry.name}
+                    title="Delete"
+                    onClick={() => {
+                      setEdit({ action: "delete", entry });
+                      report("");
+                    }}
+                  >
+                    <Trash2 />
+                  </button>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {entries.length > 3 && (
+        <button
+          className="showSaved"
+          aria-expanded={expanded}
+          onClick={() => {
+            expand(!expanded);
+            setEdit(null);
+          }}
+        >
+          {expanded ? "Show fewer" : "Show all " + entries.length}
         </button>
-        <button onClick={() => act("load")}>Restore saved</button>
-        <button onClick={() => act("clear")}>Clear saved</button>
-      </div>
-      {hint && <small>{hint}</small>}
-      {feedback && feedback.value === serialize(state) && (
-        <p role="status">{feedback.message}</p>
       )}
     </div>
   );

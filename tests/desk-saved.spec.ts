@@ -50,15 +50,18 @@ test("keyboard restores a calibrated 3D setup after navigation, excluding device
     .getByLabel("Viewing distance", { exact: true })
     .press("ArrowRight");
   const saved = deskQuery({ ...setup, distance: 1080 });
+  await page.getByLabel("Comparison name").fill("Work desk");
   await button(page, "Save on device").press("Enter");
   await expect(message(page)).toContainText("Saved on this device");
-  expect(await stored(page)).toBe(saved);
+  expect(JSON.parse((await stored(page))!)).toEqual([
+    { name: "Work desk", query: saved },
+  ]);
   await page.goto(deskPath + "?width=1050&view=top");
   const link = page.url();
   await expect(page.getByLabel("Desk width")).toHaveValue("105");
   await expect(button(page, "Top")).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Desk width").fill("0");
-  await button(page, "Restore saved").press("Enter");
+  await button(page, "Restore Work desk").press("Enter");
   await expect(message(page)).toHaveText("Comparison restored.");
   await expect(page).toHaveURL(new URL("?" + saved, link).href);
   await expect(button(page, "Seat")).toHaveAttribute("aria-pressed", "true");
@@ -81,9 +84,10 @@ test("keyboard restores a calibrated 3D setup after navigation, excluding device
     page.getByLabel("Viewing distance", { exact: true }),
   ).toHaveValue("1080");
   await button(page, "Overview").click();
+  await page.getByLabel("Comparison name").fill("Overview");
   await button(page, "Save on device").click();
   await page.goto(deskPath);
-  await button(page, "Restore saved").click();
+  await button(page, "Restore Overview").click();
   await expect(page.getByLabel("Orbit angle")).toHaveValue("38");
 });
 async function touch(p: Page, name: string) {
@@ -93,34 +97,39 @@ async function touch(p: Page, name: string) {
   await tap("Right 32″");
   await tap("Portrait");
   await tap("Top");
+  await p.getByLabel("Comparison name").fill("Design studio");
   await tap("Save on device");
   await expect(message(p)).toContainText("Saved on this device");
   await p.screenshot({ path: "/tmp/desk-save-" + name + ".png", scale: "css" });
   await tap("Reset setup");
   await p.reload();
   await expect(button(p, "Front")).toHaveAttribute("aria-pressed", "true");
-  await tap("Restore saved");
+  await tap("Restore Design studio");
   await expect(message(p)).toContainText("restored");
   await expect(button(p, "Top")).toHaveAttribute("aria-pressed", "true");
   await expect(button(p, "Right 32″")).toBeVisible();
   expect(new URL(p.url()).searchParams.get("r_portrait")).toBe("true");
   await tap("2 × 24″");
+  await p.getByLabel("Comparison name").fill("Compact");
   await tap("Save on device");
   await tap("2 × 27″");
-  await tap("Restore saved");
+  await tap("Restore Compact");
   await expect(button(p, "Left 24″")).toBeVisible();
   const active = p.url();
-  await tap("Clear saved");
+  await tap("Delete Compact");
+  await tap("Delete");
+  await expect(button(p, "Restore Design studio")).toBeVisible();
+  await expect(button(p, "Restore Compact")).toHaveCount(0);
+  await tap("Delete Design studio");
+  await tap("Delete");
   expect(await stored(p)).toBeNull();
   await expect(message(p)).toContainText("removed");
-  await tap("Restore saved");
-  await expect(message(p)).toContainText("No saved comparison");
   expect(p.url()).toEqual(active);
   expect(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).toBe(true);
 }
-test("360px touch saves, replaces and clears a portrait pair", async ({
+test("360px touch saves, selects and deletes a portrait pair", async ({
   browser,
   baseURL,
 }) => {
@@ -158,24 +167,27 @@ test("desk and TV saves stay independent and malformed data leaves the current s
   await page.goto(deskPath + "?width=1550");
   await page.evaluate(() => localStorage.setItem("cbs-desk", "width=2000"));
   const before = page.url();
-  await button(page, "Restore saved").click();
-  await expect(message(page)).toContainText("Couldn’t read");
+  await page.reload();
+  await expect(page.locator(".saved").getByRole("alert")).toContainText(
+    "Couldn’t read",
+  );
   expect(page.url()).toBe(before);
   await expect(page.getByLabel("Desk width")).toHaveValue("155");
   await button(page, "Save on device").click();
   const raw = await stored(page);
   await page.screenshot({ path: "/tmp/desk-save-desktop.png", scale: "css" });
   await page.goto("/");
-  await button(page, "Restore saved").click();
+  await button(page, "Restore 55″ vs 75″").click();
   await expect(message(page)).toContainText("restored");
   await expect(page.locator(".summary")).toContainText("75″");
   expect(
     await page.evaluate(() => localStorage.getItem("cbs-comparison")),
   ).toBe(tv);
-  await button(page, "Clear saved").click();
+  await button(page, "Delete 55″ vs 75″").click();
+  await button(page, "Delete").click();
   expect(await stored(page)).toBe(raw);
   await page.goto(deskPath);
-  await button(page, "Restore saved").click();
+  await button(page, "Restore 27″ + 27″").click();
   await expect(page.getByLabel("Desk width")).toHaveValue("155");
 });
 test("blocked storage leaves manual sharing and editing available", async ({
@@ -191,10 +203,9 @@ test("blocked storage leaves manual sharing and editing available", async ({
     Object.defineProperty(navigator, "clipboard", { value: undefined });
   });
   await page.goto(deskPath);
-  for (const label of ["Save on device", "Restore saved", "Clear saved"]) {
-    await button(page, label).click();
-    await expect(message(page)).toContainText("Storage is unavailable");
-  }
+  await button(page, "Save on device").click();
+  await expect(message(page)).toContainText("Storage is unavailable");
+  await expect(page.locator(".saved li")).toHaveCount(0);
   await button(page, "2 × 24″").click();
   await button(page, "Share setup").click();
   expect(await page.getByLabel("Copy setup link").inputValue()).toContain(

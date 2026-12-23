@@ -113,12 +113,13 @@ test("saved state does not override a link or preset", async ({ page }) => {
   await button(page, "Save on device").click();
   await page.goto("/?sizes=75,85");
   await expect(page.locator(".summary")).toContainText("85″");
-  await button(page, "Restore saved").click();
+  await button(page, "Restore 55″ vs 65″").click();
   await expect(page.locator(".summary")).toContainText("55″");
   await expect(button(page, "mm")).toHaveAttribute("aria-pressed", "true");
-  await button(page, "Clear saved").click();
-  await button(page, "Restore saved").click();
-  await expect(page.getByRole("status")).toContainText("No saved comparison");
+  await button(page, "Delete 55″ vs 65″").click();
+  await button(page, "Delete").click();
+  await expect(page.locator(".saved li")).toHaveCount(0);
+  await expect(page.getByRole("status")).toContainText("removed");
   await page.goto("/tv/75-vs-85");
   await button(page, "in").click();
   await button(page, "Reset").click();

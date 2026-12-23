@@ -35,6 +35,10 @@ import { is3D } from "./camera";
 import { PairButtons, SeatView, SeatSettings } from "./seat";
 
 const DeskPreview = dynamic(() => import("./desk-ar"), { ssr: false });
+const deskTitle = ({ left, right }: Desk) =>
+  [left, right]
+    .map((m) => m.diagonal + "″" + (m.portrait ? " vertical" : ""))
+    .join(" + ");
 type Property = keyof typeof limits;
 function Field({
   name,
@@ -524,7 +528,7 @@ export default function Planner({ start }: { start: Desk | null }) {
               storageKey="cbs-desk"
               serialize={deskQuery}
               deserialize={readSavedDesk}
-              hint="One setup in this browser. Photos, AR placement and display calibration are excluded."
+              title={deskTitle}
               restore={(next) => {
                 clearDrafts((n) => n + 1);
                 select(is3D(next.view) ? "seat" : "desk");

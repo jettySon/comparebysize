@@ -11,6 +11,7 @@ import {
   lazy,
   Suspense,
   useState,
+  useRef,
   useEffect,
   useSyncExternalStore,
 } from "react";
@@ -232,6 +233,7 @@ export default function Comparison({
     () => true,
     () => false,
   );
+  const viewsNav = useRef<HTMLElement>(null);
   const [s, set] = useState(start ?? defaults);
   const [ar, setAR] = useState(false);
   const [calibration, calibrate] = useState<Calibration | null>(null);
@@ -351,7 +353,7 @@ export default function Comparison({
             Reset
           </button>
         </div>
-        <nav className="modeTabs" aria-label="Compare views">
+        <nav ref={viewsNav} className="modeTabs" aria-label="Compare views">
           <button
             aria-pressed={!sim}
             onClick={() => {
@@ -575,7 +577,20 @@ export default function Comparison({
               );
             })}
         </section>
-        <Saved state={s} restore={(v) => change(v, false)} />
+        <Saved
+          state={s}
+          restore={(v) => {
+            change(v, false);
+            // The comparison is above the saved list, often several screens away.
+            requestAnimationFrame(() => {
+              const active = viewsNav.current?.querySelector<HTMLButtonElement>(
+                'button[aria-pressed="true"]',
+              );
+              active?.focus({ preventScroll: true });
+              viewsNav.current?.scrollIntoView({ block: "start" });
+            });
+          }}
+        />
         <PhotoPanel lab={lab} sizes={sizes} baseline={ref.d} />
         <RoomPanel state={s} change={change} colors={colors} />
         <h2>Screen dimensions</h2>

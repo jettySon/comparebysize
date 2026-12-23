@@ -82,7 +82,9 @@ test("calibrated pixels survive large view, room view and size changes", async (
   await expect(page.locator(".matchStatus")).toContainText("35 cm");
   await button(page, "Save on device").click();
   expect(
-    await page.evaluate(() => localStorage.getItem("cbs-comparison")),
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("cbs-comparison")!)[0].query,
+    ),
   ).toEqual(url.split("?")[1].replace("tv=65", "tv=75"));
   await page.reload();
   await expect(button(page, "Calibrate my display")).toBeVisible();
