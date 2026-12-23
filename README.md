@@ -2,11 +2,17 @@
 
 **Compare anything by size.**
 
-공식 도메인 `comparebysize.com`은 Spaceship에서 구매 완료했다. DNS 연결과 공개 배포는 아직 확인하지 않았다.
+[comparebysize.com](https://comparebysize.com/)에서 V1.3을 사용할 수 있다. Spaceship에서 DNS를 관리하며 www는 공식 주소로 이동한다.
 
 TV를 바꾸려는 사람이 새 화면의 크기와 거실에서 보이는 모습을 확인하고, 가족과 비교 결과를 공유하는 무료 웹 도구.
 
 **첫 제품은 TV 비교 도구다.** 영어로 출시하고 미국 검색 수요를 우선 검증한다. 해외 사용자를 위해 단위 전환을 지원한다. Google AdSense 광고를 우선 검증하고, 이후 제휴 마케팅을 검토한다. 사용자 편의성을 위해 개발 난이도가 높은 기능도 구현하되, 기본 비교는 저사양 모바일에서도 즉시 동작해야 한다.
+
+## 운영 배포
+
+[GitHub 저장소](https://github.com/jettySon/comparebysize)의 `main`에 push하면 기존 [Vercel 프로젝트](https://vercel.com/compare-by-size/comparebysize)가 프로덕션 빌드를 시작한다. 배포가 성공하면 `comparebysize.com`에 자동으로 반영된다.
+
+배포를 확인할 때는 [Vercel 배포 목록](https://vercel.com/compare-by-size/comparebysize/deployments)에서 `main`의 커밋 ID가 GitHub와 일치하고 해당 배포가 `Production`, `Ready`, `Current`로 표시되는지 확인한다.
 
 ## 로컬 실행
 
@@ -45,7 +51,7 @@ CBS_LOCAL_LAB=1 npm start -- -H 127.0.0.1 -p 3134
 
 ## V1.3 · 모바일 Wall AR
 
-스마트폰에서는 신뢰할 수 있는 HTTPS 주소를 사용한다. 이 컴퓨터의 로컬 미리보기는 위 3132 포트에서 실행한다. 휴대폰에서 같은 주소의 127.0.0.1은 휴대폰 자신을 가리킨다. 카메라는 사용자가 시작 버튼을 누른 뒤에만 요청하며 마이크를 사용하지 않는다.
+스마트폰에서 [공식 사이트](https://comparebysize.com/)를 열고 **Wall AR**을 선택한다. 이 컴퓨터의 로컬 미리보기는 위 3132 포트에서 실행한다. 휴대폰에서 같은 주소의 127.0.0.1은 휴대폰 자신을 가리킨다. 카메라는 사용자가 시작 버튼을 누른 뒤에만 요청하며 마이크를 사용하지 않는다.
 
 1. **Wall AR**을 연다. 55·65·75·85인치와 현재 비교 중인 크기를 선택할 수 있다. 다른 크기는 먼저 **2D compare**에서 입력한다.
 2. **Start wall tracking**이 보이면 실행하고 벽을 향해 천천히 좌우로 움직인다. 반투명 TV의 중심을 맞춘 뒤 **Place TV**로 고정한다. 크기를 바꾸거나 **Hide sizes**로 조작부를 숨긴다. 위치는 **Reposition**으로 다시 잡는다. WebXR의 immersive-ar, hit-test, dom-overlay와 WebGL 2가 필요하다. 감지가 어렵다면 **Other modes**로 돌아간다.
@@ -89,4 +95,4 @@ CBS_LOCAL_LAB=1 npm start -- -H 127.0.0.1 -p 3134
 - [실행 계획](docs/PLAN.md) — M1부터 공개 후 실험까지 단계별 인수 조건
 - [검색 수요 기록](docs/SEARCH.md) — 후보 20개, 확인된 수치와 한계
 
-M5에 앞서 V1.3의 모바일 벽면 미리보기까지 구현했다. 실제 기기 검증, 공개 배포와 공개 이후 작업은 docs/PLAN.md에서 구분한다.
+M5에 앞서 V1.3의 모바일 벽면 미리보기까지 구현했다. 공개 배포 기록과 남은 실제 기기 검증 항목은 docs/PLAN.md에 있다.
