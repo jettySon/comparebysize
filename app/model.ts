@@ -10,7 +10,8 @@ export function difference(s: Screen, r: Screen) {
 }
 export const views = ["Overlay", "Side by side"];
 export const aligns = ["Center", "Bottom", "Left"];
-export type State = {
+export type Room = { distance: number; wall: number; height: number };
+export type State = Room & {
   sizes: number[];
   base: number;
   unit: Unit;
@@ -18,6 +19,9 @@ export type State = {
   align: string;
 };
 export const initial: State = {
+  distance: 2800,
+  wall: 1600,
+  height: 1100,
   sizes: [65, 75],
   base: 0,
   unit: "cm",
@@ -27,6 +31,9 @@ export const initial: State = {
 export function encode(s: State) {
   return new URLSearchParams({
     ...s,
+    distance: String(s.distance),
+    wall: String(s.wall),
+    height: String(s.height),
     sizes: s.sizes.join(","),
     base: String(s.base),
   }).toString();
@@ -36,6 +43,10 @@ export function valid(x: string) {
 }
 export function parse(query: string): State | null {
   const q = new URLSearchParams(query);
+  const distance = readLength(q.get("distance") ?? String(initial.distance));
+  const wall = readLength(q.get("wall") ?? String(initial.wall));
+  const height = readLength(q.get("height") ?? String(initial.height));
+  if (distance === null || wall === null || height === null) return null;
   const raw = (q.get("sizes") ?? "65,75").split(",");
   const sizes = raw.map(Number);
   const base = q.get("base") ?? "0",
@@ -57,5 +68,31 @@ export function parse(query: string): State | null {
     !aligns.includes(align)
   )
     return null;
-  return { sizes, base: +base, unit: unit as Unit, view, align };
+  return {
+    distance,
+    wall,
+    height,
+    sizes,
+    base: +base,
+    unit: unit as Unit,
+    view,
+    align,
+  };
+}
+
+export function readLength(text: string, factor = 1) {
+  if (!/^\d+(?:\.\d*)?$/.test(text)) return null;
+  const mm = Number(text) * factor;
+  return mm >= 1 && mm <= 100000 ? mm : null;
+}
+export function placement(tv: Screen, { distance, wall, height }: Room) {
+  if (![distance, wall, height].every((n) => Number.isFinite(n) && n > 0))
+    throw new RangeError("Invalid room dimensions");
+  const gap = wall - tv.w;
+  return {
+    angle: (2 * Math.atan(tv.w / (2 * distance)) * 180) / Math.PI,
+    gap,
+    side: gap / 2,
+    bottom: height - tv.h / 2,
+  };
 }

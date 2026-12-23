@@ -88,7 +88,7 @@ button:disabled {
   opacity: 0.42;
   cursor: default;
 }
-svg:not(.diagram) {
+svg:not(.diagram, .wallDiagram) {
   width: 19px;
   height: 19px;
   flex: none;
@@ -167,7 +167,7 @@ input {
   width: 65px;
   text-align: center;
 }
-small {
+.editor small {
   position: absolute;
   top: 45px;
   right: 0;
@@ -432,5 +432,123 @@ p {
   }
   .dimensions {
     font-size: 25px;
+  }
+}
+.room {
+  order: 3;
+  padding: 26px;
+  margin-bottom: 28px;
+}
+.roomHead,
+.roomField > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.room select,
+.roomField > div {
+  border: 1px solid #cfd7e5;
+  border-radius: 9px;
+  padding: 0 12px;
+  min-height: 44px;
+  color: #435675;
+}
+.room select:focus-visible {
+  outline: 3px solid #f29319;
+}
+.planner {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 4%;
+  align-items: center;
+  margin: 18px 0 24px;
+}
+.roomField label {
+  padding: 0;
+  border: none;
+  color: #203150;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+.roomField + .roomField {
+  margin-top: 14px;
+}
+.roomField input {
+  min-width: 0;
+  margin-right: 8px;
+}
+.roomField small,
+figcaption,
+.placement {
+  color: #546580;
+  font-size: 13px;
+}
+.roomField > div:has([aria-invalid="true"]) {
+  border-color: #b63714;
+}
+.roomField > div:has([aria-invalid="true"]) + small,
+.placement .warning,
+.warning bdi {
+  color: #ac3716;
+}
+.room figure {
+  background: #f7f9fd;
+  border-radius: 14px;
+  text-align: center;
+  padding: 14px 6px;
+}
+.room figure svg {
+  width: 100%;
+  max-height: 290px;
+  margin: auto;
+}
+.placement {
+  display: grid;
+  grid-template-columns: 16% 26% 32% 26%;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.placement bdi {
+  display: block;
+  font-size: 17px;
+  color: #172744;
+  font-weight: 800;
+}
+.room p {
+  margin: 8px 0 0;
+}
+@media (max-width: 780px) {
+  .room {
+    padding: 13px;
+  }
+  .planner {
+    display: block;
+  }
+  .roomField {
+    display: grid;
+    grid-template-columns: 1fr 44%;
+    align-items: center;
+    gap: 1px 6px;
+  }
+  .roomField small {
+    grid-column: 1/-1;
+    font-size: 12px;
+  }
+  .room figure {
+    margin-top: 14px;
+  }
+  .placement {
+    grid-template-columns: 29% 1fr;
+    gap: 9px 4px;
+  }
+  .placement div {
+    grid-column: 2;
+  }
+  .placement strong {
+    align-self: start;
+  }
+  .placement bdi {
+    font-size: 16px;
   }
 }

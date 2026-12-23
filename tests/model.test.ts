@@ -36,3 +36,33 @@ test("query validation", () => {
   ])
     assert.equal(parse(q), null);
 });
+
+import { placement, readLength } from "../app/model";
+test("centered wall and field of view", () => {
+  const a = placement(screen(65), initial),
+    b = placement(screen(75), initial);
+  assert.equal(a.angle.toFixed(1), "28.8");
+  assert.equal((a.gap / 10).toFixed(1), "16.1");
+  assert.equal(a.side * 2, a.gap);
+  assert.equal((b.gap / 10).toFixed(1), "-6.0");
+  assert.equal((b.side / 10).toFixed(1), "-3.0");
+  assert.equal(
+    placement(screen(65), { ...initial, wall: screen(65).w }).gap,
+    0,
+  );
+  assert.ok(placement(screen(65), { ...initial, height: 300 }).bottom < 0);
+  assert.throws(() => placement(screen(65), { ...initial, distance: 0 }));
+});
+test("room link validation and precision", () => {
+  const room = {
+    ...initial,
+    wall: 1620.123456789,
+    distance: 3123,
+    height: 999,
+  };
+  assert.deepEqual(parse(encode(room)), room);
+  assert.equal(parse("sizes=55,65")?.distance, 2800);
+  for (const x of ["", "0", "-2", "Infinity", "1e4", "100001"])
+    assert.equal(parse("distance=" + x), null);
+  assert.equal(readLength("2.8", 1000), 2800);
+});

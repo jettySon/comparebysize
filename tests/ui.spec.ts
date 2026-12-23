@@ -77,3 +77,58 @@ test("keyboard only", async ({ page }) => {
   await press("Enter");
   await expect(page.locator("input[readonly]")).toHaveValue(/sizes=55/);
 });
+
+for (const width of [360, 1440])
+  test("room planner " + width, async ({ page, browser }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/?sizes=65,75&base=1");
+    const room = page.getByRole("region", { name: "Room planner" });
+    const distance = room.getByLabel("Viewing distance");
+    const wall = room.getByLabel("Wall width");
+    const height = room.getByLabel("Screen center height");
+    const unit = room.getByLabel("Measurement units");
+    await expect(room).toContainText("28.8°");
+    await expect(room).toContainText("16.1 cm free in total");
+    await expect(room).toContainText("8.1 cm free on each side");
+    await expect(room).toContainText("6.0 cm too wide");
+    await expect(room).toContainText("3.0 cm over each side");
+    await room.screenshot({ path: "/tmp/room" + width + ".png" });
+    for (const bad of ["", "0", "-4"]) {
+      await distance.fill(bad);
+      await expect(distance).toHaveAttribute("aria-invalid", "true");
+      await expect(room).toContainText("28.8°");
+      await distance.press("Tab");
+      await expect(distance).toHaveValue("2.8");
+    }
+    await distance.fill("3,1");
+    await distance.press("Tab");
+    await expect(wall).toBeFocused();
+    await wall.fill("180.123456789");
+    await wall.press("Enter");
+    await height.fill("30");
+    await height.press("Tab");
+    await expect(room).toContainText("below floor");
+    await expect(room).not.toContainText("too wide");
+    const saved = new URL(page.url()).searchParams.get("wall");
+    for (const u of ["in", "mm", "cm"]) {
+      await unit.selectOption(u);
+      await expect(page.locator(".units button[aria-pressed=true]")).toHaveText(
+        u,
+      );
+      expect(new URL(page.url()).searchParams.get("wall")).toEqual(saved);
+    }
+    await expect(distance).toHaveValue("3.1");
+    await expect(wall).toHaveValue("180.12346");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    const fresh = await browser.newPage();
+    await fresh.goto(page.url());
+    await expect(fresh.getByLabel("Viewing distance")).toHaveValue("3.1");
+    await expect(fresh.locator(".room")).toContainText("below floor");
+    await expect(fresh.locator(".summary")).toContainText("24.9%");
+    await fresh.close();
+    await page.getByRole("button", { name: "Reset" }).click();
+    await expect(distance).toHaveValue("2.8");
+    await expect(room).not.toContainText("NaN");
+  });
