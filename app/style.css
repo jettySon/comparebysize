@@ -1570,3 +1570,12 @@ noscript + button[aria-disabled="true"] {
     gap: 9px;
   }
 }
+@media (max-width: 460px) {
+  .modeTabs button {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    padding-bottom: 8px;
+    min-height: 52px;
+  }
+}

@@ -169,7 +169,8 @@ export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
             <p>
               Photos and marked corners stay in this tab’s memory. Remove the
               photo or reload to clear it. Saved images include the room. Check
-              them before sharing.
+              them before sharing. Wall AR uses your camera only when you start
+              a preview. We never upload or save the video or wall positions.
             </p>
             <p>
               Save on device keeps one comparison in this browser until you

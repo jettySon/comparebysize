@@ -6,8 +6,15 @@ import RoomPanel from "./room";
 import PhotoPanel from "./photo";
 import Saved from "./saved";
 import { changed, signal } from "./usage";
-import { useState, useEffect, useSyncExternalStore } from "react";
 import {
+  lazy,
+  Suspense,
+  useState,
+  useEffect,
+  useSyncExternalStore,
+} from "react";
+import {
+  ScanLine,
   Share2,
   Box,
   Camera,
@@ -39,6 +46,7 @@ import {
   type Unit,
 } from "./model";
 
+const AR = lazy(() => import("./ar"));
 const colors = ["#7348d9", "#1462ed", "#00816e", "#ba510a"];
 const presets = [55, 65, 75, 85];
 type TV = ReturnType<typeof screen> & { i: number };
@@ -223,6 +231,7 @@ export default function Comparison({
     () => false,
   );
   const [s, set] = useState(start ?? defaults);
+  const [ar, setAR] = useState(false);
   const [calibration, calibrate] = useState<Calibration | null>(null);
   const [notice, msg] = useState(start ? "" : invalid);
   const [manual, link] = useState("");
@@ -374,7 +383,20 @@ export default function Comparison({
             <Camera />
             My photo
           </button>
+          <button aria-haspopup="dialog" onClick={() => setAR(true)}>
+            <ScanLine /> Wall AR
+          </button>
         </nav>
+        {ar && (
+          <Suspense fallback={<p role="status">Loading wall preview…</p>}>
+            <AR
+              sizes={[...new Set([...sizes, ...presets])].sort((a, b) => a - b)}
+              initial={sim ? s.studio!.tv : ref.d}
+              unit={unit}
+              close={() => setAR(false)}
+            />
+          </Suspense>
+        )}
         {sim ? (
           <Simulator
             state={s}
