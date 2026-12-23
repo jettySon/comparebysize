@@ -26,6 +26,19 @@ test("search entry points are fully rendered before any JavaScript", async ({
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     expect(sitemap).toContain("<loc>" + site + path + "</loc>");
+    const schema = JSON.parse(
+      (await page.locator('script[type="application/ld+json"]').textContent())!,
+    );
+    expect(schema["@graph"]).toMatchObject([
+      { "@type": "WebSite", name: "CompareBySize", url: site + "/" },
+      { "@type": "WebPage", url: site + path },
+    ]);
+    if (!i) {
+      const row = page.locator(".sizeChart tbody tr").filter({ hasText: "65″ TV" });
+      await expect(row.locator("td")).toHaveText(["56.7 in 143.9 cm", "31.9 in 80.9 cm"]);
+    } else {
+      await expect(page.locator("article")).toContainText("8.7 in (22.1 cm) wider");
+    }
     titles.add(await page.title());
     descriptions.add(
       await page
@@ -77,6 +90,7 @@ test("search entry points are fully rendered before any JavaScript", async ({
     ["/?sizes=58,64", "/"],
   ]) {
     await page.goto(query);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
     await expect(page.locator("head meta[name=robots]")).toHaveAttribute(
       "content",
       "noindex, follow",

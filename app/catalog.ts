@@ -38,14 +38,14 @@ export function matching(sizes: number[]) {
 export function title(guide?: Guide) {
   return guide
     ? guide.sizes.join(" vs ") + " inch TV: " + guide.topic
-    : "TV Size Comparison Calculator";
+    : "TV Size Comparison Calculator & Dimensions Chart";
 }
 export function cm(mm: number) {
   return (mm / 10).toFixed(1) + " cm";
 }
 export function describe(guide?: Guide) {
   if (!guide)
-    return "Compare two to four TV sizes in inches, cm or mm. Check screen dimensions, viewing angles and wall space, or preview a TV in your own photo.";
+    return "Compare up to four TVs side by side. Find screen width and height in inches and cm, check viewing angles, or preview a TV in your room.";
   const [a, b] = guide.sizes.map((d) => screen(d));
   const diff = difference(b, a);
   const room = defaults(guide);

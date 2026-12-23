@@ -1579,3 +1579,16 @@ noscript + button[aria-disabled="true"] {
     min-height: 52px;
   }
 }
+
+.sizeChart span {
+  display: inline-block;
+  color: #455674;
+}
+.sizeChart :is(th, td) {
+  padding: 10px clamp(6px, 2vw, 16px);
+}
+@media (max-width: 600px) {
+  .sizeChart span {
+    display: block;
+  }
+}

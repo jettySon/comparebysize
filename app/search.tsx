@@ -89,9 +89,36 @@ export function seo(query: Query, guide?: Guide): Metadata {
   };
 }
 export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
-  const { base, state } = resolve(query, guide);
+  const { base, state, custom } = resolve(query, guide);
+  const site = {
+    "@type": "WebSite",
+    "@id": origin + "/#website",
+    name: "CompareBySize",
+    url: origin + "/",
+  };
   return (
     <>
+      {!custom && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                site,
+                {
+                  "@type": "WebPage",
+                  url: origin + path(guide),
+                  name: title(guide),
+                  description: describe(guide),
+                  inLanguage: "en",
+                  isPartOf: { "@id": site["@id"] },
+                },
+              ],
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <Comparison
         defaults={base}
         start={state}
@@ -103,6 +130,38 @@ export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
           <GuideText guide={guide} />
         ) : (
           <article>
+            <h2>TV size chart in inches and centimeters</h2>
+            <p>
+              A TV’s advertised size measures the diagonal. Use the width and
+              height below to estimate how much wall space the picture covers.
+              For a tight fit, check the model’s outer dimensions including the
+              frame and stand.
+            </p>
+            <table className="sizeChart">
+              <caption>Approximate dimensions of 16:9 screens</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Diagonal</th>
+                  <th scope="col">Width</th>
+                  <th scope="col">Height</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[32, 43, 50, 55, 65, 75, 85, 98].map((size) => {
+                  const { w, h } = screen(size);
+                  return (
+                    <tr key={size}>
+                      <th scope="row">{size}″ TV</th>
+                      {[w, h].map((mm) => (
+                        <td key={mm}>
+                          {inches(mm)} <span>{cm(mm)}</span>
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
             <h2>Which TV size should I choose?</h2>
             <p>
               Start with the TV you know. Measure its visible diagonal from
@@ -183,9 +242,14 @@ export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
     </>
   );
 }
+function inches(mm: number) {
+  return (mm / units.in).toFixed(1) + " in";
+}
+
 function GuideText({ guide }: { guide: Guide }) {
   const [a, b] = guide.sizes.map((d) => screen(d));
   const room = defaults(guide);
+  const delta = difference(b, a);
   const rows = [
     ["Width", cm(a.w), cm(b.w)],
     ["Height", cm(a.h), cm(b.h)],
@@ -206,6 +270,12 @@ function GuideText({ guide }: { guide: Guide }) {
     <article>
       <h2>{guide.question}</h2>
       <p>{describe(guide)}</p>
+      <h3>How much wider and taller is the {b.d}-inch TV?</h3>
+      <p>
+        Compared with a {a.d}-inch screen, the {b.d}-inch screen is{" "}
+        {inches(delta.w)} ({cm(delta.w)}) wider and {inches(delta.h)} (
+        {cm(delta.h)}) taller. These measurements exclude the frame and stand.
+      </p>
       <table>
         <caption>16:9 screens centered on a {room.wall / 10} cm wall</caption>
         <thead>
