@@ -49,7 +49,8 @@ V1.3을 Vercel에 배포하고 공식 도메인의 HTTPS와 www 리디렉션을 
 - [x] 성능 측정, 개인정보 안내, 광고 자리의 레이아웃 안정성, 익명 이벤트 중복 여부를 확인한다.
 - [x] 공개 배포 요청 후 호스팅 대상과 기존 DNS 레코드를 확인한다. 이메일 관련 레코드를 보존하며 루트 도메인을 연결한다. HTTPS와 www에서 루트 주소로의 경로·쿼리 보존 리디렉션을 검증한다.
 - [x] GitHub 저장소를 기존 Vercel 프로젝트에 연결하고 `main`을 프로덕션 브랜치로 지정한다. 배포 성공 시 운영 도메인을 자동으로 할당한다.
-- [ ] 공개 후 Google Search Console에서 소유권 확인, 사이트맵 제출, 대표 비교 페이지 색인 점검을 진행한다. 광고 신청 및 승인은 별도로 기록한다.
+- [x] 공개 후 Google Search Console에서 소유권 확인, 사이트맵 제출, 대표 비교 페이지 색인 점검을 진행한다. 광고 신청 및 승인은 별도로 기록한다.
+- [ ] 색인 생성을 요청한 비교 페이지 3개의 실제 색인 여부와 Google이 선택한 표준 URL을 재확인하고, 실적 데이터가 집계되면 페이지별 노출·클릭·검색어를 확인한다.
 
 ## V1.1. Three.js 3D 거실 시뮬레이터
 
@@ -172,4 +173,15 @@ V1.3을 Vercel에 배포하고 공식 도메인의 HTTPS와 www 리디렉션을 
 
 - 홈 제목·설명과 16:9 TV 8종의 인치·cm 치수표를 추가하고 비교 3종에 가로·세로 차이를 표시했다. 대표 4개 페이지에 WebSite·WebPage JSON-LD를 적용하고 쿼리 URL은 기존 noindex 정책을 유지했다.
 - npm run build, npm run lint, npm run typecheck, npm test 15건, TEST_URL=http://127.0.0.1:3239 npm run browser 30건 통과. JavaScript 비활성 상태의 표·구조화 데이터와 대표 주소, Chrome 360·1440px, 키보드 및 WebKit 에뮬레이션을 확인했다.
-- 실제 기기, 이번 변경의 운영 배포 및 Search Console 색인·클릭 변화는 미확인이다.
+- 0b9c721을 main에 푸시해 운영 배포했다. 공식 도메인 4개 페이지의 canonical과 JSON-LD를 확인했다. 운영 검색 진입 브라우저 테스트는 첫 시도 시간 초과 후 재실행에서 통과했다. 실제 기기와 Search Console 색인·클릭 변화는 미확인이다.
+
+### M4 · Google Search Console 등록
+
+- https://comparebysize.com/ URL 접두어 속성의 HTML 파일 인증을 완료했다. 인증 유지를 위해 19a349a의 공개 확인 파일을 유지한다. DNS는 변경하지 않았다.
+- 대표 URL 4개가 담긴 /sitemap.xml을 제출했고 Search Console에서 성공 상태를 확인했다. 2026-12-23에 Google이 마지막으로 읽었으며 발견된 페이지 수는 4개다.
+
+### 2026-12-23 · Google 검색 색인 점검
+
+- [소유권 인증](https://search.google.com/search-console/ownership?resource_id=https%3A%2F%2Fcomparebysize.com%2F)과 [사이트맵](https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fcomparebysize.com%2F)이 이미 정상인 것을 확인했다. 중복 제출이나 DNS 변경은 하지 않았다.
+- URL 검사에서 홈은 색인이 생성됐다. 55/65와 65/75 비교는 발견 후 미색인, 75/85 비교는 Google에 아직 알려지지 않은 URL로 표시됐다. 세 페이지 모두 실제 URL 테스트에서 색인 가능 판정을 받아 각각 한 번씩 색인 생성을 요청했다. 우선순위 크롤링 대기열 접수까지 확인했으며 색인 완료 여부는 추후 확인한다.
+- 대표 페이지 4개가 HTTP 200으로 응답하고 각각 자기 주소를 표준 URL로 선언했다. robots.txt는 크롤링을 허용하며, 사용자 지정 비교 링크 표본은 noindex와 해당 대표 주소를 유지했다. 직접 조치 및 보안 문제 보고서에 감지된 문제는 없었다. 개요의 실적 및 색인 집계는 처리 중이다.
