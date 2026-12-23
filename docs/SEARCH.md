@@ -1,0 +1,52 @@
+# CompareBySize · 검색 수요와 검증 계획
+
+이전 조사에서 기록한 미국 영어 키워드 20개다. 수치는 서로 다른 시점과 도구의 월간 추정치다. 현재의 실측값이나 유입 예측으로 사용하지 않는다. 미확인은 0이 아니다. 숫자 KD 외 경쟁 평가는 검색 결과에서 본 경쟁사에 대한 정성 판단이다.
+
+| 검색어 | 미국 월 검색량 | 경쟁 | 적용 |
+|---|---:|---|---|
+| TV size comparison | 2,900 | 높음 | 대표 비교 |
+| 55 vs 65 inch TV | 미확인 | 중상 | TV 프리셋 |
+| 65 vs 75 inch TV | 1,600 | KD 17 | 기본 비교 |
+| 75 vs 85 inch TV | 미확인 | 중상 | TV 프리셋 |
+| Monitor size comparison | 1,600 | 높음 | 모니터 |
+| 24 vs 27 inch monitor | 미확인 | 높음 | 모니터 |
+| 27 vs 32 inch monitor | 미확인 | 높음 | 모니터 |
+| 34 ultrawide vs 27 inch | 미확인 | 중상 | 모니터 |
+| Laptop screen size comparison | 190 | KD 26 | 노트북 |
+| 14 vs 16 inch laptop | 미확인 | 높음 | 노트북 |
+| Screen size calculator | 1,900 | 높음 | 공통 계산 |
+| Aspect ratio comparison | 미확인 | 높음 | 공통 계산 |
+| Dual monitor desk calculator | 미확인 | 중상 | 책상 배치 |
+| TV wall size calculator | 미확인 | 중상 | 벽면 보기 |
+| Paper size comparison | 미확인 | 중상 | 확장 후보 |
+| A4 vs Letter size | 미확인 | 높음 | 확장 후보 |
+| A3 vs A4 size | 미확인 | 중상 | 확장 후보 |
+| Bed size comparison | 4,400 | 높음 | 확장 후보 |
+| Queen vs King size bed | 미확인 | 매우 높음 | 확장 후보 |
+| Custom size comparison | 미확인 | 중간 | 직접 입력 |
+ 
+## 이전 조사 출처
+
+- [Semrush DisplayWars](https://www.semrush.com/website/displaywars.com/overview/)에서 TV size comparison을 기록했다. 월별로 데이터가 바뀐다.
+- KWsTrends의 관련 검색어 표에서 [65 vs 75 inch TV](https://www.kwstrends.com/keywords/us/75-inch-tv), [Laptop screen size comparison](https://www.kwstrends.com/keywords/us/laptop-comparison), [Screen size calculator](https://www.kwstrends.com/keywords/us/aspect-ratio-calculator)를 기록했다. 링크 제목의 대표 키워드와 구분한다.
+- Monitor size comparison과 Bed size comparison은 이전 조사에서 비공식 사본에 의존했다. 두 수치는 우선순위 확정 전에 원자료로 재검증한다.
+- 대조할 경쟁 기능은 [ScreenStacka](https://screenstacka.com/)의 TV 비교, [TVSize.app](https://www.tvsize.app/)의 공간 사진, [Place & Proportion](https://placeandproportion.com/tv-calculator/)의 거리 계산, [Desk Setup Builder](https://www.desksetupbuilder.com/tools/dual-monitor-calculator)의 책상 배치다.
+
+## 첫 공개 페이지 구성안
+
+기준 주소는 `https://comparebysize.com`이다. 첫 화면에서도 기본 비교를 바로 사용할 수 있게 한다.
+
+| 경로 | 사용자 질문 |
+|---|---|
+| / | 어떤 크기를 비교할까? |
+| /tv/55-vs-65 | 55인치를 65인치로 바꾸면 양쪽에 얼마나 더 필요할까? |
+| /tv/65-vs-75 | 75인치로 바꾸면 면적과 시야각이 얼마나 늘어날까? |
+| /tv/75-vs-85 | 지금 벽에 85인치 화면이 들어갈까? |
+
+첫 화면과 개별 비교 페이지의 내용이 중복되면 대표 주소 하나로 통합한다. 사용자가 바꾼 단위·정렬·거리 조합은 별도 색인 페이지로 만들지 않는다.
+
+## 의사결정 원칙
+
+65인치와 75인치 비교를 첫 실험으로 두되 검색량 추정만으로 방문자 수를 약속하지 않는다. 20개 키워드를 20개 페이지로 자동 변환하지 않는다. 같은 의도의 변형은 한 도구에서 처리하고 별도 검색 페이지에는 그 조합에 맞는 치수, 공간 예시, 고유한 설명을 제공한다.
+
+공개 후 실제 검색어, 국가, 기기, 노출, 클릭, 평균 순위와 관찰 기간을 기록한다. 검색 결과 노출을 전체 시장 검색량으로 해석하지 않는다. 비교 참여와 미리보기 사용률까지 보고 다음 기능을 선정한다.
