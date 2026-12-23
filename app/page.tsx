@@ -1,5 +1,6 @@
 "use client";
 import RoomPanel from "./room";
+import PhotoPanel from "./photo";
 import { useState, useEffect } from "react";
 import {
   Share2,
@@ -439,6 +440,7 @@ export default function Page() {
               );
             })}
         </section>
+        <PhotoPanel sizes={sizes} baseline={ref.d} />
         <RoomPanel state={s} change={change} colors={colors} />
         <h2>Screen dimensions</h2>
         <table>

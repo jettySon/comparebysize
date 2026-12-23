@@ -52,7 +52,12 @@ export default function RoomPanel({ state, change, colors }: Props) {
     return (v > 0 && v < 0.05 ? "<0.1" : v.toFixed(1)) + " " + unit;
   }
   return (
-    <section className="room" aria-label="Room planner">
+    <section
+      id="wall-planner"
+      tabIndex={-1}
+      className="room"
+      aria-label="Room planner"
+    >
       <div className="roomHead">
         <h2>
           <House />

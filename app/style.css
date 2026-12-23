@@ -552,3 +552,310 @@ figcaption,
     font-size: 16px;
   }
 }
+.photo {
+  order: 3;
+  padding: 26px;
+  margin-bottom: 24px;
+}
+.photo,
+.room,
+#photo-work {
+  scroll-margin-top: 14px;
+}
+.photoTitle,
+.photoStart,
+.photoSteps,
+.photoSizes,
+.fineTune,
+.photoActions,
+.moveKeys,
+.photoLegend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.photoTitle,
+.photoActions {
+  justify-content: space-between;
+}
+.photo p {
+  margin: 9px 0 16px;
+  line-height: 1.6;
+}
+.photo h3 {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+.photo .private {
+  font-size: 13px;
+}
+.photoStart {
+  border-radius: 16px;
+  background: #f1f6ff;
+  padding: 32px;
+  gap: 6%;
+  justify-content: center;
+}
+.photoStart small {
+  display: block;
+  margin-top: 9px;
+  color: #52637f;
+}
+.photoSketch {
+  width: 218px;
+  height: 142px;
+  background: linear-gradient(140deg, #cedfff, #e2eaff);
+  border: 5px solid white;
+  box-shadow: 0 6px 18px #2b4e9b15;
+  border-radius: 11px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform: rotate(-4deg);
+  flex: none;
+}
+.photoSketch div {
+  display: grid;
+  place-items: center;
+  border: 2px dashed #225dde;
+  background: #ffffff80;
+  width: 62%;
+  aspect-ratio: 16/9;
+  color: #225dde;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+.photoSketch:after {
+  content: "";
+  position: absolute;
+  width: 76%;
+  height: 14%;
+  bottom: 6%;
+  background: #8eaee7;
+  border-radius: 4px;
+}
+.photo .wallLink {
+  margin: 12px auto -10px;
+  color: var(--blue);
+  font-size: 13px;
+}
+.removePhoto,
+.photo .photoError {
+  color: #ac3716;
+}
+.photoSteps {
+  background: #eff3f9;
+  padding: 4px;
+  border-radius: 12px;
+  margin: 10px 0 20px;
+  gap: 0;
+}
+.photoSteps span {
+  flex: 1;
+  text-align: center;
+  padding: 9px 0;
+  color: #546580;
+  font-size: 14px;
+}
+.photoSteps [aria-current] {
+  background: white;
+  color: var(--blue);
+  border-radius: 9px;
+  font-weight: 800;
+  box-shadow: 0 2px 5px #183c6c18;
+}
+.photoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 33%);
+  gap: 26px;
+  align-items: center;
+}
+.photoSurface {
+  background: #111e34;
+  border-radius: 14px;
+  min-width: 0;
+  padding: 20px 14px;
+  color: white;
+  text-align: center;
+}
+.photoSurface h3 {
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+.photoFrame {
+  position: relative;
+  margin: auto;
+}
+.photoFrame canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.photoFrame canvas[tabindex] {
+  cursor: crosshair;
+}
+.photoFrame canvas:focus-visible,
+.photo summary:focus-visible {
+  outline: 3px solid #f29319;
+  outline-offset: 2px;
+}
+.pin,
+.crosshair {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.pin {
+  background: transparent !important;
+  touch-action: none;
+  cursor: grab;
+  padding: 0;
+}
+.pin:active {
+  cursor: grabbing;
+}
+.pin span,
+.crosshair {
+  width: 23px;
+  height: 23px;
+  color: white;
+  background: #1b2c47;
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #111e34;
+  border-radius: 50%;
+  font-size: 12px;
+  user-select: none;
+}
+.pin[aria-pressed="true"] span,
+.crosshair {
+  background: #155bfb;
+  box-shadow: 0 0 0 4px #49cfff66;
+}
+.crosshair {
+  pointer-events: none;
+}
+.photoLegend {
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin-top: 16px;
+  gap: 16px;
+}
+.photoLegend span:before {
+  content: "";
+  width: 22px;
+  display: inline-block;
+  border-top: 3px dashed white;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+.photoLegend span + span:before {
+  border-top: 3px solid #52e2ff;
+}
+.photoSizes {
+  flex-wrap: wrap;
+  margin: 12px 0;
+  gap: 6px;
+}
+.photoSizes button,
+.moveKeys button {
+  flex: 1;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  font-size: 16px;
+}
+.photoSizes [aria-pressed="true"] {
+  color: var(--blue);
+  border-color: currentColor;
+  background: #f1f6ff;
+}
+.photoTools label {
+  color: #415470;
+  font-size: 14px;
+}
+.photoTools input {
+  margin-left: auto;
+  width: 90px;
+  text-align: right;
+}
+.photoTools > button {
+  width: 100%;
+  margin-top: 10px;
+}
+.photoTools details {
+  font-size: 13px;
+  color: #546580;
+}
+.photoTools summary {
+  padding: 12px 0;
+  cursor: pointer;
+}
+.photoActions {
+  margin-top: 10px;
+}
+.fineTune {
+  justify-content: center;
+}
+.fineTune canvas {
+  width: 90px;
+  border-radius: 12px;
+}
+.fineTune h3 {
+  text-align: center;
+  text-transform: capitalize;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.moveKeys {
+  gap: 4px;
+}
+@media (max-width: 780px) {
+  .photo {
+    padding: 14px;
+  }
+  .photoGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .photoStart {
+    padding: 18px;
+  }
+  .photoSketch {
+    display: none;
+  }
+  .photoTitle {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .removePhoto {
+    font-size: 12px;
+  }
+  .photoSteps span {
+    font-size: 12px;
+  }
+  .photoStart .primary {
+    width: 100%;
+  }
+  .photo .private {
+    font-size: 12px;
+  }
+  .photo .wallLink {
+    font-size: 12px;
+  }
+  .photoSurface {
+    padding: 14px 10px;
+  }
+  .fineTune canvas {
+    width: clamp(54px, 20vw, 90px);
+  }
+  .photoTools p {
+    margin: 4px 0 10px;
+    font-size: 13px;
+  }
+  .photoTools h3 {
+    font-size: 16px;
+  }
+}

@@ -61,13 +61,17 @@ test("keyboard only", async ({ page }) => {
   await page.goto("/");
   const press = (key: string) => page.keyboard.press(key);
   await press("Tab");
-  await expect(page.locator(".primary")).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Share comparison" }),
+  ).toBeFocused();
   for (let n = 0; n < 4; n++) await press("Tab");
   await expect(page.getByRole("button", { name: "55″" }).first()).toBeFocused();
   await press("Enter");
   await expect(page.locator(".summary")).toContainText("55″");
   for (let n = 0; n < 4; n++) await press("Shift+Tab");
-  await expect(page.locator(".primary")).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Share comparison" }),
+  ).toBeFocused();
   await page.evaluate(
     () =>
       Object.defineProperty(navigator, "share", { value: undefined }) &&
