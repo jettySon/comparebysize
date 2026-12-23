@@ -69,6 +69,7 @@ test("desktop Chrome exports both libraries to a fresh iPhone WebKit browser", a
   await save(page, desk.name);
   await page.evaluate(() => localStorage.setItem("unrelated", "private"));
   const original = await stored(page);
+  await expect(button(page, "Export")).toBeEnabled();
   await button(page, "Export").press("Enter");
   await expect(page.getByLabel("TV (1)", { exact: true })).toBeChecked();
   await expect(page.getByLabel("Dual monitors (1)")).toBeChecked();
@@ -231,10 +232,38 @@ test("blocked storage offers sharing and never applies an import", async ({
   );
   await page.goto("/");
   const url = page.url();
+  await expect(button(page, "Export")).toBeEnabled();
   await button(page, "Export").press("Enter");
   await expect(notice(page)).toContainText("unavailable");
   await choose(page, backup);
   await expect(notice(page)).toContainText("use Share");
   await expect(button(page, "Confirm import")).toHaveCount(0);
   expect(page.url()).toBe(url);
+});
+
+test("slow scripts keep the first save and transfer controls disabled until the browser is ready", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const loading = page.goto("/tv/55-vs-65");
+  try {
+    await expect(page.getByLabel("Comparison name")).toBeDisabled();
+    for (const name of ["Save on device", "Import", "Export"])
+      await expect(button(page, name)).toBeDisabled();
+  } finally {
+    release();
+    await loading;
+  }
+  await save(page, "First visit");
+  await page.goto("/?sizes=75,85");
+  await save(page, "Second visit");
+  await page.reload();
+  await expect(library(page).locator("li")).toHaveCount(2);
 });

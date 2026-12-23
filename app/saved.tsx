@@ -45,7 +45,10 @@ export function DeviceSave<T>({
   deserialize: (raw: string) => T | null;
   title: (value: T) => string;
 }) {
-  const [raw, setRaw] = useState<string | null>(null);
+  // Keep the server-rendered form disabled until the initial storage read.
+  // Otherwise Enter can submit a native form before React takes over.
+  const [raw, setRaw] = useState<string | null>();
+  const ready = raw !== undefined;
   const [name, setName] = useState("");
   const [edit, setEdit] = useState<Edit | null>(null);
   const [feedback, report] = useState("");
@@ -53,7 +56,7 @@ export function DeviceSave<T>({
   const input = useRef<HTMLInputElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
   const { entries, damaged } = useMemo(
-    () => readLibrary(raw, deserialize, title),
+    () => readLibrary(raw ?? null, deserialize, title),
     [raw, deserialize, title],
   );
 
@@ -66,6 +69,7 @@ export function DeviceSave<T>({
         report("");
       } catch {
         // Leave comparison usable and explain on save.
+        setRaw(null);
       }
     }
     refresh();
@@ -146,6 +150,7 @@ export function DeviceSave<T>({
       className="saved"
       role="region"
       aria-label="Saved comparisons"
+      aria-busy={!ready}
       onKeyDown={(e) => {
         if (edit && e.key === "Escape") {
           setEdit(null);
@@ -165,6 +170,7 @@ export function DeviceSave<T>({
       >
         <input
           aria-label="Comparison name"
+          disabled={!ready}
           placeholder="Name (optional)"
           ref={input}
           autoComplete="off"
@@ -176,7 +182,9 @@ export function DeviceSave<T>({
             report("");
           }}
         />
-        <button className="primary">Save on device</button>
+        <button disabled={!ready} className="primary">
+          Save on device
+        </button>
       </form>
       {edit?.action === "replace" && (
         <div className="saveConfirm">
@@ -194,6 +202,7 @@ export function DeviceSave<T>({
         positions and display calibration are excluded.
       </small>
       <Transfer
+        ready={ready}
         storageKey={storageKey}
         start={() => {
           setEdit(null);

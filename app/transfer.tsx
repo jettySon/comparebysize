@@ -32,10 +32,12 @@ function focusPanel(node: HTMLDivElement | null) {
 }
 
 export default function Transfer({
+  ready,
   storageKey,
   start,
   finish,
 }: {
+  ready: boolean;
   storageKey: string;
   start: () => void;
   finish: (message: string) => void;
@@ -166,12 +168,12 @@ export default function Transfer({
       {!panel ? (
         <>
           <div className="transferActions">
-            <button disabled={busy} onClick={openExport}>
+            <button disabled={!ready || busy} onClick={openExport}>
               <Download />
               Export
             </button>
             <button
-              disabled={busy}
+              disabled={!ready || busy}
               onClick={() => {
                 start();
                 link(null);
