@@ -8,7 +8,8 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { initialSeat, seatLimits, type Desk, type Layout } from "../desk-model";
-import { deskCamera } from "./camera";
+import { deskViewport, lookAtPanel } from "./camera";
+import type { Calibration } from "../calibration-model";
 import type { createDeskScene } from "./scene";
 
 type Controls = {
@@ -16,7 +17,11 @@ type Controls = {
   update: (patch: Partial<Desk>, replace?: boolean) => void;
   measure: (n: number) => string;
 };
-type Props = Controls & { result: Layout };
+type Props = Controls & {
+  result: Layout;
+  calibration: Calibration | null;
+  paused: boolean;
+};
 
 export function PairButtons({
   desk,
@@ -145,9 +150,9 @@ export function SeatSettings({ desk, update, measure }: Controls) {
               : Math.abs(tilt) + (tilt > 0 ? "° up" : "° down"),
           )}
           <p>
-            Measure straight back from the inner front edges to your eyes. This
-            view compares apparent size at a fixed camera angle. It isn’t
-            life-size.
+            Viewing distance is the distance straight back from the inner edges
+            of the virtual monitors to your seat. Calibrate your display
+            separately to match their apparent size.
           </p>
         </>
       )}
@@ -155,7 +160,51 @@ export function SeatSettings({ desk, update, measure }: Controls) {
   );
 }
 
-type Camera = ReturnType<typeof deskCamera>;
+type Camera = ReturnType<typeof deskViewport>;
+
+// Project the glass and the viewport in the same (width-based) coordinates.
+// Very oblique views can put corners behind the eye, with no finite outline.
+function ViewMap({ camera }: { camera: Camera }) {
+  const half = 1 / camera.aspect;
+  const corners = camera.screens.flatMap((s) => s.corners);
+  if (corners.some((p) => p.depth <= 3)) return null;
+  const xs = corners.map((p) => p.x),
+    ys = corners.map((p) => p.y * half);
+  const left = Math.min(-1, ...xs),
+    top = Math.min(-half, ...ys);
+  const w = Math.max(1, ...xs) - left,
+    h = Math.max(half, ...ys) - top;
+  const pad = Math.max(w, h) * 0.04;
+  return (
+    <svg
+      role="img"
+      aria-label="Monitor outlines and visible area"
+      viewBox={[left - pad, top - pad, w + 2 * pad, h + 2 * pad].join(" ")}
+    >
+      {camera.screens.map(({ corners }, i) => (
+        <polygon
+          key={i}
+          points={corners.map((p) => p.x + "," + p.y * half).join(" ")}
+          fill={i ? "#e5d9fc" : "#d3e1ff"}
+          stroke={i ? "#7852b8" : "#426ac4"}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+      <rect
+        x="-1"
+        y={-half}
+        width="2"
+        height={half * 2}
+        fill="#048765"
+        fillOpacity=".25"
+        stroke="#007757"
+        strokeWidth="2"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
 function Projection({
   desk,
   result,
@@ -200,22 +249,22 @@ function Projection({
   );
 }
 
-function Scene({ desk, result, update }: Props) {
+function Scene({ desk, result, update, calibration, paused, measure }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const current = useRef({ desk, result });
+  const current = useRef({ desk, result, calibration });
   const requestDraw = useRef<() => void>(() => {});
   const [state, report] = useState<"loading" | "ready" | "fallback">("loading");
-  const [aspect, resize] = useState(1.78);
+  const [frame, resize] = useState({ width: 0, height: 0 });
   const drag = useRef<{ id: number; start: number; angle: number } | null>(
     null,
   );
   const overview = desk.view === "overview";
-  const camera = deskCamera(desk, result, aspect);
+  const camera = deskViewport(desk, result, frame, calibration);
   const clipped = camera.screens.some((s) => s.clipped);
   useEffect(() => {
-    current.current = { desk, result };
+    current.current = { desk, result, calibration };
     requestDraw.current();
-  }, [desk, result]);
+  }, [desk, result, calibration]);
 
   useEffect(() => {
     const el = canvas.current!;
@@ -228,22 +277,39 @@ function Scene({ desk, result, update }: Props) {
       renderer?.dispose();
       renderer = undefined;
     }
+    // ResizeObserver already runs before paint. Redraw immediately on rotation
+    // so the old frame is never stretched to the new aspect ratio.
+    function render() {
+      cancelAnimationFrame(frame);
+      if (closed) return;
+      const rect = el.getBoundingClientRect();
+      const { width, height } = rect;
+      if (!width || !height) return;
+      resize((previous) =>
+        previous.width === width && previous.height === height
+          ? previous
+          : { width, height },
+      );
+      if (!renderer) return;
+      try {
+        const { desk, result, calibration } = current.current;
+        renderer.render(
+          desk,
+          result,
+          deskViewport(desk, result, rect, calibration),
+          rect,
+        );
+        report("ready");
+      } catch {
+        fail();
+      }
+    }
     function draw() {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        if (closed || !el.clientWidth || !el.clientHeight) return;
-        resize(el.clientWidth / el.clientHeight);
-        if (!renderer) return;
-        try {
-          renderer.render(current.current.desk, current.current.result);
-          report("ready");
-        } catch {
-          fail();
-        }
-      });
+      frame = requestAnimationFrame(render);
     }
     requestDraw.current = draw;
-    const observer = new ResizeObserver(draw);
+    const observer = new ResizeObserver(render);
     observer.observe(el);
     el.addEventListener("webglcontextlost", fail);
     import("./scene")
@@ -268,6 +334,9 @@ function Scene({ desk, result, update }: Props) {
     const next = Math.min(max, Math.max(min, Math.round(a)));
     if (next !== angle) update({ [key]: next }, replace);
   }
+  const step = calibration
+    ? Math.max(1, Math.min(10, Math.round(camera.horizontal / 3)))
+    : 10;
   const hidden = !overview && camera.screens.some((s) => !s.angle);
   return (
     <>
@@ -284,7 +353,9 @@ function Scene({ desk, result, update }: Props) {
           if (start?.id === e.pointerId)
             turn(
               start.angle +
-                ((start.start - e.clientX) * 100) / e.currentTarget.clientWidth,
+                ((start.start - e.clientX) *
+                  (calibration ? camera.horizontal : 100)) /
+                  e.currentTarget.clientWidth,
               true,
             );
         }}
@@ -303,18 +374,54 @@ function Scene({ desk, result, update }: Props) {
           <Projection desk={desk} result={result} camera={camera} />
         )}
       </div>
+      {calibration && (
+        <div className="deskMatch" role="status">
+          <ViewMap camera={camera} />
+          <div>
+            Calibrated · {measure(calibration.eyeMM)} away
+            <small>
+              {hidden
+                ? "Screen facing away"
+                : clipped
+                  ? "Partial view"
+                  : "Both screens in view"}{" "}
+              · {camera.horizontal.toFixed(1)}° wide
+            </small>
+          </div>
+        </div>
+      )}
+      {paused && (
+        <p className="seatNotice" role="status">
+          Calibration paused. Restore zoom or recalibrate in Seat.
+        </p>
+      )}
       <div className="seatCaption">
-        {camera.screens.map((s, i) => (
-          <span key={i}>
-            {i ? "Right" : "Left"} {result.monitors[i].diagonal}″ ·{" "}
-            {s.angle ? s.angle.toFixed(1) + "°" : "Back facing"}
-          </span>
-        ))}
+        {camera.screens.map((s, i) => {
+          const side = i ? "Right" : "Left";
+          const label =
+            side +
+            " " +
+            result.monitors[i].diagonal +
+            "″ · " +
+            (s.angle ? s.angle.toFixed(1) + "°" : "Back facing");
+          return calibration ? (
+            <button
+              key={i}
+              aria-label={"Focus " + side.toLowerCase() + " monitor"}
+              onClick={() => update(lookAtPanel(desk, result, i))}
+            >
+              <Crosshair />
+              {label}
+            </button>
+          ) : (
+            <span key={i}>{label}</span>
+          );
+        })}
       </div>
       {state === "fallback" && (
         <p role="status">3D unavailable. Showing a simplified projection.</p>
       )}
-      {!overview && (clipped || hidden) && (
+      {!overview && (!calibration || hidden) && (clipped || hidden) && (
         <p className="seatNotice">
           {hidden
             ? "A screen faces away. Move back or center your seat."
@@ -339,7 +446,7 @@ function Scene({ desk, result, update }: Props) {
         <button
           aria-label="Turn left"
           disabled={angle === min}
-          onClick={() => turn(angle - 10)}
+          onClick={() => turn(angle - step)}
         >
           <ChevronLeft />
         </button>
@@ -356,7 +463,7 @@ function Scene({ desk, result, update }: Props) {
         <button
           aria-label="Turn right"
           disabled={angle === max}
-          onClick={() => turn(angle + 10)}
+          onClick={() => turn(angle + step)}
         >
           <ChevronRight />
         </button>
@@ -368,6 +475,8 @@ function Scene({ desk, result, update }: Props) {
 export function SeatView(props: Props) {
   const modal = useRef<HTMLDialogElement>(null);
   const [large, expand] = useState(false);
+  const [clean, hide] = useState(false);
+  const unobstructed = !!props.calibration && clean;
   useEffect(() => {
     if (large) modal.current?.showModal();
   }, [large]);
@@ -384,11 +493,21 @@ export function SeatView(props: Props) {
       <dialog
         ref={modal}
         aria-label="Large desk view"
-        onClose={() => expand(false)}
+        data-match={!!props.calibration}
+        data-clean={unobstructed}
+        onClose={() => {
+          expand(false);
+          hide(false);
+        }}
       >
         {large && (
           <>
             <Scene {...props} />
+            {props.calibration && (
+              <button className="cleanDesk" onClick={() => hide(!clean)}>
+                {unobstructed ? "Show controls" : "Hide controls"}
+              </button>
+            )}
             <button
               className="seatExpand"
               aria-label="Close large view"

@@ -38,6 +38,7 @@ type Props = {
   display: Display;
   set: (c: Calibration | null) => void;
   imperial: boolean;
+  target?: "desk" | "sofa";
 };
 type Field = { raw: string; unit: Unit };
 function field(mm: number | undefined, unit: Unit) {
@@ -87,6 +88,7 @@ function Setup({
   display,
   set,
   imperial,
+  target,
   close,
 }: Props & { close: () => void }) {
   const [method, mode] = useState<Calibration["method"]>(
@@ -126,15 +128,16 @@ function Setup({
       <div className="setupHeading">
         <h2 id="setup-title">
           <ScanEye />
-          Calibrate sofa view
+          {target === "desk" ? "Calibrate desk view" : "Calibrate sofa view"}
         </h2>
         <button type="button" onClick={close} aria-label="Cancel calibration">
           <X />
         </button>
       </div>
       <p>
-        Match the angle the TV would fill from your sofa. Use the display you’re
-        looking at now.
+        {target === "desk"
+          ? "Match the angles your monitors would fill from your seat. Measure the device you’re looking at now."
+          : "Match the angle the TV would fill from your sofa. Use the display you’re looking at now."}
       </p>
       <h3>1. Measure your display</h3>
       <div className="group methods">
@@ -193,8 +196,10 @@ function Setup({
       )}
       <h3>2. Eye-to-display distance</h3>
       <p>
-        Measure from your eyes to this device. Your virtual sofa distance stays
-        separate.
+        Measure from your eyes to this device.{" "}
+        {target === "desk"
+          ? "The viewing distance in Seat is for your virtual monitors."
+          : "Your virtual sofa distance stays separate."}
       </p>
       <Measurement
         name="Eye-to-display distance"
@@ -246,8 +251,10 @@ export default function CalibrationPanel(props: Props) {
       )}
       {active && (
         <p>
-          Keep your eyes centered on the preview. Recheck after zooming or
-          changing screens.
+          Keep your eyes centered on the preview.{" "}
+          {props.target === "desk"
+            ? "Tap a monitor size below the scene to look at that screen."
+            : "Recheck after zooming or changing screens."}
         </p>
       )}
       <dialog

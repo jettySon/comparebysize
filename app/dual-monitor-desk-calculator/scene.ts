@@ -2,7 +2,7 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { Desk, Layout } from "../desk-model";
 import { paint } from "../interior-art";
-import { deskCamera } from "./camera";
+import type { deskViewport } from "./camera";
 
 // A softly lit studio backdrop. Drawn once per renderer, without remote assets.
 function backdrop() {
@@ -218,15 +218,18 @@ export function createDeskScene(canvas: HTMLCanvasElement) {
     return { group, frame, rim, base, neck, contact, map, display, glow };
   });
 
-  function render(d: Desk, r: Layout) {
-    const { clientWidth: w, clientHeight: h } = canvas;
+  function render(
+    d: Desk,
+    r: Layout,
+    view: ReturnType<typeof deskViewport>,
+    { width: w, height: h }: DOMRect,
+  ) {
     if (!w || !h) return;
     const ratio = Math.min(devicePixelRatio, 1.8, 1600 / w, 1200 / h);
     const rw = Math.round(w * ratio),
       rh = Math.round(h * ratio);
     if (canvas.width !== rw || canvas.height !== rh)
       renderer.setSize(rw, rh, false);
-    const view = deskCamera(d, r, w / h);
     const { eye, direction } = view;
     camera.position.set(eye.x, eye.y, eye.z);
     camera.lookAt(
@@ -234,7 +237,7 @@ export function createDeskScene(canvas: HTMLCanvasElement) {
       eye.y + direction.y,
       eye.z + direction.z,
     );
-    camera.aspect = w / h;
+    camera.aspect = view.aspect;
     camera.fov = view.vertical;
     camera.updateProjectionMatrix();
     desk.position.set(r.centerX, 0, r.rear + d.depth / 2);

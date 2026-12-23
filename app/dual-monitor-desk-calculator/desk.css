@@ -581,3 +581,249 @@ body:has(.seatView dialog[open]) {
     line-height: 1.2;
   }
 }
+
+/* The measurement dialog lives in the controls, outside the sticky scene. */
+.deskControls .calibrate dialog {
+  margin: auto;
+  border: 0;
+  border-radius: 16px;
+  color: inherit;
+  background: white;
+}
+.deskControls .calibrate dialog::backdrop {
+  background: #071326bf;
+}
+.deskControls .calibrate p {
+  margin: 0;
+  font-size: 13px;
+}
+.deskControls .calibrate form p {
+  margin: 8px 0;
+}
+.deskControls .calibrate .measureError {
+  color: #a53e08;
+}
+.deskControls .calibrate .calRow {
+  flex-wrap: wrap;
+}
+.deskControls .calibrate .setupButton {
+  padding: 0;
+}
+.deskControls .calibrate select:focus-visible {
+  outline: 3px solid #f29319;
+}
+.deskControls .calibrate .measureField input {
+  scroll-margin-top: 8px;
+}
+body:has(.deskControls .calibrate dialog[open]) {
+  overflow: hidden;
+}
+.deskMatch {
+  background: #e7f7ef;
+  color: #095e49;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 5px 8px;
+}
+.deskMatch small {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+}
+.deskPreview .deskMatch svg {
+  width: 92px;
+  height: 42px;
+}
+.seatCaption:has(button) {
+  padding: 2px 12px;
+}
+.seatCaption button {
+  color: inherit;
+  gap: 6px;
+  padding: 0 8px;
+}
+.seatCaption button + button {
+  color: #6940bc;
+}
+.seatCaption button svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 780px) {
+  .seatCaption:has(button) {
+    padding-inline: 4px;
+  }
+  .seatCaption button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 0 3px;
+  }
+  .deskMatch {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .deskPreview .deskMatch svg {
+    width: 76px;
+    height: 36px;
+  }
+  .deskControls .calibrate .calRow button {
+    font-size: 13px;
+  }
+  .deskControls .calibrate .calRow {
+    gap: 0;
+  }
+}
+@media (max-width: 365px) {
+  .seatCaption button svg {
+    display: none;
+  }
+}
+/* A calibrated large view uses the entire physical window. Overlaying the
+   controls lets users hide them without changing the camera projection. */
+.seatView dialog[open][data-match="true"] {
+  display: block;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  overflow: hidden;
+}
+.seatView dialog[data-match="true"] .seatStage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.seatView
+  dialog[data-match="true"]
+  :is(.seatBar, .seatCaption, .largeChoices, .deskMatch, p) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96%, 420px);
+  margin: 0;
+  background: #fffffff2;
+  border-radius: 12px;
+  padding: 4px 8px;
+  z-index: 1;
+}
+.seatView dialog[data-match="true"] .deskMatch {
+  top: 8px;
+  left: 8px;
+  transform: none;
+  width: auto;
+  background: #f2fffaf5;
+}
+.seatView dialog[data-match="true"] .seatExpand {
+  right: 8px;
+  top: 8px;
+}
+.seatView dialog[data-match="true"] .cleanDesk {
+  position: absolute;
+  top: 8px;
+  right: 60px;
+  z-index: 2;
+  color: white;
+  background: #12213ad9;
+  padding: 0 10px;
+}
+.seatView dialog[data-match="true"] .seatBar {
+  bottom: 8px;
+  flex-wrap: nowrap;
+}
+.seatView dialog[data-match="true"] .seatBar .group {
+  width: auto;
+}
+.seatView dialog[data-match="true"] .seatCaption {
+  bottom: 71px;
+  flex-direction: row;
+}
+.seatView dialog[data-match="true"] .largeChoices {
+  bottom: 128px;
+}
+.seatView dialog[data-match="true"] .largeChoices .deskPresets {
+  margin: 0 auto;
+}
+.seatView dialog[data-match="true"] .quickLayouts {
+  display: none;
+}
+.seatView dialog[data-match="true"] p {
+  top: 68px;
+}
+.seatView dialog[data-match="true"] p + p {
+  top: 114px;
+}
+.seatView dialog[data-clean="true"] > :not(.seatStage, .cleanDesk) {
+  display: none;
+}
+.seatView dialog[data-clean="true"] .cleanDesk {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: transparent;
+  outline-offset: -6px;
+}
+@media (max-width: 530px) {
+  .seatView dialog[data-match="true"] .deskMatch {
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 96%;
+  }
+  .seatView dialog[data-match="true"] p {
+    top: 116px;
+  }
+  .seatView dialog[data-match="true"] p + p {
+    top: 167px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .seatView dialog[data-match="true"] .seatBar {
+    width: 310px;
+    left: 8px;
+    transform: none;
+  }
+  .seatView dialog[data-match="true"] .seatCaption {
+    left: auto;
+    right: 8px;
+    bottom: 8px;
+    transform: none;
+    width: min(46%, 375px);
+  }
+  .seatView dialog[data-match="true"] .seatCaption button {
+    font-size: 12px;
+    padding: 0 2px;
+  }
+  .seatView dialog[data-match="true"] .largeChoices {
+    left: auto;
+    right: 8px;
+    transform: none;
+    bottom: 72px;
+    width: 215px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 670px) {
+  .seatView dialog[data-match="true"] .seatCaption {
+    bottom: 72px;
+    left: 8px;
+    right: auto;
+    width: 310px;
+  }
+  .seatView dialog[data-match="true"] .largeChoices {
+    bottom: 8px;
+    width: calc(100% - 338px);
+  }
+}
+.deskGrid[data-three="true"]
+  .deskControls
+  .calibrate
+  dialog
+  :is(button, input, select) {
+  scroll-margin: 8px;
+}

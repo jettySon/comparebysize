@@ -1,4 +1,5 @@
-import type { Desk, Layout } from "../desk-model";
+import { seatLimits, type Desk, type Layout } from "../desk-model";
+import { viewFov, type Calibration } from "../calibration-model";
 import { verticalFov } from "../studio-model";
 
 type Point = { x: number; y: number; z: number };
@@ -28,7 +29,48 @@ export function screenAngle(m: Panel, eye: Point) {
   return cross <= 0 ? 0 : Math.atan2(cross, a.x * b.x + a.z * b.z) / rad;
 }
 
-export function deskCamera(d: Desk, r: Layout, aspect: number) {
+// Aim at the center of the front glass, keeping the seat and lens fixed.
+export function lookAtPanel(d: Desk, r: Layout, index: number) {
+  const [a, b] = glass(r.monitors[index]);
+  const dx = (a.x + b.x) / 2 - r.centerX - d.offset;
+  const dz = d.distance - (a.z + b.z) / 2;
+  function degrees(angle: number, [min, max]: readonly [number, number]) {
+    return Math.min(max, Math.max(min, Math.round(angle / rad)));
+  }
+  return {
+    turn: degrees(Math.atan2(dx, dz), seatLimits.turn),
+    tilt: degrees(
+      Math.atan2(r.screenY - d.eye, Math.hypot(dx, dz)),
+      seatLimits.tilt,
+    ),
+  };
+}
+
+export function deskViewport(
+  d: Desk,
+  r: Layout,
+  frame: { width: number; height: number },
+  calibration: Calibration | null,
+) {
+  const { width, height } = frame;
+  const fov =
+    calibration && d.view === "seated" && width > 0
+      ? viewFov(width, calibration)
+      : seatFov;
+  return deskCamera(
+    d,
+    r,
+    width > 0 && height > 0 ? width / height : 16 / 9,
+    fov,
+  );
+}
+
+export function deskCamera(
+  d: Desk,
+  r: Layout,
+  aspect: number,
+  seatedFov = seatFov,
+) {
   const overview = d.view === "overview";
   const yaw = (overview ? -d.orbit : d.turn) * rad;
   const pitch = (overview ? -27 : d.tilt) * rad;
@@ -37,7 +79,7 @@ export function deskCamera(d: Desk, r: Layout, aspect: number) {
     up = Math.sin(pitch),
     level = Math.cos(pitch);
   const direction = { x: sin * level, y: up, z: -cos * level };
-  const horizontal = overview ? 52 : seatFov;
+  const horizontal = overview ? 52 : seatedFov;
   const spread = Math.tan((horizontal * rad) / 2);
   const seat = { x: r.centerX + d.offset, y: d.eye, z: d.distance };
   const eye = { ...seat };
@@ -104,6 +146,8 @@ export function deskCamera(d: Desk, r: Layout, aspect: number) {
   return {
     eye,
     direction,
+    horizontal,
+    aspect,
     vertical: verticalFov(horizontal, aspect),
     screens,
     project,

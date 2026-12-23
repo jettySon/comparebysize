@@ -24,6 +24,8 @@ import {
   type Monitor,
 } from "../desk-model";
 import Drawing from "./drawing";
+import CalibrationPanel, { useDisplay } from "../calibration";
+import { sameDisplay, type Calibration } from "../calibration-model";
 import { is3D } from "./camera";
 import { PairButtons, SeatView, SeatSettings } from "./seat";
 
@@ -128,6 +130,11 @@ const names = { desk: "Desk", left: "Left", right: "Right", seat: "Seat" };
 export default function Planner({ start }: { start: Desk | null }) {
   const [desk, set] = useState(start ?? defaultDesk);
   const writeHistory = useDeskHistory();
+  // Device measurements live only on this page, outside the shareable Desk.
+  const [device, calibrate] = useState<Calibration | null>(null);
+  const display = useDisplay();
+  const matched =
+    device && sameDisplay(device.display, display) ? device : null;
   const three = is3D(desk.view);
   const [tab, select] = useState<"desk" | Side | "seat">(
     three ? "seat" : "desk",
@@ -360,6 +367,8 @@ export default function Planner({ start }: { start: Desk | null }) {
             </div>
             {three ? (
               <SeatView
+                calibration={desk.view === "seated" ? matched : null}
+                paused={desk.view === "seated" && !!device && !matched}
                 desk={desk}
                 result={result}
                 update={update}
@@ -415,7 +424,18 @@ export default function Planner({ start }: { start: Desk | null }) {
                 ))}
             </div>
             {tab === "seat" ? (
-              <SeatSettings desk={desk} update={update} measure={measure} />
+              <>
+                {desk.view === "seated" && (
+                  <CalibrationPanel
+                    target="desk"
+                    value={device}
+                    set={calibrate}
+                    display={display}
+                    imperial={unit === "in"}
+                  />
+                )}
+                <SeatSettings desk={desk} update={update} measure={measure} />
+              </>
             ) : tab === "desk" ? (
               <>
                 <div className="deskFields">
