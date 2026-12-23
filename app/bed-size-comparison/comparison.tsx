@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ArrowLeftRight,
   BedDouble,
@@ -206,8 +206,14 @@ function SizeGuide({ unit, market }: { unit: Unit; market: string }) {
     </section>
   );
 }
+const subscribe = () => () => {};
 const invalid = "We couldn’t read this comparison. Showing US Queen and King.";
 export default function BedComparison({ start }: { start: Beds | null }) {
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const [s, set] = useState(start ?? initialBeds);
   const [notice, say] = useState(start ? "" : invalid);
   const [manual, copy] = useState("");
@@ -288,6 +294,7 @@ export default function BedComparison({ start }: { start: Beds | null }) {
           </nav>
           <button
             className="primary"
+            disabled={!ready}
             aria-label="Share comparison"
             onClick={share}
           >
@@ -296,7 +303,7 @@ export default function BedComparison({ start }: { start: Beds | null }) {
           </button>
         </div>
       </header>
-      <main className="wrap bedApp">
+      <main className="wrap bedApp" aria-busy={!ready}>
         {notice && <p role="status">{notice}</p>}
         {manual && (
           <label>
@@ -306,14 +313,14 @@ export default function BedComparison({ start }: { start: Beds | null }) {
         )}
         <div className="bedRow title">
           <h1>Bed size comparison</h1>
-          <button onClick={() => update(initialBeds, true)}>
+          <button disabled={!ready} onClick={() => update(initialBeds, true)}>
             <RotateCcw /> Reset
           </button>
         </div>
         <noscript>
           Enable JavaScript to change sizes and share this comparison.
         </noscript>
-        <div className="bedGrid">
+        <fieldset className="bedGrid min-w-0" disabled={!ready}>
           <section className="bedControls">
             <div className="bedRow">
               <h2>Mattresses</h2>
@@ -452,18 +459,19 @@ export default function BedComparison({ start }: { start: Beds | null }) {
                 : "Head ends are centered. Switch to Side by side to see sleepers."}
             </p>
           </section>
-        </div>
+        </fieldset>
         <div className="bedShortcuts">
           {shortcuts.map(([name, left, right]) => (
             <button
               key={name}
+              disabled={!ready}
               onClick={() => update({ a: findBed(left)!, b: findBed(right)! })}
             >
               {name}
             </button>
           ))}
         </div>
-        <div className="bedDetails">
+        <fieldset className="bedDetails min-w-0" disabled={!ready}>
           <section>
             <h2>How much room do you get?</h2>
             <p>
@@ -523,7 +531,7 @@ export default function BedComparison({ start }: { start: Beds | null }) {
             </p>
           </section>
           <SizeGuide key={a.market} market={a.market} unit={unit} />
-        </div>
+        </fieldset>
         <nav className="bedFooter" aria-label="More comparisons">
           <Link href="/" prefetch={false}>
             TV size comparison

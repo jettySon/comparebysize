@@ -51,6 +51,7 @@ test("Desktop keyboard, comparison direction, sharing, history, and recovery", a
   await p.goto("/");
   await p.getByRole("link", { name: "Bed size comparison" }).click();
   await expect(p).toHaveURL(/bed-size-comparison$/);
+  await expect(button(p, "Swap mattresses")).toBeEnabled();
   await button(p, "Swap mattresses").focus();
   await p.keyboard.press("Enter");
   await expect(p.locator(".bedDelta")).toContainText("−21.1%");
@@ -156,4 +157,32 @@ test("WebKit with iPhone 13 viewport and touch", async ({ baseURL }) => {
   } finally {
     await b.close();
   }
+});
+
+test("Slow scripts keep results readable and prevent premature edits", async ({
+  page: p,
+}) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await p.route("**/_next/static/**/*.js*", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const loading = p.goto(path);
+  const swap = button(p, "Swap mattresses");
+  try {
+    await expect(p.locator(".bedDelta")).toContainText("+26.7%");
+    await expect(swap).toBeDisabled();
+    await expect(button(p, "Share comparison")).toBeDisabled();
+    await expect(choice(p, "A country")).toBeDisabled();
+    await expect(choice(p, "Chart country")).toBeDisabled();
+  } finally {
+    release();
+    await loading;
+  }
+  await expect(swap).toBeEnabled();
+  await swap.press("Enter");
+  await expect(p.locator(".bedDelta")).toContainText("−21.1%");
 });
