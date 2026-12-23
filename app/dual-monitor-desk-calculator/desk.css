@@ -860,3 +860,56 @@ body:has(.deskControls .calibrate dialog[open]) {
     padding: 0 7px;
   }
 }
+
+.deskControls .saved {
+  margin: 12px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.deskControls .saved > div {
+  gap: 4px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.deskControls .saved button {
+  gap: 4px;
+  padding: 0 3px;
+  font-size: 13px;
+}
+.deskControls .saved button:first-child {
+  background: #eaf1ff;
+  color: #104cbd;
+  padding: 0 8px;
+}
+.deskControls .saved button:first-child:hover {
+  background: #d5e6ff;
+}
+.deskControls .saved small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #536584;
+  margin-top: 8px;
+}
+.deskControls .saved p {
+  color: #1e488c;
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+@media (max-width: 1000px) {
+  .deskControls .saved button {
+    font-size: 12px;
+    padding: 0;
+  }
+  .deskControls .saved button:first-child {
+    padding: 0 6px;
+  }
+}
+@media (max-width: 350px) {
+  .deskControls .saved button:first-child {
+    width: 100%;
+  }
+  .deskControls .saved button + button {
+    flex: 1;
+  }
+}

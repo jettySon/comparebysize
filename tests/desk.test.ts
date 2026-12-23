@@ -4,6 +4,7 @@ import {
   defaultDesk as desk,
   layout,
   readDesk,
+  readSavedDesk,
   deskQuery,
   type Desk,
 } from "../app/desk-model";
@@ -81,4 +82,61 @@ test("desk links reject malformed, repeated or unsafe fields and preserve settin
     "__proto__=x",
   ])
     assert.equal(readDesk(new URLSearchParams(q)), null);
+});
+
+test("device saves round-trip the whole desk and omit transient fields", () => {
+  const mixed: Desk = {
+    ...desk,
+    view: "seated",
+    unit: "in",
+    width: 1537.245,
+    depth: 813,
+    gap: 0.0000001,
+    turn: -31,
+    tilt: -12,
+    eye: 485,
+    offset: -100,
+    distance: 1120,
+    orbit: 39,
+    left: {
+      ...desk.left,
+      diagonal: 31.5,
+      ratio: "21:9",
+      angle: 30,
+      standDepth: 153,
+    },
+    right: {
+      ...desk.right,
+      portrait: true,
+      bezel: 3.55,
+      thickness: 61,
+      standWidth: 215,
+    },
+  };
+  const withExtras = {
+    ...mixed,
+    photo: "private",
+    marks: [5, 100],
+    calibration: { eyeMM: 490 },
+    left: { ...mixed.left, anchor: "private" },
+  };
+  const raw = deskQuery(withExtras);
+  assert.equal(raw, deskQuery(mixed));
+  assert.deepEqual(readSavedDesk(raw), mixed);
+  assert.deepEqual(readSavedDesk(deskQuery(desk)), desk);
+});
+test("saved setups reject incomplete and invalid data without changing link defaults", () => {
+  const raw = deskQuery(desk);
+  for (const value of [
+    "",
+    "width=1400",
+    raw + "&unit=mm",
+    raw + "&eyeMM=680",
+    raw.replace("r_angle=15", "r_angle=75"),
+    raw.replace("l_ratio=16%3A9&", ""),
+    raw.replace("view=front", "view=unknown"),
+  ]) {
+    assert.equal(readSavedDesk(value), null);
+  }
+  assert.deepEqual(readDesk(new URLSearchParams("width=1400")), desk);
 });

@@ -1,35 +1,72 @@
 import { useState } from "react";
 import { Bookmark } from "lucide-react";
 import { encode, parse, type State } from "./model";
-const key = "cbs-comparison";
-export default function Saved({
+
+type Props<T> = {
+  state: T;
+  restore: (state: T) => void;
+};
+
+export default function Saved(props: Props<State>) {
+  return (
+    <DeviceSave
+      {...props}
+      storageKey="cbs-comparison"
+      serialize={encode}
+      deserialize={parse}
+    />
+  );
+}
+
+// Storage is only accessed in response to a button press. A saved setup
+// must never override an incoming link, a preset or history navigation.
+export function DeviceSave<T>({
   state,
   restore,
-}: {
-  state: State;
-  restore: (state: State) => void;
+  storageKey,
+  serialize,
+  deserialize,
+  hint,
+}: Props<T> & {
+  storageKey: string;
+  serialize: (value: T) => string;
+  deserialize: (raw: string) => T | null;
+  hint?: string;
 }) {
-  const [message, set] = useState("");
+  const [feedback, set] = useState<{ value: string; message: string } | null>(
+    null,
+  );
   function act(action: "save" | "load" | "clear") {
+    let next: T | null = null;
+    function report(message: string, value = state) {
+      set({ value: serialize(value), message });
+    }
     try {
       if (action === "save") {
-        localStorage.setItem(key, encode(state));
-        set(
+        localStorage.setItem(storageKey, serialize(state));
+        report(
           "Saved on this device without photos. Saving again replaces this comparison.",
         );
-      } else if (action === "clear") {
-        localStorage.removeItem(key);
-        set("Saved comparison removed.");
-      } else {
-        const raw = localStorage.getItem(key);
-        const data = raw && parse(raw);
-        if (!data) return set("No saved comparison on this device.");
-        restore(data);
-        set("Comparison restored.");
+        return;
       }
+      if (action === "clear") {
+        localStorage.removeItem(storageKey);
+        report("Saved comparison removed.");
+        return;
+      }
+      const raw = localStorage.getItem(storageKey);
+      if (raw === null) return report("No saved comparison on this device.");
+      next = raw ? deserialize(raw) : null;
     } catch {
-      set("Storage is unavailable. Use Share to keep a link.");
+      report("Storage is unavailable. Use Share to keep a link.");
+      return;
     }
+    if (!next)
+      return report(
+        "Couldn’t read the saved comparison. Save again to replace it.",
+      );
+    restore(next);
+    report("Comparison restored.", next);
   }
   return (
     <div className="saved">
@@ -41,7 +78,10 @@ export default function Saved({
         <button onClick={() => act("load")}>Restore saved</button>
         <button onClick={() => act("clear")}>Clear saved</button>
       </div>
-      {message && <p role="status">{message}</p>}
+      {hint && <small>{hint}</small>}
+      {feedback && feedback.value === serialize(state) && (
+        <p role="status">{feedback.message}</p>
+      )}
     </div>
   );
 }

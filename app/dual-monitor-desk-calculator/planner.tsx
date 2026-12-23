@@ -23,10 +23,12 @@ import {
   limits,
   ratios,
   readDesk,
+  readSavedDesk,
   type Desk,
   type Monitor,
 } from "../desk-model";
 import Drawing from "./drawing";
+import { DeviceSave } from "../saved";
 import CalibrationPanel, { useDisplay } from "../calibration";
 import { sameDisplay, type Calibration } from "../calibration-model";
 import { is3D } from "./camera";
@@ -517,6 +519,18 @@ export default function Planner({ start }: { start: Desk | null }) {
                 </label>
               ))}
             </div>
+            <DeviceSave
+              state={desk}
+              storageKey="cbs-desk"
+              serialize={deskQuery}
+              deserialize={readSavedDesk}
+              hint="One setup in this browser. Photos, AR placement and display calibration are excluded."
+              restore={(next) => {
+                clearDrafts((n) => n + 1);
+                select(is3D(next.view) ? "seat" : "desk");
+                update(next);
+              }}
+            />
           </section>
         </div>
         <article className="deskNotes">

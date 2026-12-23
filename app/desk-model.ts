@@ -80,13 +80,20 @@ export function deskQuery({ left, right, ...desk }: Desk) {
     ["r_", right],
   ] as const)
     for (const [key, value] of Object.entries(values)) {
+      // Whitelist model fields for both device storage and sharing.
+      if (!Object.hasOwn(prefix ? panel : defaultDesk, key)) continue;
       if (
         !prefix &&
         Object.hasOwn(initialSeat, key) &&
         value === initialSeat[key as keyof typeof initialSeat]
       )
         continue;
-      params.set(prefix + key, String(value));
+      // The link parser accepts plain decimal lengths only.
+      const text =
+        typeof value === "number" && value > 0 && value < 1e-6
+          ? value.toFixed(18).replace(/0+$/, "")
+          : String(value);
+      params.set(prefix + key, text);
     }
   return params.toString();
 }
@@ -131,6 +138,18 @@ export function readDesk(params: URLSearchParams): Desk | null {
     )
       desk.view = raw;
     else return null;
+  }
+  return desk;
+}
+
+// Links may omit fields. A saved setup always includes both complete
+// monitors and the desk dimensions, with only default seat values omitted.
+export function readSavedDesk(raw: string): Desk | null {
+  const params = new URLSearchParams(raw);
+  const desk = readDesk(params);
+  if (!desk) return null;
+  for (const key of new URLSearchParams(deskQuery(defaultDesk)).keys()) {
+    if (!params.has(key)) return null;
   }
   return desk;
 }
