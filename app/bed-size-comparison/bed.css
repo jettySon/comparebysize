@@ -748,3 +748,197 @@
     padding: 3px 5px;
   }
 }
+
+.furnish {
+  margin-top: 10px;
+}
+.furnish h3,
+.furnish h4 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: 16px;
+}
+.furnish h4 {
+  margin-right: auto;
+}
+.furnish button {
+  color: #165dcc;
+  padding: 0 8px;
+}
+.furnishTools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.furnishTools button {
+  padding: 0 4px;
+  gap: 6px;
+  min-height: 49px;
+  border: 1px dashed #97b1d2;
+  font-size: 13px;
+}
+.furnishTools button[data-added="true"],
+.furnish .otherStand[aria-pressed="true"] {
+  background: #edf4ff;
+  border: 1px solid #d5e4fd;
+}
+.furnishTools button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px #2165cd;
+}
+.furnishTools button svg:last-child {
+  width: 14px;
+  height: 14px;
+}
+.furnish .otherStand {
+  font-size: 13px;
+}
+.pieceEditor {
+  background: #f2f6fb;
+  border-radius: 14px;
+  padding: 6px 14px 12px;
+  margin-top: 6px;
+}
+.pieceEditor .bedFields {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.pieceEditor .bedFields label {
+  font-size: 13px;
+  color: #415370;
+}
+.pieceEditor .bedFields :is(input, select) {
+  margin-top: 5px;
+}
+.pieceEditor .bedSwitch {
+  background: white;
+  margin-top: 8px;
+}
+.pieceEditor .bedSwitch [aria-pressed="true"] {
+  background: #155ac6;
+  color: white;
+}
+.pieceEditor button {
+  padding: 0 4px;
+}
+.moveItem,
+.moveItem * {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.moveItem:active {
+  cursor: grabbing;
+}
+.itemClash {
+  padding: 10px 12px;
+  background: #fff0e9;
+  color: #962b15;
+  border-radius: 9px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.gapList {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #364861;
+}
+.gapList summary {
+  cursor: pointer;
+  padding: 12px 6px;
+  color: #165eba;
+  min-height: 44px;
+}
+.gapList summary:focus-visible {
+  outline: 3px solid #f29319;
+}
+.gapList .bedRow {
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 1090px) {
+  .pieceEditor .bedFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .furnishTools button {
+    flex-direction: column;
+    position: relative;
+    gap: 3px;
+    padding: 8px 0;
+    font-size: 12px;
+  }
+  .furnishTools button svg:last-child {
+    position: absolute;
+    top: 5px;
+    right: 4px;
+    width: 12px;
+    height: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .furnishTools {
+    gap: 4px;
+  }
+  .furnishTools button {
+    font-size: clamp(10px, 3vw, 12px);
+    letter-spacing: -0.03em;
+  }
+  .furnish h3 {
+    font-size: 15px;
+  }
+  .furnish h4 {
+    font-size: 14px;
+  }
+  .pieceEditor {
+    padding: 4px 9px 9px;
+  }
+  .pieceEditor .bedRow {
+    gap: 2px;
+  }
+  .pieceEditor .bedRow button {
+    font-size: 12px;
+    gap: 3px;
+  }
+}
+.routeInfo {
+  margin-top: 10px;
+  background: #e2f6ee;
+  color: #075f51;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 10px 12px;
+  border-radius: 9px;
+}
+.routeInfo.noPassage {
+  background: #fff1dc;
+  color: #92460b;
+}
+.routeFields {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #edf6f7;
+}
+.routeFields .bedFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.routeFields .bedFields label {
+  color: #36535e;
+  font-size: 13px;
+}
+.routeFields :is(input, select) {
+  margin-top: 5px;
+}
+
+.routeFields .showPath {
+  width: 100%;
+  background: white;
+  margin-top: 10px;
+}
+.furnish button:focus-visible {
+  outline: 3px solid #f29319;
+}
+.bedSceneFrame:focus-visible {
+  outline: 3px solid #f29319;
+  outline-offset: 2px;
+}

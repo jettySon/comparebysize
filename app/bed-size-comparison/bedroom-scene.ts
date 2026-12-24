@@ -1,3 +1,9 @@
+import {
+  doorGeometry,
+  pieces,
+  type Layout,
+  type Analysis,
+} from "../furniture-model";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { paint } from "../interior-art";
@@ -146,6 +152,154 @@ export function createBedroom(canvas: HTMLCanvasElement) {
     interior.clear();
     interior.add(bed);
   }
+  let layout: Layout = {},
+    check: Analysis | undefined;
+  const fans = [false, true].map(
+    (red) =>
+      new T.MeshBasicMaterial({
+        color: red ? "#cf3f22" : "#008974",
+        opacity: 0.37,
+        transparent: true,
+        side: T.DoubleSide,
+        depthWrite: false,
+      }),
+  );
+  function furnish(f: Footprint, report: Analysis) {
+    for (const k of pieces) {
+      const p = layout[k];
+      if (!p) continue;
+      const group = new T.Group();
+      interior.add(group);
+      group.position.set(p.x + p.w / 2, 0, p.y + p.d / 2);
+      group.rotation.y = (-p.turn * Math.PI) / 2;
+      const w = p.turn % 2 ? p.d : p.w,
+        d = p.turn % 2 ? p.w : p.d;
+      const red = report.bad.has(k);
+      const oak = red ? "#cc503a" : "#92603f",
+        top = red ? "#f99179" : "#d4a478";
+      shadow(group, 0, 0, w * 1.4, d * 1.4);
+      if (k === "wardrobe") {
+        // Cutaway wardrobe to keep the bed visible at the front of the scene.
+
+        block(group, 0, 622, 0, w, 1200, d, oak, 14);
+        block(group, 0, 1224, 0, w, 32, d, top, 9);
+        for (const side of [-1, 1]) {
+          block(
+            group,
+            (side * w) / 4,
+            650,
+            d / 2 - 6,
+            w / 2 - 14,
+            1100,
+            24,
+            red ? top : "#ebd3ad",
+            10,
+          );
+          block(
+            group,
+            side * Math.min(42, w * 0.18),
+            638,
+            d / 2 + 10,
+            14,
+            230,
+            18,
+            "#534535",
+            5,
+          );
+        }
+      } else if (k === "desk") {
+        block(group, 0, 734, 0, w, 58, d, top, 14);
+        for (const side of [-1, 1]) {
+          block(group, side * (w / 2 - 45), 360, 0, 42, 704, d * 0.9, oak, 6);
+        }
+        block(group, 0, 765, 0, w * 0.62, 10, d * 0.61, "#425c65", 5);
+        block(group, 0, 785, -d * 0.09, w * 0.35, 32, d * 0.35, "#e2dfd4", 10);
+        block(group, 0, 806, -d * 0.09, w * 0.346, 10, d * 0.35, "#577587", 4);
+      } else {
+        block(group, 0, 274, 0, w, 480, d, red ? oak : "#63938a", 12);
+        block(group, 0, 518, 0, w, 38, d, top, 8);
+        for (const level of [170, 376]) {
+          block(
+            group,
+            0,
+            level,
+            d / 2 - 7,
+            w - 23,
+            188,
+            22,
+            red ? top : "#a6c3b8",
+            8,
+          );
+          block(group, 0, level, d / 2 + 4, w * 0.25, 15, 18, oak, 5);
+        }
+        block(
+          group,
+          0,
+          560,
+          0,
+          w * 0.52,
+          42,
+          d * 0.47,
+          "#fff2d6",
+          6,
+        ).rotation.y = 0.22;
+        block(
+          group,
+          0,
+          586,
+          0,
+          w * 0.54,
+          12,
+          d * 0.49,
+          "#955945",
+          4,
+        ).rotation.y = 0.22;
+      }
+    }
+    const door = layout.door;
+    if (!door) return;
+    const g = doorGeometry(door, f),
+      r = door.size;
+    const red = report.blocked.length > 0,
+      ink = red ? "#b6391f" : "#147968";
+    const group = new T.Group();
+    group.matrixAutoUpdate = false;
+    group.matrix.set(
+      g.ux,
+      0,
+      g.vx,
+      g.x,
+      0,
+      1,
+      0,
+      0,
+      g.uy,
+      0,
+      g.vy,
+      g.y,
+      0,
+      0,
+      0,
+      1,
+    );
+    interior.add(group);
+    const h = door.wall === "top" ? 2000 : 300;
+    for (const x of [0, r]) block(group, x, h / 2, 0, 37, h, 63, ink, 5);
+    block(group, r / 2, 24, 0, r, 34, 67, ink);
+    if (!door.out) {
+      const sector = new T.Mesh(
+        new T.CircleGeometry(r, 48, 0, Math.PI / 2),
+        fans[+red],
+      );
+      sector.rotation.x = Math.PI / 2;
+      sector.position.y = 28;
+      group.add(sector);
+      block(group, 0, 146, r / 2, 36, 245, r, ink, 6);
+      block(group, 0, 181, r * 0.9, 86, 30, 26, "#ffcf91", 6);
+    } else {
+      block(group, r / 2, 111, 0, r, 160, 29, ink, 6);
+    }
+  }
   function build(
     f: Footprint,
     blue: boolean,
@@ -159,13 +313,37 @@ export function createBedroom(canvas: HTMLCanvasElement) {
     boards.repeat.set(W / 2070, D / 2070);
     block(interior, mid, -68, D / 2, W + 130, 130, D + 130, "#bc9372", 18);
     block(interior, mid, -5, D / 2, W, 10, D, "#ffffff", 0, boards);
-    block(interior, mid, back / 2, -35, W + 130, back, 70, "#ffffff", 0, wall);
-    block(interior, mid, 68, 4, W, 136, 8, "#eae0cc");
+    const door = layout.door;
+    const panels = (side: string, length: number) => {
+      if (!door || door.wall !== side) return [[length / 2, length]];
+      const end = door.offset + door.size;
+      return [
+        [door.offset / 2, door.offset],
+        [(length + end) / 2, length - end],
+      ].filter(([, size]) => size > 0);
+    };
+    for (const [x, size] of panels("top", W)) {
+      block(interior, x, back / 2, -35, size, back, 70, "#ffffff", 0, wall);
+      block(interior, x, 68, 4, size, 136, 8, "#eae0cc");
+    }
     for (const sign of [-1, 1]) {
       const x = mid + sign * (mid + 32);
-      block(interior, x, 112, D / 2, 64, 224, D, "#aac0b9");
-      block(interior, x, 225, D / 2, 66, 15, D, "#ebeadb");
-      block(interior, x, back / 2, 80, 64, back, 160, "#acc2bb");
+      const side = sign < 0 ? "left" : "right";
+      for (const [z, len] of panels(side, D)) {
+        block(interior, x, 112, z, 64, 224, len, "#aac0b9");
+        block(interior, x, 225, z, 66, 15, len, "#ebeadb");
+      }
+      block(
+        interior,
+        x,
+        back / 2,
+        0,
+        64,
+        back,
+        door?.wall === side ? 22 : 90,
+        "#acc2bb",
+      );
+      if (door?.wall === "top") continue;
       // Oak slats at either end of the head wall.
       for (let j = 0; j < Math.min(8, Math.floor(W / 460)); j++)
         block(
@@ -183,9 +361,11 @@ export function createBedroom(canvas: HTMLCanvasElement) {
       block(interior, sx, 1470, 44, 44, 245, 98, "#815336", 10);
       block(interior, sx, 1420, 105, 130, 194, 100, "#fff0c9", 38);
     }
-    const aw = Math.min(544, W * 0.25);
-    block(interior, mid, 1555, 21, aw + 50, aw * 1.25 + 50, 42, "#8c6444", 7);
-    block(interior, mid, 1555, 44, aw, aw * 1.25, 6, "#fffaf3", 0, art);
+    if (door?.wall !== "top") {
+      const aw = Math.min(544, W * 0.25);
+      block(interior, mid, 1555, 21, aw + 50, aw * 1.25 + 50, 42, "#8c6444", 7);
+      block(interior, mid, 1555, 44, aw, aw * 1.25, 6, "#fffaf3", 0, art);
+    }
     const mw = w - extraWidth,
       ml = l - extraLength;
     const runnerWidth = Math.min(w + 780, W * 0.94),
@@ -328,6 +508,16 @@ export function createBedroom(canvas: HTMLCanvasElement) {
           bounds.expandByPoint(
             new T.Vector3(x, y, z).applyMatrix4(camera.matrixWorldInverse),
           );
+    for (const key of pieces) {
+      const p = layout[key];
+      if (!p) continue;
+      for (const x of [p.x, p.x + p.w])
+        for (const z of [p.y, p.y + p.d])
+          for (const y of [0, key === "wardrobe" ? 1240 : 820])
+            bounds.expandByPoint(
+              new T.Vector3(x, y, z).applyMatrix4(camera.matrixWorldInverse),
+            );
+    }
     const center = bounds.getCenter(new T.Vector3()),
       size = bounds.getSize(new T.Vector3());
     const k = Math.max(size.x / cw, size.y / ch) * 0.535;
@@ -340,10 +530,11 @@ export function createBedroom(canvas: HTMLCanvasElement) {
     // Pin labels to the centers of the three aisles, including during a drag.
     const pins = canvas.parentElement?.querySelectorAll<HTMLElement>(".aisle");
     if (!pins?.length) return;
+    if (!check) return;
     const anchors = [
-      [left / 2, l * 0.77],
-      [w - state.right / 2, l * 0.77],
-      [left + bw / 2, l + state.foot / 2],
+      check.anchors.left,
+      check.anchors.right,
+      check.anchors.foot,
     ];
     const placed: { x: number; y: number; half: number }[] = [];
     const halves = Array.from(pins, (p) => p.offsetWidth / 2);
@@ -375,10 +566,15 @@ export function createBedroom(canvas: HTMLCanvasElement) {
       extraWidth: number,
       extraLength: number,
       angle: number,
+      nextLayout: Layout,
+      report: Analysis,
     ) {
       if (
         !state ||
         active !== id ||
+        layout !== nextLayout ||
+        [...report.bad].join() !== [...(check?.bad ?? [])].join() ||
+        report.blocked.length !== check?.blocked.length ||
         state.width !== f.width ||
         state.depth !== f.depth ||
         frameWidth !== extraWidth ||
@@ -386,9 +582,12 @@ export function createBedroom(canvas: HTMLCanvasElement) {
         state.w !== f.w ||
         state.l !== f.l
       ) {
+        layout = nextLayout;
         build(f, id === "a", extraWidth, extraLength);
+        furnish(f, report);
       }
       state = f;
+      check = report;
       active = id;
       frameWidth = extraWidth;
       frameLength = extraLength;
@@ -422,6 +621,7 @@ export function createBedroom(canvas: HTMLCanvasElement) {
       materials.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());
       shadowMaterial.dispose();
+      fans.forEach((m) => m.dispose());
       renderer.dispose();
     },
   };

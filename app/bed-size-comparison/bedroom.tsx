@@ -1,3 +1,11 @@
+import { passage } from "../passage";
+import { analyze, pieces, type Item } from "../furniture-model";
+import {
+  FurnitureEditor,
+  SpaceList,
+  PlanItems,
+  type EditorProps,
+} from "./furniture";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -15,7 +23,6 @@ import {
   roomLimits,
   type Bedroom,
   type Distance,
-  type Footprint,
 } from "../bedroom-model";
 import type { Beds } from "../bed-model";
 import { units, type Unit } from "../model";
@@ -29,6 +36,7 @@ type Props = {
 type Engine = ReturnType<typeof createBedroom>;
 const limit = (angle: number) => Math.min(65, Math.max(-65, Math.round(angle)));
 const names = {
+  pathWidth: "Path width",
   width: "Room width",
   depth: "Room depth",
   extraWidth: "Extra width",
@@ -178,15 +186,24 @@ export function RoomSettings({ s, change }: Props) {
   );
 }
 
-function FloorPlan({ s, f }: { s: Beds; f: Footprint }) {
+function FloorPlan({ s, tools }: { s: Beds; tools: EditorProps }) {
+  const { f, layout, analysis } = tools;
   const { width, depth, left, w, l, fits } = f;
-  const color = !fits
-    ? "#b13c26"
-    : s.room.active === "a"
-      ? "#165ece"
-      : "#7544c2";
-  const scale = Math.min(400 / Math.max(w, width), 275 / Math.max(l, depth));
-  const x = (520 - Math.max(width, w) * scale) / 2 - Math.min(left, 0) * scale;
+  const color =
+    !fits || analysis.bad.has("bed")
+      ? "#b13c26"
+      : s.room.active === "a"
+        ? "#165ece"
+        : "#7544c2";
+  const items = pieces.flatMap((k) => (layout[k] ? [layout[k]] : []));
+  const span =
+    Math.max(width, left + w, ...items.map((p) => p.x + p.w)) -
+    Math.min(0, left);
+  const scale = Math.min(
+    (items.length || layout.door ? 450 : 400) / span,
+    275 / Math.max(l, depth, ...items.map((p) => p.y + p.d)),
+  );
+  const x = (520 - span * scale) / 2 - Math.min(left, 0) * scale;
   const y = 44;
   const bx = x + left * scale,
     bw = w * scale,
@@ -196,7 +213,11 @@ function FloorPlan({ s, f }: { s: Beds; f: Footprint }) {
   const pillowCount = mw / scale > 1250 ? 2 : 1;
   return (
     <svg
-      viewBox="0 0 520 350"
+      viewBox={
+        items.length || layout.door
+          ? `${Math.max(0, (520 - span * scale - 82) / 2)} 0 ${Math.min(520, span * scale + 82)} 350`
+          : "0 0 520 350"
+      }
       className="diagram floorPlan"
       role="img"
       aria-label={"Floor plan with bed " + s.room.active.toUpperCase()}
@@ -287,7 +308,9 @@ function FloorPlan({ s, f }: { s: Beds; f: Footprint }) {
           {s.room.active.toUpperCase()}
         </text>
       </g>
+      <PlanItems {...tools} x={x} y={y} scale={scale} />
       {fits &&
+        !Object.keys(layout).length &&
         (
           [
             [f.left, x, y + bl * 0.55, false],
@@ -319,7 +342,8 @@ function FloorPlan({ s, f }: { s: Beds; f: Footprint }) {
   );
 }
 
-function Stage({ s, change, f }: Props & { f: Footprint }) {
+function Stage({ s, tools }: { s: Beds; tools: EditorProps }) {
+  const { f, change, analysis } = tools;
   const { room: r } = s;
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ x: number; id: number; angle: number } | null>(null);
@@ -351,13 +375,21 @@ function Stage({ s, change, f }: Props & { f: Footprint }) {
     if (!engine || failed) return;
     const frame = requestAnimationFrame(() => {
       try {
-        engine.show(f, r.active, r.extraWidth, r.extraLength, r.angle);
+        engine.show(
+          f,
+          r.active,
+          r.extraWidth,
+          r.extraLength,
+          r.angle,
+          r.layout,
+          analysis,
+        );
       } catch {
         fail(true);
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [engine, failed, f, r]);
+  }, [engine, failed, f, r, analysis]);
   const angle = (x: number) =>
     limit(r.angle + ((drag.current?.x ?? x) - x) * 0.32);
   return (
@@ -366,7 +398,7 @@ function Stage({ s, change, f }: Props & { f: Footprint }) {
         className="bedroomStage"
         data-state={failed ? "fallback" : engine ? "ready" : "loading"}
       >
-        {(!engine || failed) && <FloorPlan s={s} f={f} />}
+        {(!engine || failed) && <FloorPlan s={s} tools={tools} />}
         <canvas
           ref={canvas}
           hidden={!engine || failed}
@@ -396,9 +428,10 @@ function Stage({ s, change, f }: Props & { f: Footprint }) {
         {engine &&
           !failed &&
           f.fits &&
+          !analysis.bad.size &&
           gaps.map((k) => (
             <span className="aisle" aria-hidden="true" key={k}>
-              {measure(f[k], s.unit)}
+              {measure(analysis.gaps[k], s.unit)}
             </span>
           ))}
         {engine && !failed && (
@@ -436,6 +469,26 @@ export function RoomPreview({ s, change }: Props) {
   const r = s.room;
   const f = footprint(r, s[r.active]);
   const values = [footprint(r, s.a), footprint(r, s.b)];
+  const [selected, select] = useState<Item | null>(null);
+  const checks = values.map((v) => analyze(r.layout, v));
+  const analysis = checks[r.active === "a" ? 0 : 1];
+  const route =
+    r.layout.door && f.fits && !analysis.bad.size
+      ? passage(f, r.layout, r.pathWidth, r.destination)
+      : null;
+  const tools = {
+    route,
+    room: r,
+    layout: r.layout,
+    f,
+    analysis,
+    selected,
+    select,
+    change,
+    unit: s.unit,
+  };
+  const furnished = Object.keys(r.layout).length > 0;
+  const ok = f.fits && !analysis.bad.size;
   const errors = [];
   if (f.across < 0) errors.push(measure(-f.across, s.unit) + " too wide");
   if (f.foot < 0) errors.push(measure(-f.foot, s.unit) + " too long");
@@ -469,12 +522,12 @@ export function RoomPreview({ s, change }: Props) {
           </button>
         ))}
       </div>
-      <div className="bedSceneFrame">
+      <div className="bedSceneFrame" tabIndex={-1} id="bedroom-plan">
         {r.camera === "orbit" ? (
-          <Stage s={s} f={f} change={change} />
+          <Stage s={s} tools={tools} />
         ) : (
           <div className="bedroomStage">
-            <FloorPlan s={s} f={f} />
+            <FloorPlan s={s} tools={tools} />
           </div>
         )}
         <div className="roomCamera">
@@ -494,10 +547,28 @@ export function RoomPreview({ s, change }: Props) {
           </button>
         </div>
       </div>
-      <div aria-live="polite" className={"roomFit" + (f.fits ? "" : " tooBig")}>
-        {f.fits ? <CheckCircle2 /> : <CircleAlert />} Bed{" "}
-        {r.active.toUpperCase()}{" "}
-        {f.fits ? "fits the room dimensions" : "is " + errors.join(" and ")}
+      {r.layout.door && ok && (
+        <div
+          className={"routeInfo" + (route ? "" : " noPassage")}
+          role="status"
+        >
+          {route ? "Clear" : "Blocked"} · {measure(r.pathWidth, s.unit)} path to{" "}
+          {r.destination === "foot" ? "foot of bed" : r.destination + " side"}
+        </div>
+      )}
+      <FurnitureEditor {...tools} />
+      <div aria-live="polite" className={"roomFit" + (ok ? "" : " tooBig")}>
+        {ok ? <CheckCircle2 /> : <CircleAlert />}
+        {f.fits && analysis.bad.size > 0
+          ? "Layout conflict with bed " + r.active.toUpperCase() + " selected"
+          : furnished && ok
+            ? "No furniture or door conflicts for bed " + r.active.toUpperCase()
+            : "Bed " +
+              r.active.toUpperCase() +
+              " " +
+              (f.fits
+                ? "fits the room dimensions"
+                : "is " + errors.join(" and "))}
       </div>
       <table aria-label="Clearance around each bed">
         <thead>
@@ -510,12 +581,20 @@ export function RoomPreview({ s, change }: Props) {
           </tr>
         </thead>
         <tbody>
-          {values.map((v, i) => (
+          {checks.map((v, i) => (
             <tr key={i} aria-current={i === (r.active === "a" ? 0 : 1)}>
-              <th scope="row">{i ? "B" : "A"}</th>
+              <th scope="row">
+                {i ? "B" : "A"}
+                {v.bad.size > 0 && (
+                  <span className="over" aria-label="Layout conflict">
+                    {" "}
+                    !
+                  </span>
+                )}
+              </th>
               {gaps.map((k) => (
-                <td key={k} className={v[k] < 0 ? "over" : ""}>
-                  {gap(v[k], s.unit)}
+                <td key={k} className={v.gaps[k] < 0 ? "over" : ""}>
+                  {gap(v.gaps[k], s.unit)}
                 </td>
               ))}
               <td>
@@ -528,13 +607,16 @@ export function RoomPreview({ s, change }: Props) {
           ))}
         </tbody>
       </table>
+      {furnished && (
+        <SpaceList layout={r.layout} analysis={analysis} unit={s.unit} />
+      )}
       <p>
         Left and right are measured facing the headboard. Negative values show
         overhang.{" "}
         {r.extraWidth || r.extraLength
           ? "Includes your frame allowances."
           : "Mattress only. Add a frame allowance under Room size."}{" "}
-        Doors and other furniture are excluded.
+        {!furnished && "Add furniture and a door to check for conflicts."}
       </p>
     </div>
   );

@@ -27,7 +27,7 @@ import {
 } from "../bed-model";
 import { units, type Unit } from "../model";
 import { RoomSettings, RoomPreview } from "./bedroom";
-import type { Bedroom } from "../bedroom-model";
+import { adjustRoom, type Bedroom } from "../bedroom-model";
 import Drawing, { measure, dimensions } from "./drawing";
 
 const shortcuts = [
@@ -261,7 +261,7 @@ export default function BedComparison({ start }: { start: Beds | null }) {
   }
   const { a, b, unit, view, sleepers, height } = s;
   const changeRoom = (patch: Partial<Bedroom>, replace = false) =>
-    update({ room: { ...s.room, ...patch } }, false, replace);
+    update({ room: adjustRoom(s.room, patch) }, false, replace);
   const d = bedDifference(s);
   const signed = (n: number, zero = "Same") =>
     n === 0 ? zero : (n > 0 ? "+" : "−") + measure(Math.abs(n), unit);

@@ -149,8 +149,10 @@ export function bedQuery(s: Beds) {
     height: String(s.height),
     pet: s.pet ? "1" : "0",
     ...(s.view === "room" ||
-    (Object.keys(defaultBedroom) as (keyof Bedroom)[]).some(
-      (k) => s.room[k] !== defaultBedroom[k],
+    (Object.keys(defaultBedroom) as (keyof Bedroom)[]).some((k) =>
+      k === "layout"
+        ? Object.keys(s.room.layout).length > 0
+        : s.room[k] !== defaultBedroom[k],
     )
       ? roomParams(s.room)
       : {}),

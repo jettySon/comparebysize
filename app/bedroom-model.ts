@@ -1,3 +1,11 @@
+import type { Destination } from "./passage";
+import {
+  layoutParams,
+  readLayout,
+  resizeLayout,
+  turnLayout,
+  type Layout,
+} from "./furniture-model";
 import type { Bed } from "./bed-model";
 import { units, type Unit } from "./model";
 
@@ -6,9 +14,12 @@ export const roomLimits = {
   depth: [1200, 12000],
   extraWidth: [0, 800],
   extraLength: [0, 800],
+  pathWidth: [150, 1500],
 } as const;
 export type Distance = keyof typeof roomLimits;
 export type Bedroom = Record<Distance, number> & {
+  layout: Layout;
+  destination: Destination;
   active: "a" | "b";
   wall: "width" | "depth";
   position: number;
@@ -16,10 +27,13 @@ export type Bedroom = Record<Distance, number> & {
   angle: number;
 };
 export const defaultBedroom: Bedroom = {
+  layout: {},
   width: 3048,
   depth: 3657.6,
   extraWidth: 0,
   extraLength: 0,
+  pathWidth: 609.6,
+  destination: "foot",
   active: "b",
   wall: "width",
   position: 50,
@@ -38,20 +52,50 @@ export function roomInput(key: Distance, raw: string, unit: Unit) {
   const mm = (Math.round(Number(value) * 1000) * (units[unit] * 10)) / 10000;
   return validLength(key, mm) ? mm : null;
 }
-export function roomParams(room: Bedroom) {
-  return Object.fromEntries(
-    Object.entries(room).map(([k, v]) => ["room_" + k, String(v)]),
-  );
+export function roomSize(room: Bedroom) {
+  return room.wall === "width"
+    ? { width: room.width, depth: room.depth }
+    : { width: room.depth, depth: room.width };
+}
+export function adjustRoom(room: Bedroom, patch: Partial<Bedroom>) {
+  const next = { ...room, ...patch };
+  if (!patch.layout) {
+    if (room.wall !== next.wall)
+      next.layout = turnLayout(
+        room.layout,
+        roomSize(room),
+        next.wall === "depth",
+      );
+    if (room.width !== next.width || room.depth !== next.depth)
+      next.layout = resizeLayout(
+        next.layout,
+        roomSize({ ...room, wall: next.wall }),
+        roomSize(next),
+      );
+  }
+  return next;
+}
+export function roomParams({ layout, ...room }: Bedroom) {
+  return {
+    ...layoutParams(layout),
+    ...Object.fromEntries(
+      Object.entries(room).map(([k, v]) => ["room_" + k, String(v)]),
+    ),
+  };
 }
 export function readBedroom(q: URLSearchParams): Bedroom | null {
-  const room = { ...defaultBedroom };
-  for (const key of Object.keys(room) as (keyof Bedroom)[]) {
+  const { layout: empty, ...room } = defaultBedroom;
+  for (const key of Object.keys(room) as (keyof typeof room)[]) {
     const values = q.getAll("room_" + key);
     if (!values.length) continue;
     if (values.length !== 1) return null;
     const v = values[0],
       n = Number(v);
     switch (key) {
+      case "destination":
+        if (v !== "foot" && v !== "left" && v !== "right") return null;
+        room.destination = v;
+        break;
       case "active":
         if (v !== "a" && v !== "b") return null;
         room.active = v;
@@ -78,7 +122,9 @@ export function readBedroom(q: URLSearchParams): Bedroom | null {
         room[key] = n;
     }
   }
-  return room;
+  const base = { ...room, layout: empty };
+  const layout = readLayout(q, roomSize(base));
+  return layout ? { ...room, layout } : null;
 }
 
 // All coordinates are in mm, looking toward the head wall from the foot.
