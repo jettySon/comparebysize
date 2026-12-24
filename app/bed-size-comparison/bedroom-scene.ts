@@ -7,50 +7,8 @@ import {
 } from "../furniture-model";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { paint } from "../interior-art";
+import { paint, oak, print } from "../interior-art";
 import type { Footprint } from "../bedroom-model";
-
-// A tile of staggered oak boards with subtle, deterministic grain.
-function oak() {
-  const tile = document.createElement("canvas");
-  tile.width = tile.height = 1024;
-  const c = tile.getContext("2d")!;
-  const grain = paint("timber", "#dfbd97");
-  c.fillStyle = "#ac896d";
-  c.fillRect(0, 0, 1024, 1024);
-  for (let row = 0; row < 12; row++) {
-    const y = (row * 1024) / 12;
-    for (let j = -1; j < 2; j++) {
-      const x = 512 * j + ((row * 193) % 512);
-      c.drawImage(grain, x, y, 511, 84);
-      c.fillStyle = (row + j) % 2 ? "#fffae823" : "#6f48230d";
-      c.fillRect(x, y, 511, 84);
-    }
-  }
-  return tile;
-}
-function print() {
-  const tile = document.createElement("canvas");
-  tile.width = 512;
-  tile.height = 640;
-  const c = tile.getContext("2d")!;
-  c.fillStyle = "#fff3dd";
-  c.fillRect(0, 0, 512, 640);
-  c.fillStyle = "#db784d";
-  c.beginPath();
-  c.arc(292, 217, 104, 0, Math.PI * 2);
-  c.fill();
-  for (const [i, color] of ["#d6ad79", "#7e9997", "#32575e"].entries()) {
-    c.fillStyle = color;
-    c.beginPath();
-    c.moveTo(0, 640);
-    c.lineTo(0, 275 + i * 80);
-    c.bezierCurveTo(180, 160 + i * 180, 330, 530 - i * 90, 512, 291 + i * 75);
-    c.lineTo(512, 640);
-    c.fill();
-  }
-  return tile;
-}
 
 export function createBedroom(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });

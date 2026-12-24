@@ -47,6 +47,7 @@ export function DeviceSave<T>({
   deserialize: (raw: string) => T | null;
   title: (value: T) => string;
 }) {
+  const portable = storageKey === keys.tv || storageKey === keys.desk;
   // Keep the server-rendered form disabled until the initial storage read.
   // Otherwise Enter can submit a native form before React takes over.
   const [raw, setRaw] = useState<string | null>();
@@ -205,28 +206,37 @@ export function DeviceSave<T>({
           </button>
         </div>
       )}
-      <small>
-        Saved in this browser. Use the QR icon to open one comparison on
-        another device or Export to move whole lists. Photos, AR positions and
-        display calibration are excluded.
-      </small>
-      <Transfer
-        ready={ready}
-        storageKey={storageKey}
-        start={() => {
-          setEdit(null);
-          report("");
-        }}
-        finish={(message) => {
-          try {
-            setRaw(localStorage.getItem(storageKey));
-          } catch {
-            // A blocked browser still needs to show the transfer message.
-          }
-          setEdit(null);
-          report(message);
-        }}
-      />
+      {portable ? (
+        <>
+          <small>
+            Saved in this browser. Use the QR icon to open one comparison on
+            another device or Export to move whole lists. Photos, AR positions
+            and display calibration are excluded.
+          </small>
+          <Transfer
+            ready={ready}
+            storageKey={storageKey}
+            start={() => {
+              setEdit(null);
+              report("");
+            }}
+            finish={(message) => {
+              try {
+                setRaw(localStorage.getItem(storageKey));
+              } catch {
+                // A blocked browser still needs to show the transfer message.
+              }
+              setEdit(null);
+              report(message);
+            }}
+          />
+        </>
+      ) : (
+        <small>
+          Saved in this browser. Share a link to open a layout on another
+          device.
+        </small>
+      )}
       {damaged && (
         <p role="alert">
           Couldn’t read some saved settings. Saving again will keep only valid
@@ -312,18 +322,20 @@ export function DeviceSave<T>({
                     </span>
                     Restore
                   </button>
-                  <button
-                    className="qrOpen"
-                    aria-label={"QR code for " + entry.name}
-                    title="Open on another device"
-                    aria-haspopup="dialog"
-                    onClick={() => {
-                      setEdit(null);
-                      showQR(entry);
-                    }}
-                  >
-                    <QrCode />
-                  </button>
+                  {portable && (
+                    <button
+                      className="qrOpen"
+                      aria-label={"QR code for " + entry.name}
+                      title="Open on another device"
+                      aria-haspopup="dialog"
+                      onClick={() => {
+                        setEdit(null);
+                        showQR(entry);
+                      }}
+                    >
+                      <QrCode />
+                    </button>
+                  )}
                   <button
                     aria-label={"Rename " + entry.name}
                     title="Rename"

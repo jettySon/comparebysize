@@ -8,7 +8,8 @@ import Saved from "./saved";
 import { QRReceipt } from "./qr";
 import { readQR } from "./qr-model";
 import type { Entry } from "./saved-model";
-import { bedPath, deskPath } from "./catalog";
+import { returnLayout, resumeLiving, livingQuery, type Living } from "./living-model";
+import { bedPath, deskPath, livingPath } from "./catalog";
 import { changed, signal, observeJourney } from "./usage";
 import {
   lazy,
@@ -21,6 +22,7 @@ import {
 } from "react";
 import {
   BedDouble,
+  Sofa,
   MonitorCog,
   ScanLine,
   Share2,
@@ -240,6 +242,7 @@ export default function Comparison({
   );
   const viewsNav = useRef<HTMLElement>(null);
   const [s, set] = useState(start ?? defaults);
+  const [layout, remember] = useState<Living | null>(null);
   const [incoming, receive] = useState<Entry | null>(null);
   const focusRestoredView = useRef(false);
   // Move focus in the restore commit, before another keyboard action can run.
@@ -266,6 +269,7 @@ export default function Comparison({
         scan && !entry
           ? null
           : parse(entry?.query ?? location.search, defaults);
+      remember(state ? returnLayout(location.hash) : null);
       set(state ?? defaults);
       msg(state ? "" : invalid);
       link("");
@@ -291,10 +295,12 @@ export default function Comparison({
     if (!action && track) return;
     if (track && action) signal(lab, action);
     receive(null);
+    if (!track) remember(null);
+    const fragment = track && layout ? "#living=" + livingQuery(layout) : "";
     history.pushState(
       null,
       "",
-      !track && p === defaults ? location.pathname : "?" + encode(next),
+      !track && p === defaults ? location.pathname : "?" + encode(next) + fragment,
     );
   }
   async function share() {
@@ -320,6 +326,11 @@ export default function Comparison({
       link(url);
     }
   }
+  const livingLink = layout
+    ? livingPath + "?" + livingQuery(resumeLiving(layout, s))
+    : !preset && encode({ ...defaults, ...s }) === encode(defaults)
+      ? livingPath
+      : livingPath + "?" + encode(s);
   const { sizes, base, unit } = s;
   const sim = s.studio && s.studio.camera !== "flat";
   const items = sizes.map((d, i) => ({ ...screen(d), i }));
@@ -427,6 +438,9 @@ export default function Comparison({
           <button aria-haspopup="dialog" onClick={() => setAR(true)}>
             <ScanLine /> Wall AR
           </button>
+          <a className="deskLink sofaLink" href={livingLink} aria-label="Living room planner">
+            <Sofa /> <span>Living room</span><span>Sofas</span>
+          </a>
           <a className="deskLink" href={deskPath} aria-label="Dual monitor desk calculator">
             <MonitorCog/> <span>Dual monitors</span><span>Desk</span>
           </a>

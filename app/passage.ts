@@ -4,6 +4,7 @@ import {
   pieces,
   doorGeometry,
   horizontal,
+  type Door,
   type Layout,
   type Rect,
 } from "./furniture-model";
@@ -29,7 +30,6 @@ export function passage(
     to === "foot"
       ? [f.left + f.w / 2, f.l + r]
       : [to === "left" ? f.left - r : f.left + f.w + r, f.l / 2];
-  const { x, y, vx, vy } = doorGeometry(door, f);
   const boxes: Rect[] = [{ x: f.left, y: 0, w: f.w, d: f.l }];
   for (const k of pieces) {
     const p = layout[k];
@@ -38,6 +38,19 @@ export function passage(
     boxes.push(p, ...leaves);
     if (drawer) boxes.push(drawer);
   }
+  return findRoute(f, door, size, target, boxes);
+}
+export function findRoute(
+  f: { width: number; depth: number },
+  door: Door,
+  size: number,
+  target: Point,
+  obstacles: readonly Rect[],
+): Point[] | null {
+  if (door.size < size || size <= 0) return null;
+  const boxes = [...obstacles];
+  const r = size / 2;
+  const { x, y, vx, vy } = doorGeometry(door, f);
   if (!door.out)
     boxes.push({
       x: Math.min(x, x + vx * door.size),

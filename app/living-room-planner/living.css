@@ -1,0 +1,671 @@
+.livingBack,
+.living :is(a, nav),
+.livingHeading,
+.livingTVs,
+.seatOptions,
+.livingFlag,
+.livingTabs,
+.livingChoices,
+.livingModes,
+.spinRoom,
+.sofaXR section > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.livingBack,
+.living a {
+  color: #165dc8;
+  min-height: 44px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.livingBack {
+  margin-left: auto;
+  margin-right: 28px;
+}
+.living a:hover,
+.livingBack:hover {
+  text-decoration: underline;
+}
+.living :is(select, button, a):focus-visible,
+.livingBack:focus-visible,
+.sofaXR button:focus-visible {
+  outline: 3px solid #f29319;
+  outline-offset: 2px;
+}
+.livingHeading {
+  margin: 24px auto 20px;
+  gap: 20px;
+}
+.livingHeading h1 {
+  margin-right: auto;
+  line-height: 1.16;
+  font-size: clamp(26px, 3vw, 36px);
+}
+.livingGrid {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 364px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 14px 20px;
+  align-items: start;
+}
+.livingEditor {
+  grid-row: 1/3;
+  grid-column: 1;
+  overflow: hidden;
+  min-width: 0;
+}
+.livingStage {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: white;
+  overflow: hidden;
+  box-shadow: 0 5px 18px #263a5a08;
+}
+.livingModes {
+  padding: 8px;
+  justify-content: center;
+  background: white;
+}
+.livingModes button {
+  flex: 1;
+}
+.living
+  :is(.livingModes, .livingChoices, .livingShapes, .livingTVs)
+  button[aria-pressed="true"] {
+  color: #1056c9;
+  background: #eaf2ff;
+  box-shadow: inset 0 0 0 1.5px #2170ec;
+}
+.living .livingModes button[aria-pressed="true"] {
+  background: #165fe8;
+  color: white;
+}
+.livingView,
+.livingCanvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.livingView {
+  height: clamp(365px, 36vw, 462px);
+  background: radial-gradient(ellipse at 48% 35%, #fff, #edf1f6 82%);
+}
+.livingCanvas canvas,
+.livingView .livingFloor {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+}
+.livingCanvas canvas[data-drag="true"],
+.livingFloor [data-piece] {
+  cursor: grab;
+  touch-action: pinch-zoom;
+  user-select: none;
+}
+.livingCanvas canvas[data-drag="true"]:active,
+.livingFloor [data-piece]:active {
+  cursor: grabbing;
+}
+.livingCanvas > span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  background: #fffffff0;
+  padding: 6px;
+  font-size: 12px;
+}
+.spinRoom {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: #fffe;
+  box-shadow: 0 2px 12px #122c531c;
+  border-radius: 12px;
+  gap: 1px;
+}
+.livingTVs {
+  padding: 10px 18px;
+  color: #425570;
+  font-weight: 800;
+  font-size: 14px;
+}
+.livingTVs span:last-child {
+  margin-left: auto;
+  color: #1258c2;
+}
+.livingTVs button {
+  min-width: 61px;
+  border: 1px solid var(--line);
+  font-size: 16px;
+  padding: 0 8px;
+}
+.seatOptions {
+  justify-content: center;
+  background: #f3f6fa;
+}
+.seatOptions button:nth-child(2) {
+  min-width: 156px;
+}
+.livingResults {
+  grid-column: 2;
+  grid-row: 2;
+  overflow: hidden;
+}
+.livingFlag {
+  padding: 10px 16px;
+  background: #e2f6ee;
+  color: #096152;
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.livingFlag:has(button) {
+  padding-block: 4px;
+}
+.livingFlag button {
+  flex: none;
+  margin-left: auto;
+  color: inherit;
+  padding-inline: 6px;
+}
+.livingFlag button:hover {
+  background: #ffffff7d;
+}
+.livingFlag.warn {
+  background: #fff0d7;
+  color: #8b4b0b;
+}
+.livingFlag.danger,
+.livingField [role="alert"] {
+  background: #fff0e9;
+  color: #9e361f;
+}
+.livingResults dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.35fr;
+  padding: 16px;
+}
+.livingResults dl div {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.livingResults dl div:first-child {
+  padding: 0;
+  border: none;
+}
+.livingResults dt {
+  font-size: 12px;
+  color: #536680;
+}
+.livingResults dd {
+  font-weight: 800;
+  font-size: clamp(14px, 1.28vw, 18px);
+  margin-top: 5px;
+}
+.livingResults p {
+  margin: 0 16px 14px;
+  font-size: 13px;
+}
+.livingEdit {
+  padding: 18px;
+}
+.livingEdit h3,
+.livingEdit h2 {
+  font-weight: 800;
+  font-size: 16px;
+  margin-top: 18px;
+  letter-spacing: -0.025em;
+}
+.livingEdit h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+.livingTabs {
+  border-bottom: 1px solid var(--line);
+  gap: 0;
+  padding: 4px 6px 0;
+}
+.livingTabs button {
+  font-size: 12px;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 62px;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+.livingTabs [aria-pressed="true"] {
+  color: #145bdc;
+  border-bottom-color: #226aef;
+}
+.livingShapes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 12px;
+}
+.livingShapes button {
+  flex-direction: column;
+  font-size: 11px;
+  letter-spacing: -0.02em;
+  height: 74px;
+  gap: 6px;
+  border: 1px solid var(--line);
+}
+.livingShapes .sofaIcon {
+  width: 75%;
+  height: 30px;
+  margin: 0;
+}
+.livingChoices {
+  margin: 12px auto 4px;
+  gap: 6px;
+}
+.livingChoices button {
+  flex: 1;
+  border: 1px solid var(--line);
+  gap: 5px;
+  font-size: 13px;
+}
+.livingFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  align-items: start;
+}
+.living .livingField,
+.living .livingToggle {
+  padding: 0;
+  border: 0;
+  font-weight: 750;
+  color: #425470;
+  font-size: 13px;
+  min-width: 0;
+  margin: 10px 0 0;
+}
+.living .livingField {
+  display: block;
+}
+.livingField input,
+.livingField select {
+  width: 100%;
+  margin-top: 5px;
+  min-height: 45px;
+  border: 1px solid #cdd7e6;
+  border-radius: 9px;
+  color: #1b3151;
+  font-size: 16px;
+  font-weight: 750;
+  padding: 0 11px;
+  background: white;
+}
+.livingField [role="alert"] {
+  display: block;
+  font-size: 12px;
+  margin-top: 5px;
+}
+.living .livingToggle {
+  min-height: 44px;
+  font-size: 15px;
+  color: #192e4b;
+  cursor: pointer;
+}
+.livingToggle input {
+  height: 20px;
+  width: 20px;
+  accent-color: #175ed7;
+}
+.livingObject:first-child label:first-child {
+  margin-top: 0;
+}
+.livingEdit p,
+.livingInfo p,
+.sofaXR p {
+  display: block;
+  line-height: 1.55;
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+.finishDot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+.livingAR {
+  width: 100%;
+  margin-top: 12px;
+  color: #145bdc;
+  background: #f0f5ff;
+}
+.livingInfo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 20px 0;
+}
+.livingInfo section {
+  padding: 21px;
+  min-width: 0;
+}
+.livingInfo table {
+  font-size: 14px;
+  margin-top: 12px;
+  box-shadow: none;
+  border: none;
+}
+.livingInfo :is(td, th) {
+  padding: 8px;
+}
+.livingInfo tr[aria-current="true"] {
+  color: #165bd2;
+  background: #f0f6ff;
+}
+.livingInfo a {
+  margin-top: 8px;
+}
+.living nav {
+  justify-content: center;
+  gap: 24px;
+  margin: 16px 0 24px;
+}
+.sofaXR {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #192b44aa;
+}
+.sofaXR[data-session="true"] {
+  background: transparent;
+  align-items: end;
+  padding-bottom: max(env(safe-area-inset-bottom), 12px);
+}
+.sofaXR section {
+  width: min(420px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 14px 20px;
+}
+.sofaXR section > div {
+  justify-content: space-between;
+}
+.sofaXR section > button,
+.sofaXR label {
+  width: 100%;
+  margin-top: 10px;
+}
+@media (max-width: 1020px) {
+  .livingGrid {
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .livingEdit {
+    padding: 13px;
+  }
+  .livingShapes button {
+    font-size: 10px;
+  }
+  .livingResults dl {
+    grid-template-columns: 1fr 1.25fr;
+    gap: 12px;
+  }
+  .livingResults dl div:nth-child(3) {
+    padding: 0;
+    border: none;
+  }
+  .livingTVs {
+    padding: 9px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .livingTVs button {
+    min-width: 49px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 840px) {
+  .livingGrid,
+  .livingInfo {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .livingStage {
+    border-radius: 15px;
+  }
+  .livingHeading {
+    margin: 16px auto 12px;
+    gap: 4px;
+  }
+  .livingHeading button span,
+  .livingBack {
+    display: none;
+  }
+  .livingHeading h1 {
+    font-size: 23px;
+    letter-spacing: -0.05em;
+  }
+  .livingHeading .group button {
+    padding: 0 4px;
+  }
+  .livingModes {
+    gap: 3px;
+    padding: 5px;
+  }
+  .livingModes button {
+    font-size: clamp(12px, 3.2vw, 14px);
+    gap: 4px;
+  }
+  .livingModes button svg {
+    max-width: 16px;
+  }
+  .livingFlag {
+    font-size: 13px;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .livingFlag button {
+    font-size: 12px;
+    padding: 0;
+    gap: 3px;
+  }
+  .livingResults dl {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .livingResults dd {
+    margin-top: 2px;
+  }
+  .livingResults p {
+    font-size: 12px;
+    margin: 0 10px 10px;
+  }
+  .living .livingField {
+    font-size: 12px;
+  }
+  .livingEdit {
+    padding: 14px;
+  }
+  .livingShapes button {
+    font-size: clamp(10px, 2.85vw, 12px);
+  }
+  .livingInfo {
+    gap: 12px;
+    margin: 12px auto;
+  }
+  .livingInfo section {
+    padding: 16px;
+  }
+  .spinRoom {
+    bottom: 5px;
+    right: 5px;
+  }
+  .livingTVs span:first-child {
+    display: none;
+  }
+  .livingTVs button {
+    font-size: 13px;
+    min-width: 44px;
+    padding: 0 5px;
+    flex: 1;
+    max-width: 80px;
+  }
+  .livingTVs span:last-child {
+    font-size: 12px;
+  }
+  .livingHeading .group button {
+    min-width: 44px;
+  }
+}
+@media (max-width: 840px) and (min-height: 730px) {
+  .livingEditor :is(input, button, select) {
+    scroll-margin-top: calc(31dvh + 245px);
+  }
+  .livingStage {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    box-shadow: 0 6px 16px #1026480c;
+  }
+}
+@media (max-width: 430px) {
+  .livingHeading h1 {
+    font-size: 20px;
+    max-width: 135px;
+  }
+  .livingHeading .group button {
+    padding: 0;
+    font-size: 12px;
+  }
+  .livingChoices button {
+    font-size: 12px;
+  }
+  .livingTVs:has(button:nth-of-type(4)) {
+    flex-wrap: wrap;
+  }
+  .livingTVs:has(button:nth-of-type(4)) button {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+}
+@media (max-width: 360px) {
+  .livingHeading h1 {
+    font-size: 18px;
+  }
+}
+.livingStatus {
+  max-height: 144px;
+  overflow: auto;
+}
+.livingFlag.danger + .livingFlag.danger {
+  border-top: 1px solid #f5d5c9;
+}
+@media (max-width: 840px) {
+  .livingResults {
+    order: 3;
+  }
+  .livingStatus {
+    max-height: 92px;
+  }
+  .livingEdit h2 {
+    font-size: 16px;
+  }
+  .livingEdit {
+    padding-top: 10px;
+  }
+  .livingShapes {
+    margin-top: 8px;
+  }
+  .livingGrid {
+    gap: 10px;
+  }
+  .livingView {
+    height: clamp(206px, min(62vw, 31dvh), 375px);
+  }
+}
+.livingModes .livingExpand {
+  flex: 0 0 44px;
+}
+.livingPlaceholder {
+  height: clamp(330px, 56vw, 574px);
+}
+.livingLarge {
+  margin: auto;
+  width: min(1260px, 98vw);
+  height: min(940px, 98dvh, calc(108vw + 120px));
+  border: none;
+  max-width: none;
+  max-height: none;
+  overflow: auto;
+  border-radius: 16px;
+  background: white;
+}
+.livingLarge[open] {
+  display: flex;
+  flex-direction: column;
+}
+.livingLarge .livingView {
+  min-height: 155px;
+  height: auto;
+  flex: 1;
+  overflow: hidden;
+}
+.livingLarge .livingCanvas {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.livingLarge .livingFloor {
+  position: absolute;
+  inset: 0;
+}
+.livingLarge canvas[data-drag="false"] {
+  max-width: calc((98dvh - 168px) * 2);
+}
+.livingLarge::backdrop {
+  background: #132138de;
+}
+body:has(.livingLarge[open]) {
+  overflow: hidden;
+}
+@media (max-width: 410px) {
+  .livingModes button:not(.livingExpand) svg {
+    display: none;
+  }
+}
+@media (max-height: 470px) {
+  .livingLarge[open] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: stretch;
+  }
+  .livingLarge .livingModes {
+    width: 100%;
+    height: 49px;
+    padding-block: 2px;
+  }
+  .livingLarge .livingView {
+    flex: 0 0 100%;
+    height: calc(98dvh - 106px);
+  }
+  .livingLarge .livingTVs {
+    flex: 1;
+    padding-block: 4px;
+  }
+  .livingLarge .seatOptions {
+    flex: 1;
+  }
+  .livingLarge canvas[data-drag="false"] {
+    max-width: calc((98dvh - 106px) * 2);
+  }
+}
