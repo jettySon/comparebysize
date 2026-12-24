@@ -7,7 +7,7 @@ import "./bed.css";
 type Props = { searchParams: Promise<Query> };
 const title = "Bed Size Comparison & Mattress Size Chart | CompareBySize";
 const description =
-  "Compare mattress sizes across six countries. See Queen vs King to scale, check width per sleeper and compare your own dimensions in inches or centimeters.";
+  "Compare mattress sizes across six countries. Try Queen vs King in a 3D bedroom and measure the space left on each side and at the foot of your bed.";
 const url = origin + bedPath;
 export async function generateMetadata({ searchParams }: Props) {
   const index = Object.keys(await searchParams).length === 0;

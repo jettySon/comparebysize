@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ArrowLeftRight,
   BedDouble,
+  Box,
   Columns2,
   Layers,
   PawPrint,
@@ -25,6 +26,8 @@ import {
   type Beds,
 } from "../bed-model";
 import { units, type Unit } from "../model";
+import { RoomSettings, RoomPreview } from "./bedroom";
+import type { Bedroom } from "../bedroom-model";
 import Drawing, { measure, dimensions } from "./drawing";
 
 const shortcuts = [
@@ -227,14 +230,15 @@ export default function BedComparison({ start }: { start: Beds | null }) {
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, []);
-  function update(patch: Partial<Beds>, reset = false) {
+  function update(patch: Partial<Beds>, reset = false, replace = false) {
     const next = { ...s, ...patch };
     set(next);
     copy("");
     say("");
     const url = bedPath + (reset ? "" : "?" + bedQuery(next));
     if (url !== location.pathname + location.search)
-      history.pushState(null, "", url);
+      if (replace) history.replaceState(null, "", url);
+      else history.pushState(null, "", url);
   }
   async function share() {
     const url = location.origin + bedPath + "?" + bedQuery(s);
@@ -256,6 +260,8 @@ export default function BedComparison({ start }: { start: Beds | null }) {
     }
   }
   const { a, b, unit, view, sleepers, height } = s;
+  const changeRoom = (patch: Partial<Bedroom>, replace = false) =>
+    update({ room: { ...s.room, ...patch } }, false, replace);
   const d = bedDifference(s);
   const signed = (n: number, zero = "Same") =>
     n === 0 ? zero : (n > 0 ? "+" : "−") + measure(Math.abs(n), unit);
@@ -361,7 +367,7 @@ export default function BedComparison({ start }: { start: Beds | null }) {
           </section>
           <section className="bedPreview">
             <div className="bedRow">
-              <h2>Top view</h2>
+              <h2>{view === "room" ? "Bedroom" : "Top view"}</h2>
               <div className="bedSwitch">
                 <button
                   aria-pressed={view === "side"}
@@ -377,88 +383,105 @@ export default function BedComparison({ start }: { start: Beds | null }) {
                   <Layers />
                   Overlay
                 </button>
+                <button
+                  aria-pressed={view === "room"}
+                  onClick={() => update({ view: "room" })}
+                >
+                  <Box />
+                  3D room
+                </button>
               </div>
             </div>
-            <div className="bedCanvas">
-              <div className="bedLegend">
-                {[a, b].map((bed, i) => (
-                  <div className={"bedName bed" + (i ? "B" : "A")} key={i}>
-                    <span>{i ? "B" : "A"}</span>
-                    {bed.name}
-                    {bed.market !== "custom" &&
-                      " · " + bed.market.toUpperCase()}
+            {view === "room" ? (
+              <RoomPreview s={s} change={changeRoom} />
+            ) : (
+              <>
+                <div className="bedCanvas">
+                  <div className="bedLegend">
+                    {[a, b].map((bed, i) => (
+                      <div className={"bedName bed" + (i ? "B" : "A")} key={i}>
+                        <span>{i ? "B" : "A"}</span>
+                        {bed.name}
+                        {bed.market !== "custom" &&
+                          " · " + bed.market.toUpperCase()}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-              <Drawing s={s} />
-            </div>
-            <div className="bedDelta" aria-live="polite">
-              <h3>B compared with A</h3>
-              <div>
-                {[
-                  ["Width", signed(d.width)],
-                  ["Length", signed(d.length)],
-                  ["Area", percent],
-                  ["Per sleeper", signed(d.perPerson)],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    {label}
-                    <strong>{value}</strong>
+                  <Drawing s={s} />
+                </div>
+                <div className="bedDelta" aria-live="polite">
+                  <h3>B compared with A</h3>
+                  <div>
+                    {[
+                      ["Width", signed(d.width)],
+                      ["Length", signed(d.length)],
+                      ["Area", percent],
+                      ["Per sleeper", signed(d.perPerson)],
+                    ].map(([label, value]) => (
+                      <div key={label}>
+                        {label}
+                        <strong>{value}</strong>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
+                </div>
+              </>
+            )}
           </section>
-          <section className="bedPeople">
-            <h2>
-              <UsersRound />
-              Sleepers
-            </h2>
-            <div className="bedRow">
-              <span>Adults</span>
-              <div className="bedSwitch">
-                {([1, 2] as const).map((n) => (
-                  <button
-                    key={n}
-                    aria-label={n === 1 ? "One adult" : "Two adults"}
-                    aria-pressed={sleepers === n}
-                    onClick={() => update({ sleepers: n })}
-                  >
-                    {n}
-                  </button>
-                ))}
+          {view === "room" ? (
+            <RoomSettings s={s} change={changeRoom} />
+          ) : (
+            <section className="bedPeople">
+              <h2>
+                <UsersRound />
+                Sleepers
+              </h2>
+              <div className="bedRow">
+                <span>Adults</span>
+                <div className="bedSwitch">
+                  {([1, 2] as const).map((n) => (
+                    <button
+                      key={n}
+                      aria-label={n === 1 ? "One adult" : "Two adults"}
+                      aria-pressed={sleepers === n}
+                      onClick={() => update({ sleepers: n })}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  aria-pressed={s.pet}
+                  className="bedPet"
+                  onClick={() => update({ pet: !s.pet, view: "side" })}
+                >
+                  <PawPrint />
+                  Pet
+                </button>
               </div>
-              <button
-                aria-pressed={s.pet}
-                className="bedPet"
-                onClick={() => update({ pet: !s.pet, view: "side" })}
-              >
-                <PawPrint />
-                Pet
-              </button>
-            </div>
-            <div className="bedRow">
-              <span>Adult height</span>
-              <select
-                aria-label="Adult height"
-                value={height}
-                onChange={(e) => update({ height: +e.target.value })}
-              >
-                {Array.from({ length: 13 }, (_, i) => 1500 + i * 50).map(
-                  (h) => (
-                    <option key={h} value={h}>
-                      {measure(h, unit)}
-                    </option>
-                  ),
-                )}
-              </select>
-            </div>
-            <p>
-              {view === "side"
-                ? "Figures show approximate size. Width is split equally between adults, excluding the pet."
-                : "Head ends are centered. Switch to Side by side to see sleepers."}
-            </p>
-          </section>
+              <div className="bedRow">
+                <span>Adult height</span>
+                <select
+                  aria-label="Adult height"
+                  value={height}
+                  onChange={(e) => update({ height: +e.target.value })}
+                >
+                  {Array.from({ length: 13 }, (_, i) => 1500 + i * 50).map(
+                    (h) => (
+                      <option key={h} value={h}>
+                        {measure(h, unit)}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </div>
+              <p>
+                {view === "side"
+                  ? "Figures show approximate size. Width is split equally between adults, excluding the pet."
+                  : "Head ends are centered. Switch to Side by side to see sleepers."}
+              </p>
+            </section>
+          )}
         </fieldset>
         <div className="bedShortcuts">
           {shortcuts.map(([name, left, right]) => (

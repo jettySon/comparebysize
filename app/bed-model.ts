@@ -1,3 +1,9 @@
+import {
+  defaultBedroom,
+  readBedroom,
+  roomParams,
+  type Bedroom,
+} from "./bedroom-model";
 import type { Unit } from "./model";
 
 type Size = { id: string; name: string; width: number; length: number };
@@ -117,7 +123,8 @@ export type Beds = {
   a: Bed;
   b: Bed;
   unit: Unit;
-  view: "side" | "overlay";
+  view: "side" | "overlay" | "room";
+  room: Bedroom;
   sleepers: 1 | 2;
   height: number;
   pet: boolean;
@@ -127,6 +134,7 @@ export const initialBeds: Beds = {
   b: findBed("us-king")!,
   unit: "in",
   view: "side",
+  room: defaultBedroom,
   sleepers: 2,
   height: 1750,
   pet: false,
@@ -140,9 +148,17 @@ export function bedQuery(s: Beds) {
     sleepers: String(s.sleepers),
     height: String(s.height),
     pet: s.pet ? "1" : "0",
+    ...(s.view === "room" ||
+    (Object.keys(defaultBedroom) as (keyof Bedroom)[]).some(
+      (k) => s.room[k] !== defaultBedroom[k],
+    )
+      ? roomParams(s.room)
+      : {}),
   }).toString();
 }
 export function readBeds(q: URLSearchParams): Beds | null {
+  const room = readBedroom(q);
+  if (!room) return null;
   const defaultParams = new URLSearchParams(bedQuery(initialBeds));
   for (const key of defaultParams.keys())
     if (q.getAll(key).length > 1) return null;
@@ -158,7 +174,7 @@ export function readBeds(q: URLSearchParams): Beds | null {
     !a ||
     !b ||
     (unit !== "cm" && unit !== "mm" && unit !== "in") ||
-    (view !== "side" && view !== "overlay") ||
+    (view !== "side" && view !== "overlay" && view !== "room") ||
     (sleepers !== "1" && sleepers !== "2") ||
     (pet !== "0" && pet !== "1") ||
     !/^\d{4}$/.test(height) ||
@@ -172,6 +188,7 @@ export function readBeds(q: URLSearchParams): Beds | null {
     b,
     unit,
     view,
+    room,
     sleepers: sleepers === "1" ? 1 : 2,
     height: +height,
     pet: pet === "1",

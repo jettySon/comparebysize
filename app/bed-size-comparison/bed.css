@@ -469,3 +469,282 @@
     font-size: 14px;
   }
 }
+
+.roomPreview {
+  margin-top: 14px;
+}
+.roomPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.roomPair button {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+}
+.roomPair [aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.bedSceneFrame {
+  position: relative;
+  margin-top: 10px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 45%, #fcf9f4, #eaf0f7);
+  overflow: hidden;
+  padding-bottom: 50px;
+}
+.bedroomStage {
+  position: relative;
+  height: clamp(315px, 29vw, 425px);
+}
+.bedroomStage canvas,
+.bedroomStage .floorPlan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+}
+.bedroomStage canvas {
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  filter: drop-shadow(0 10px 8px #53473427);
+}
+.bedroomStage canvas:active {
+  cursor: grabbing;
+}
+.floorPlan {
+  font-size: 21px;
+  fill: #243651;
+}
+.roomCamera,
+.orbitPad {
+  position: absolute;
+  display: flex;
+  border: 1px solid #d9e0ef;
+  border-radius: 12px;
+  background: #ffffffef;
+  box-shadow: 0 2px 6px #24385210;
+}
+.roomCamera {
+  left: 10px;
+  bottom: 9px;
+}
+.roomCamera button {
+  padding: 0 11px;
+}
+.roomCamera button[aria-pressed="true"] {
+  color: #155acc;
+  background: #e2edff;
+}
+.orbitPad {
+  right: 10px;
+  bottom: -41px;
+  z-index: 1;
+}
+.orbitPad button + button {
+  border-left: 1px solid var(--line);
+}
+.roomSettings .bedRow {
+  margin-top: 10px;
+}
+.roomSettings .bedRow:first-child {
+  margin: 0;
+}
+.roomSettings h3,
+.roomSettings summary {
+  font-weight: 800;
+  font-size: 14px;
+}
+.roomSettings .bedSwitch button {
+  font-size: 13px;
+  padding: 0 7px;
+}
+.roomSettings .bedFields {
+  margin-top: 10px;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.roomSettings .bedFields label {
+  font-size: 13px;
+  color: #526179;
+}
+.roomSettings .bedFields input {
+  margin-top: 6px;
+}
+.roomSettings input[type="range"] {
+  cursor: pointer;
+  accent-color: #155acc;
+}
+.roomSettings summary {
+  padding: 13px 0;
+  min-height: 46px;
+  border-top: 1px solid var(--line);
+  color: #155acc;
+  cursor: pointer;
+}
+.roomSettings summary:focus-visible {
+  outline: 3px solid #f29319;
+}
+.roomSettings .wallTurn {
+  color: #155acc;
+  padding: 0 6px;
+  font-size: 13px;
+}
+.roomFit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #107252;
+  font-weight: 800;
+  margin: 16px 0 8px;
+}
+.roomFit.tooBig,
+.roomPreview .over {
+  color: #ae351b;
+}
+.roomPreview table {
+  font-size: 14px;
+  border-radius: 12px;
+  margin: 0;
+  overflow: hidden;
+  table-layout: fixed;
+}
+.roomPreview :is(td, th) {
+  padding: 10px 6px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.roomPreview th:first-child {
+  width: 11%;
+}
+.roomPreview thead {
+  color: #526179;
+  font-size: 13px;
+}
+.roomPreview tr:last-child td,
+.roomPreview tbody tr:last-child th {
+  border: 0;
+}
+.roomPreview tr[aria-current="true"] {
+  background: #edf4ff;
+  color: #1449a0;
+  font-weight: 800;
+}
+.roomPreview tbody tr:nth-child(2)[aria-current="true"] {
+  background: #f5f0ff;
+  color: #6237ab;
+}
+.roomPreview p,
+.roomSettings p {
+  font-size: 13px;
+  margin: 9px 0 0;
+}
+@media (max-width: 990px) {
+  .bedPreview > .bedRow > .bedSwitch button {
+    padding: 0 8px;
+    gap: 5px;
+  }
+  .bedPreview > .bedRow > .bedSwitch svg {
+    display: none;
+  }
+  .roomSettings h2 {
+    font-size: 17px;
+  }
+}
+@media (max-width: 530px) {
+  .bedroomStage {
+    height: clamp(265px, 74vw, 368px);
+  }
+  .roomPreview {
+    margin-top: 8px;
+  }
+  .bedPreview > .bedRow > .bedSwitch {
+    width: 100%;
+  }
+  .bedPreview > .bedRow > .bedSwitch button {
+    padding: 0 4px;
+    flex: 1 0 auto;
+    font-size: 13px;
+  }
+  .roomPair button {
+    font-size: 12px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .roomPreview table,
+  .roomPreview thead {
+    font-size: 12px;
+  }
+  .roomPreview :is(td, th) {
+    padding: 9px 2px;
+  }
+  .roomCamera button {
+    padding: 0 7px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .roomFit {
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .roomSettings .bedSwitch button {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 350px) {
+  .roomCamera svg {
+    display: none;
+  }
+  .roomSettings .bedSwitch button {
+    padding: 0 4px;
+  }
+}
+.backToRoom,
+.roomJump {
+  display: none;
+}
+.aisle {
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translate(-50%, -50%);
+  background: #1b2c46e8;
+  color: #fff;
+  font-size: 13px;
+  border: 1px solid #fff8;
+  box-shadow: 0 1px 4px #25211527;
+  border-radius: 7px;
+  white-space: nowrap;
+  padding: 4px 8px;
+  font-weight: 750;
+}
+@media (max-width: 830px) {
+  .backToRoom {
+    display: flex;
+    width: 100%;
+    background: #edf4ff;
+    color: #155acc;
+    margin-top: 6px;
+  }
+  .roomJump {
+    display: flex;
+    width: 100%;
+    margin: -5px 0 4px;
+    padding: 0 6px;
+    color: #243756;
+    font-size: 13px;
+  }
+  .roomJump span {
+    color: #135dcc;
+    text-decoration: underline;
+  }
+  .aisle {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+}
