@@ -4,6 +4,7 @@ import { fromTV } from "../living-model";
 import { block, couch, clear, palette } from "../living-room-planner/sofa";
 import type { Move, Position, Section } from "../moving-model";
 import type { Layout } from "./geometry";
+import { stairDetails, workerLines } from "./stair-scene";
 
 function furniture(
   s: Move,
@@ -88,7 +89,8 @@ export function movingScene(canvas: HTMLCanvasElement) {
   });
   const shadow = new T.Mesh(new T.PlaneGeometry(), shade);
   shadow.rotation.x = -Math.PI / 2;
-  scene.add(shadow);
+  const crew = workerLines();
+  scene.add(shadow, crew.lines);
   const glass = new T.MeshLambertMaterial({
     color: "#9ab4d6",
     transparent: true,
@@ -120,13 +122,25 @@ export function movingScene(canvas: HTMLCanvasElement) {
     const edge = get(accent),
       metal = get("#475b74"),
       trim = get("#f7fafc");
-    for (const { x, z, w, d } of g.floors) {
-      block(room, x, -62, z, w, 98, d, metal, 14);
-      const tile = block(room, x, -9, z, w, 18, d, wood);
+    for (const { x, z, w, d, y = 0, step } of g.floors) {
+      const thickness = step ? s.riser + 70 : 100;
+      block(
+        room,
+        x,
+        y - 14 - thickness / 2,
+        z,
+        w,
+        thickness,
+        d,
+        step ? get("#8da2b9") : metal,
+        step ? 0 : 12,
+      );
+      const tile = block(room, x, y - 9, z, w, 18, d, wood);
       const uv = tile.geometry.attributes.uv;
       for (let i = 0; i < uv.count; i++)
         uv.setXY(i, (uv.getX(i) * w) / 2000, (uv.getY(i) * d) / 2000);
     }
+    if (s.stage === "stairs") stairDetails(room, s, g, get, edge, glass);
     const h = s.stage === "hall" ? s.ceiling : s.carHeight;
     for (const { x, z, w, d } of g.walls) {
       const low = Math.min(290, h);
@@ -168,20 +182,31 @@ export function movingScene(canvas: HTMLCanvasElement) {
       block(room, 0, h + 92, 0, span, 184, 100, get("#d2deed"));
       block(room, 0, h + 33, 0, w + 136, 66, 145, jamb, 6);
       block(room, 0, h + 7, 0, w, 14, 154, edge);
-      block(room, 0, 4, 0, w, 8, 112, edge);
+      const sill = lift ? 0 : s.threshold;
+      if (sill) block(room, 0, sill / 2, 0, w, sill, 112, get("#d39138"), 3);
+      block(room, 0, sill + 0.5, 0, w, 1, 112, edge);
     }
     const route = new T.Line(
       new T.BufferGeometry().setFromPoints(
-        g.track.map((p) => new T.Vector3(p.x, 12, p.z)),
+        g.track.map((p) => new T.Vector3(p.x, p.floor + 12, p.z)),
       ),
       path,
     );
     room.add(route.computeLineDistances());
     const end = g.track.at(-1)!;
     for (const sign of [-1, 1]) {
-      const arrow = block(room, end.x, 15, end.z, 22, 10, 145, get("#225eae"));
-      const bend = s.stage === "hall" && s.turn === "right";
-      arrow.rotation.y = (bend ? -Math.PI / 2 : 0) + sign * 0.63;
+      const arrow = block(
+        room,
+        end.x,
+        end.floor + 15,
+        end.z,
+        22,
+        10,
+        145,
+        get("#225eae"),
+      );
+
+      arrow.rotation.y = (-end.rotation * Math.PI) / 180 + sign * 0.63;
       arrow.translateZ(69);
     }
     const key = [s.kind, s.length, s.height, s.depth, s.padding].join(":");
@@ -198,9 +223,15 @@ export function movingScene(canvas: HTMLCanvasElement) {
       box.dispose();
     }
     bounds.setFromObject(room);
-    for (const { x, z, f } of g.track) {
-      bounds.expandByPoint(new T.Vector3(x - f.x, 0, z - f.z));
-      bounds.expandByPoint(new T.Vector3(x + f.x, 2 * f.y, z + f.z));
+    for (const { x, z, f, y, floor, space } of g.track) {
+      bounds.expandByPoint(new T.Vector3(x - space.x, floor, z - space.z));
+      bounds.expandByPoint(
+        new T.Vector3(
+          x + space.x,
+          Math.max(y + f.y, s.crew === "yes" ? floor + s.workerHeight : 0),
+          z + space.z,
+        ),
+      );
     }
   }
   function draw(
@@ -235,7 +266,16 @@ export function movingScene(canvas: HTMLCanvasElement) {
       azimuth = angle;
       following = focus;
       const a =
-          ((angle + (s.stage === "hall" && s.turn === "right" ? 76 : 0)) *
+          ((angle +
+            (s.stage === "stairs"
+              ? s.stairTurn === "return"
+                ? -23
+                : s.stairTurn === "quarter"
+                  ? 83
+                  : -17
+              : s.stage === "hall" && s.turn === "right"
+                ? 76
+                : 0)) *
             Math.PI) /
           180,
         target = focus
@@ -257,8 +297,19 @@ export function movingScene(canvas: HTMLCanvasElement) {
         s.height + 2 * s.padding,
         s.depth + 2 * s.padding,
       );
+      const focusSize =
+        s.crew === "yes"
+          ? Math.max(
+              diameter,
+              2 * Math.hypot(p.space.x, p.space.z),
+              s.workerHeight * 2,
+            )
+          : diameter;
       const scale = focus
-        ? Math.min(overview, (diameter * 0.56) / Math.min(w, h))
+        ? Math.min(
+            overview,
+            (focusSize * (s.stage === "stairs" ? 0.76 : 0.56)) / Math.min(w, h),
+          )
         : overview;
       cam.top = h * scale;
       cam.bottom = -cam.top;
@@ -269,6 +320,8 @@ export function movingScene(canvas: HTMLCanvasElement) {
     const [a, b, c] = p.f.axes.map((v) => new T.Vector3(...v).normalize());
     item.setRotationFromMatrix(new T.Matrix4().makeBasis(a, b, c));
     item.position.set(p.x, p.y, p.z);
+    crew.update(s, p);
+    shadow.visible = s.stage !== "stairs";
     shadow.position.set(p.x, 3, p.z);
     shadow.scale.set(p.f.x * 3.25, p.f.z * 3.25, 1);
     renderer.render(scene, cam);
@@ -278,7 +331,16 @@ export function movingScene(canvas: HTMLCanvasElement) {
     dispose() {
       clear(scene);
       colors.dispose();
-      for (const mat of [wood, oakMap, glass, wire, shade, shadeMap, path])
+      for (const mat of [
+        wood,
+        oakMap,
+        glass,
+        wire,
+        shade,
+        shadeMap,
+        path,
+        crew.mat,
+      ])
         mat.dispose();
       renderer.dispose();
     },

@@ -221,3 +221,168 @@ test("WebKit phone portrait and landscape, edit cabin then rotate", async ({
     await b.close();
   }
 });
+
+test("Stair ascent, landing and return in 3D, side projection and WebGL loss", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 1440, height: 960 });
+  const errors: string[] = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto(url);
+  await ready(p);
+  await button(p, "+ Stairs").press("Enter");
+  await expect(p.locator(".mvResult")).toContainText(
+    "Landing width · 50.87 cm short",
+  );
+  const canvas = p.locator(".mvScene canvas");
+  const overview = await canvas.screenshot();
+  expect((await sharp(overview).stats()).channels[0].stdev).toBeGreaterThan(12);
+  await button(p, "Flight 1").press("Enter");
+  await expect(button(p, "Follow furniture")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const flight = await canvas.screenshot();
+  await button(p, "Landing").click();
+  await expect
+    .poll(async () => !(await canvas.screenshot()).equals(flight))
+    .toBe(true);
+  await button(p, "Flight 2").click();
+  await expect(slider(p, "Path progress")).toHaveValue("82.5");
+  await button(p, "Side").click();
+  await expect(p.getByRole("img", { name: /Stair side/ })).toBeVisible();
+  await button(p, "Landing").click();
+  await expect(p.getByRole("img", { name: /Overhead/ })).toBeVisible();
+  await button(p, "3D").click();
+  await button(p, "180° turn").click();
+  await edit(p, "Landing width in cm", "250");
+  await edit(p, "Landing depth in cm", "230");
+  await expect(p.locator(".mvResult")).toContainText("Clear");
+  await button(p, "Play path").click();
+  await expect
+    .poll(async () => Number(await slider(p, "Path progress").inputValue()))
+    .toBeGreaterThan(3);
+  await button(p, "Pause path").click();
+  await slider(p, "Path progress").press("End");
+  await expect(button(p, "Flight 2")).toHaveAttribute("aria-pressed", "true");
+  await canvas.dispatchEvent("webglcontextlost");
+  await expect(p.getByRole("img", { name: /Overhead/ })).toBeVisible();
+  await button(p, "Straight").click();
+  await edit(p, "Headroom in cm", "185");
+  await expect(p.locator(".mvResult")).toContainText(
+    "Headroom · 10.21 cm short",
+  );
+  await button(p, "Try 31° uphill tilt").click();
+  await expect(p.locator(".mvResult")).toContainText("Clear");
+  await expect(slider(p, "Tilt up")).toHaveValue("31");
+  expect(errors).toEqual([]);
+});
+test("Threshold, overhead collision and mover limits survive saved setups and browser navigation", async ({
+  page: p,
+}) => {
+  await p.goto(url);
+  await ready(p);
+  const result = p.locator(".mvResult");
+  await edit(p, "Threshold in cm", "6");
+  await expect(result).toContainText("Threshold · 6 cm short");
+  await button(p, "Raise to 7 cm").press("Enter");
+  await expect(result).toContainText("1 cm spare");
+  await edit(p, "Height in cm", "200");
+  await expect(result).toContainText("Door height · 2 cm short");
+  await edit(p, "Height in cm", "75");
+  await p.getByLabel("Reserve mover space").press("Space");
+  await expect(result).toContainText("Door width · 6 cm short");
+  await edit(p, "Each side in cm", "1");
+  await edit(p, "Mover height in cm", "200");
+  await expect(result).toContainText("Mover height · 1 cm short");
+  await button(p, "Front").click();
+  await expect(p.locator(".mvScene svg.diagram g rect")).toBeVisible();
+  await button(p, "+ Stairs").click();
+  await button(p, "180° turn").click();
+  await slider(p, "Steps per flight").press("ArrowRight");
+  await p.getByLabel("Comparison name").fill("Team stairs");
+  await button(p, "Save on device").click();
+  const expected = state(p);
+  expect(expected).toMatchObject({
+    steps: 9,
+    includeStairs: "yes",
+    threshold: 60,
+    carry: 70,
+    workerHeight: 2000,
+    sideSpace: 10,
+    crew: "yes",
+    stairTurn: "return",
+  });
+  await button(p, "Reset move").click();
+  await button(p, "Restore Team stairs").click();
+  expect(state(p)).toEqual(expected);
+  await p.reload();
+  await expect(slider(p, "Steps per flight")).toHaveValue("9");
+  await p.getByLabel("Include stairs").uncheck();
+  await expect(button(p, "+ Stairs")).toBeVisible();
+  await p.goBack();
+  await expect(button(p, "180° turn")).toHaveAttribute("aria-pressed", "true");
+});
+test("Phone stair route, mover controls and touch playback in Chrome and WebKit", async ({
+  browser,
+  baseURL,
+}) => {
+  const wk = await webkit.launch({ channel: "" });
+  try {
+    for (const [b, width] of [
+      [browser, 360],
+      [wk, 390],
+    ] as const) {
+      const p = await b.newPage({
+        ...devices["iPhone 13"],
+        viewport: { width, height: 820 },
+        baseURL,
+      });
+      await p.goto(url + "?stage=stairs&crew=yes&stairTurn=return");
+      await expect(button(p, "Landing")).toBeEnabled();
+      await fit(p);
+      await button(p, "Flight 2").tap();
+      await button(p, "Side").tap();
+      await expect(p.getByRole("img", { name: /Stair side/ })).toBeVisible();
+      await button(p, "Landing").tap();
+      await p.getByRole("link", { name: "Edit sizes" }).tap();
+      await button(p, "90° turn").tap();
+      await edit(p, "Tread in cm", "26.5");
+      await edit(p, "Each end in cm", "25");
+      expect(state(p).tread).toBe(265);
+      expect(state(p).endSpace).toBe(250);
+      await p.setViewportSize({ width: 844, height: 390 });
+      await fit(p);
+      await p.setViewportSize({ width: 320, height: 730 });
+      await fit(p);
+      await p.close();
+    }
+  } finally {
+    await wk.close();
+  }
+});
+test("Shared stair assumptions and limits render with scripts disabled", async ({
+  browser,
+  baseURL,
+}) => {
+  const p = await browser.newPage({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 360, height: 800 },
+  });
+  try {
+    await p.goto(
+      url +
+        "?stage=stairs&steps=12&headroom=1700&crew=yes&threshold=50&carry=60",
+    );
+    const table = p.getByRole("table", { name: "Clearance by section" });
+    await expect(table).toContainText("Threshold");
+    await expect(table).toContainText("Landing depth");
+    await expect(table).toContainText("Mover height");
+    await expect(p.getByRole("img", { name: /Overhead/ })).toBeVisible();
+    await expect(p.locator(".mvPitch")).toContainText("204 cm");
+    await fit(p);
+  } finally {
+    await p.close();
+  }
+});

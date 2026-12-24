@@ -522,3 +522,88 @@
     right: 5px;
   }
 }
+.mvStations .mvAdd {
+  border: 1px dashed #7d99c4;
+  color: #175bc2;
+}
+
+.mvSteps {
+  display: grid;
+  grid-template-columns: auto minmax(50px, 1fr) 24px;
+  gap: 12px;
+  font-size: 13px;
+}
+.mvSteps output {
+  text-align: right;
+  color: var(--blue);
+  font-weight: 800;
+}
+.mvCard .mvTurns button {
+  padding-inline: 4px;
+  font-size: 13px;
+}
+.mvPitch {
+  margin: 10px 0;
+  padding: 12px 14px 6px;
+  border-radius: 12px;
+  background: #f1f6ff;
+}
+.mvPitch button {
+  color: #155ac6;
+}
+.mvCarry {
+  margin: 16px 0;
+  border-block: 1px solid var(--line);
+  padding: 16px 0 8px;
+}
+.mvCarry .mvFields {
+  margin: 10px 0;
+}
+.mvLift {
+  font-size: 14px;
+}
+.mvPreview .mvKey {
+  font-size: 12px;
+  color: #225490;
+  margin: 9px 4px 0;
+}
+.mvFlights {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+.mvFlights button {
+  flex: 1;
+  font-size: 13px;
+  background: #f3f6fb;
+}
+.mvFlights button[aria-pressed="true"] {
+  background: #dfedff;
+  color: #0d54bd;
+}
+@media (max-width: 650px) {
+  .mvStations button {
+    min-width: 0;
+    font-size: clamp(11px, 3.25vw, 13px);
+    padding-inline: 0;
+  }
+  .mvStations small {
+    font-size: clamp(10px, 3vw, 12px);
+  }
+  .mvFlights button,
+  .mvCard .mvTurns button {
+    font-size: 12px;
+  }
+}
+
+.mvKey button {
+  color: #175bc2;
+  padding: 0 12px;
+  background: #eaf2ff;
+  margin-top: 5px;
+}
+.mvCarry .mvRow {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}

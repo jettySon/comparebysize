@@ -22,6 +22,8 @@ import {
   PanelsTopLeft,
   Rotate3D,
   Lightbulb,
+  StairsArrowUpRight,
+  Users,
 } from "lucide-react";
 import {
   example,
@@ -29,7 +31,7 @@ import {
   level,
   limits,
   frame,
-  stages,
+  routeStages,
   inspect,
   suggest,
   readMove,
@@ -44,6 +46,7 @@ import { measure } from "../bed-size-comparison/drawing";
 import { livingPath, bedPath } from "../catalog";
 import { DeviceSave } from "../saved";
 import { Field } from "../length-field";
+import { stairs } from "../stair-model";
 import { Stage } from "./stage";
 
 const subscribe = () => () => {};
@@ -65,6 +68,17 @@ const labels = {
   depth: "Depth",
   height: "Height",
   padding: "Wrap per side",
+  threshold: "Threshold",
+  carry: "Carry height",
+  sideSpace: "Each side",
+  endSpace: "Each end",
+  workerHeight: "Mover height",
+  stairWidth: "Stair width",
+  headroom: "Headroom",
+  riser: "Riser",
+  tread: "Tread",
+  landingWidth: "Landing width",
+  landingDepth: "Landing depth",
   doorWidth: "Door width",
   doorHeight: "Door height",
   hallWidth: "Hall width",
@@ -77,11 +91,17 @@ const labels = {
   carHeight: "Cabin height",
   bend: "Corner reserve",
 };
-const stations = { door: "Doorway", hall: "Hallway", lift: "Elevator" };
+const stations = {
+  door: "Doorway",
+  hall: "Hallway",
+  lift: "Elevator",
+  stairs: "Stairs",
+};
 const stationIcons = {
   door: DoorOpen,
   hall: CornerUpRight,
   lift: MoveVertical,
+  stairs: StairsArrowUpRight,
 };
 const angleLabels = { yaw: "Rotate", tilt: "Tilt up", roll: "Roll" };
 const decode = (raw: string) =>
@@ -146,6 +166,8 @@ function AnglesPanel({ s, change }: Tools) {
   );
 }
 function Measurements({ s, change, r }: Tools & { r: Section }) {
+  const { rise, run, flight, angle } = stairs(s);
+  const pitch = Math.round((Math.atan2(s.riser, s.tread) * 180) / Math.PI);
   const fields = (...list: Dimension[]) => (
     <div className="mvFields">
       {list.map((k) => {
@@ -188,7 +210,11 @@ function Measurements({ s, change, r }: Tools & { r: Section }) {
         each face.
       </p>
       <div className="mvRow">
-        <h2>{stations[s.stage]} sizes</h2>
+        <h2>
+          {s.stage === "stairs"
+            ? "Stair dimensions"
+            : stations[s.stage] + " sizes"}
+        </h2>
         <a href="#route">See path ↑</a>
       </div>
       {s.stage === "hall" && (
@@ -204,19 +230,107 @@ function Measurements({ s, change, r }: Tools & { r: Section }) {
           ))}
         </div>
       )}
-      {s.stage === "door"
-        ? fields("doorWidth", "doorHeight")
-        : s.stage === "hall"
-          ? s.turn === "straight"
-            ? fields("hallWidth", "ceiling")
-            : fields("hallWidth", "exitWidth", "ceiling")
-          : fields(
-              "liftDoor",
-              "liftHeight",
-              "carWidth",
-              "carDepth",
-              "carHeight",
-            )}
+      {s.stage === "door" ? (
+        <>
+          {fields("doorWidth", "doorHeight", "threshold")}
+          <p>
+            Measure door height from the floor to the lintel. Carry height must
+            clear the threshold.
+          </p>
+        </>
+      ) : s.stage === "stairs" ? (
+        <>
+          <div className="group mvTurns" aria-label="Stair layout">
+            {(["straight", "quarter", "return"] as const).map((k) => (
+              <button
+                key={k}
+                aria-pressed={s.stairTurn === k}
+                onClick={() => change({ stairTurn: k })}
+              >
+                {k === "straight"
+                  ? "Straight"
+                  : k === "quarter"
+                    ? "90° turn"
+                    : "180° turn"}
+              </button>
+            ))}
+          </div>
+          {fields("stairWidth", "headroom", "riser", "tread")}
+          <label className="mvSteps">
+            Steps per flight
+            <input
+              type="range"
+              min="1"
+              max="30"
+              value={s.steps}
+              aria-label="Steps per flight"
+              onChange={(e) => change({ steps: +e.target.value })}
+            />
+            <output>{s.steps}</output>
+          </label>
+          {angle !== 0 && fields("landingWidth", "landingDepth")}
+          <div className="mvPitch">
+            <b>
+              {angle ? "Two equal flights" : "One flight"} · {pitch}°
+            </b>
+            <p>
+              Each climbs {measure(rise, s.unit)} over {measure(run, s.unit)}.
+            </p>
+            <button onClick={() => change({ yaw: 0, tilt: pitch })}>
+              Try {pitch}° uphill tilt
+            </button>
+          </div>
+          <p>
+            Use clear width between rails and vertical headroom above the line
+            through the step edges.{" "}
+            {angle !== 0 && "The entire turn must fit on the landing."}{" "}
+            {angle === 180 &&
+              flight < s.stairWidth &&
+              "Each flight is limited to half the landing width (" +
+                measure(flight, s.unit) +
+                ")."}
+          </p>
+        </>
+      ) : s.stage === "hall" ? (
+        s.turn === "straight" ? (
+          fields("hallWidth", "ceiling")
+        ) : (
+          fields("hallWidth", "exitWidth", "ceiling")
+        )
+      ) : (
+        fields("liftDoor", "liftHeight", "carWidth", "carDepth", "carHeight")
+      )}
+      <div className="mvCarry" id="crew">
+        <div className="mvRow">
+          <h2>
+            <Users /> Carry &amp; crew
+          </h2>
+          <a href="#route">View ↑</a>
+        </div>
+        {fields("carry")}
+        <p>
+          Gap under the load above the floor or stair slope. Applies to all
+          sections.
+        </p>
+        <label className="mvLift">
+          <input
+            type="checkbox"
+            checked={s.crew === "yes"}
+            onChange={(e) => change({ crew: e.target.checked ? "yes" : "no" })}
+          />
+          Reserve mover space
+        </label>
+        {s.crew === "yes" && (
+          <>
+            {fields("sideSpace", "endSpace", "workerHeight")}
+            <p>
+              Blue dashes show the space around the load. Reserve room for hands
+              on both sides and for movers ahead and behind. Enter standing
+              height separately.
+            </p>
+          </>
+        )}
+      </div>
       <p className="mvInline" data-status={verdict(r)}>
         {verdict(r)} · {labels[r.worst.key]} · {gap(r.worst.gap, s.unit)}
       </p>
@@ -232,6 +346,23 @@ function Measurements({ s, change, r }: Tools & { r: Section }) {
           }
         />{" "}
         Include elevator
+      </label>
+      <label className="mvLift">
+        <input
+          type="checkbox"
+          checked={s.includeStairs === "yes"}
+          onChange={(e) =>
+            change({
+              includeStairs: e.target.checked ? "yes" : "no",
+              stage: e.target.checked
+                ? "stairs"
+                : s.stage === "stairs"
+                  ? "door"
+                  : s.stage,
+            })
+          }
+        />
+        Include stairs
       </label>
       <p>
         Use the narrowest open space. Choose another section above to edit its
@@ -289,7 +420,7 @@ export default function Planner({ start }: { start: Move | null }) {
     }
   }
   const { result, route, common, local } = useMemo(() => {
-    const route = stages.filter((k) => k !== "lift" || s.elevator === "yes");
+    const route = routeStages(s);
     const result = inspect(s);
     const common = route.every((k) => result[k].clear)
       ? null
@@ -301,6 +432,13 @@ export default function Planner({ start }: { start: Move | null }) {
   const r = result[s.stage],
     pose = common ?? local;
   const count = route.filter((k) => result[k].clear).length;
+  const liftOverSill = Number((s.threshold + 10).toFixed(4));
+  const canRaise =
+    s.stage === "door" &&
+    s.threshold > 0 &&
+    s.carry <= s.threshold &&
+    liftOverSill <= limits("carry")[1] &&
+    inspect({ ...s, carry: liftOverSill }).door.clear;
   const Flag = r.clear ? CircleCheck : CircleAlert;
   return (
     <>
@@ -373,6 +511,17 @@ export default function Planner({ start }: { start: Move | null }) {
                   </button>
                 );
               })}
+              {s.includeStairs === "no" && (
+                <button
+                  className="mvAdd"
+                  onClick={() =>
+                    change({ includeStairs: "yes", stage: "stairs" })
+                  }
+                >
+                  <StairsArrowUpRight />
+                  <span>+ Stairs</span>
+                </button>
+              )}
             </div>
             <Stage s={s} r={r} />
             <div
@@ -397,6 +546,20 @@ export default function Planner({ start }: { start: Move | null }) {
               </div>
               <a href="#measurements">Edit sizes</a>
             </div>
+            {s.crew === "yes" && (
+              <p className="mvKey">Dashed blue outline includes mover space.</p>
+            )}
+            {s.stage === "door" && s.threshold > 0 && (
+              <p className="mvKey">
+                Threshold {measure(s.threshold, s.unit)} · Carry height{" "}
+                {measure(s.carry, s.unit)}
+                {canRaise && (
+                  <button onClick={() => change({ carry: liftOverSill })}>
+                    Raise to {measure(liftOverSill, s.unit)}
+                  </button>
+                )}
+              </p>
+            )}
             <div className="mvAdvice">
               <Lightbulb />
               <div>
@@ -424,7 +587,10 @@ export default function Planner({ start }: { start: Move | null }) {
             <h2>Clearance by section</h2>
             <p>
               Each section starts at the same angles. Gaps are total spare
-              space, before allowing room for hands.
+              space.{" "}
+              {s.crew === "yes"
+                ? "Width and depth include your mover allowances."
+                : "Enable Reserve mover space to include hands and people."}
             </p>
             <table aria-label="Clearance by section">
               <thead>
@@ -473,7 +639,10 @@ export default function Planner({ start }: { start: Move | null }) {
             </p>
             <p>
               Allow space between sections to reposition. Other routes may work.
-              Check stairs, thresholds, hands and real-world clearance
+              Stairs use a continuous slope over the step edges and a level
+              landing. The load keeps its tilt through the turn. The threshold
+              is a raised strip between level floors. Mover space is a geometric
+              allowance. Verify actual access, lifting ability and obstacles
               separately.
             </p>
             <nav>

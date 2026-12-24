@@ -1,3 +1,4 @@
+import { onStairs, stairChecks } from "./stair-model";
 import type { Unit } from "./model";
 
 export const items = {
@@ -6,7 +7,7 @@ export const items = {
   mattress: { length: 2030, depth: 1520, height: 270 },
   box: { length: 1200, depth: 800, height: 900 },
 };
-export const stages = ["door", "hall", "lift"] as const;
+export const stages = ["door", "hall", "lift", "stairs"] as const;
 export type Stage = (typeof stages)[number];
 export type Angles = { yaw: number; tilt: number; roll: number };
 const choices = {
@@ -15,10 +16,24 @@ const choices = {
   unit: ["cm", "mm", "in"],
   turn: ["right", "straight"],
   elevator: ["yes", "no"],
+  includeStairs: ["yes", "no"],
+  crew: ["yes", "no"],
+  stairTurn: ["straight", "quarter", "return"],
 };
 const sizes = {
   ...items.sofa,
   padding: 0,
+  threshold: 0,
+  carry: 0,
+  sideSpace: 50,
+  endSpace: 400,
+  workerHeight: 1750,
+  stairWidth: 1100,
+  riser: 170,
+  tread: 280,
+  headroom: 2450,
+  landingWidth: 1650,
+  landingDepth: 1650,
   doorWidth: 900,
   doorHeight: 2050,
   hallWidth: 1250,
@@ -38,6 +53,10 @@ export type Move = typeof sizes &
     stage: Stage;
     turn: "right" | "straight";
     elevator: "yes" | "no";
+    includeStairs: "yes" | "no";
+    crew: "yes" | "no";
+    stairTurn: "straight" | "quarter" | "return";
+    steps: number;
   };
 export const level = { yaw: 0, tilt: 0, roll: 0 };
 export const example: Move = {
@@ -48,9 +67,30 @@ export const example: Move = {
   stage: "door",
   turn: "right",
   elevator: "yes",
+  includeStairs: "no",
+  crew: "no",
+  steps: 8,
+  stairTurn: "quarter",
 };
-export const limits = (name: Dimension) =>
-  name === "padding" ? [0, 300] : [10, 10000];
+export const limits = (name: Dimension) => {
+  if (name === "padding") return [0, 300];
+  if (
+    name === "threshold" ||
+    name === "carry" ||
+    name === "sideSpace" ||
+    name === "endSpace"
+  )
+    return [0, 2000];
+  if (name === "riser" || name === "tread") return [10, 800];
+  return [10, 10000];
+};
+export function routeStages(s: Move) {
+  return stages.filter(
+    (k) =>
+      (k !== "lift" || s.elevator === "yes") &&
+      (k !== "stairs" || s.includeStairs === "yes"),
+  );
+}
 export function moveQuery(s: Move) {
   const q = new URLSearchParams();
   for (const k of Object.keys(example) as (keyof Move)[])
@@ -71,23 +111,28 @@ export function readMove(q: URLSearchParams): Move | null {
       Object.assign(s, { [k]: v });
     } else {
       const angle = Object.hasOwn(level, k);
-      const [min, max] = angle ? [0, 90] : limits(k as Dimension);
+      const [min, max] =
+        k === "steps" ? [1, 30] : angle ? [0, 90] : limits(k as Dimension);
       if (
         !/^\d{1,5}(\.\d{1,4})?$/.test(v) ||
         +v < min ||
         +v > max ||
-        (angle && !Number.isInteger(+v))
+        ((angle || k === "steps") && !Number.isInteger(+v))
       )
         return null;
       Object.assign(s, { [k]: +v });
     }
+  }
+  if (s.stage === "stairs") {
+    if (s.includeStairs === "no" && q.has("includeStairs")) return null;
+    s.includeStairs = "yes";
   }
   if (s.stage === "lift" && s.elevator === "no") return null;
   return s;
 }
 
 // X right, Y up, -Z forward. The three vectors are half-edges, including wrapping.
-type Vector = [number, number, number];
+export type Vector = [number, number, number];
 const rad = Math.PI / 180;
 const snap = (n: number) => (Math.abs(n) < 1e-8 ? 0 : n);
 export function frame(s: Move, yaw = s.yaw) {
@@ -108,7 +153,22 @@ export function frame(s: Move, yaw = s.yaw) {
   const extent = (i: number) => axes.reduce((n, e) => n + Math.abs(e[i]), 0);
   return { axes, x: extent(0), y: extent(1), z: extent(2) };
 }
-type Frame = ReturnType<typeof frame>;
+export type Frame = ReturnType<typeof frame>;
+// Minkowski sum of the load footprint and a rectangle in travel axes.
+// The reserve follows the turn without tipping when the load tilts.
+export function workspace(s: Move, f: Frame, rotation = 0): Frame {
+  if (s.crew === "no") return f;
+  const c = Math.cos(rotation * rad),
+    d = Math.sin(rotation * rad);
+  const side: Vector = [s.sideSpace * c, 0, s.sideSpace * d];
+  const end: Vector = [-s.endSpace * d, 0, s.endSpace * c];
+  return {
+    axes: [...f.axes, side, end],
+    x: f.x + Math.abs(side[0]) + Math.abs(end[0]),
+    z: f.z + Math.abs(side[2]) + Math.abs(end[2]),
+    y: f.y,
+  };
+}
 
 // With the footprint against both outside walls, its center is (x,z).
 // Test separation from the forbidden quadrant [A,∞) × [B,∞). Candidate
@@ -130,15 +190,20 @@ export function corner(f: Frame, A: number, B: number) {
 }
 function sweep(s: Move) {
   const value = (angle: number) =>
-    corner(frame(s, s.yaw + angle), s.hallWidth, s.exitWidth);
+    corner(
+      workspace(s, frame(s, s.yaw + angle), angle),
+      s.hallWidth,
+      s.exitWidth,
+    );
   // A rotating vertex moves at most R per radian. Both the center offset
   // and support function change by at most this much. The same 2R bound
   // holds for the maximum over all positive normalized separating normals.
-  const diameter = Math.hypot(
-    s.length + 2 * s.padding,
-    s.height + 2 * s.padding,
-    s.depth + 2 * s.padding,
-  );
+  const diameter =
+    Math.hypot(
+      s.length + 2 * s.padding,
+      s.height + 2 * s.padding,
+      s.depth + 2 * s.padding,
+    ) + (s.crew === "yes" ? 2 * Math.hypot(s.sideSpace, s.endSpace) : 0);
   let best = Infinity,
     angle = 0,
     lower = Infinity,
@@ -165,8 +230,9 @@ function sweep(s: Move) {
   bound(0, 90, sample(0), sample(90));
   return { best, lower, angle };
 }
-type Check = { key: Dimension | "bend"; gap: number; at: number };
+export type Check = { key: Dimension | "bend"; gap: number; at: number };
 function section(checks: Check[], inset = 0, uncertain = false) {
+  for (const row of checks) row.gap = snap(row.gap);
   const worst = checks.reduce((a, b) => (a.gap <= b.gap ? a : b));
   return {
     checks,
@@ -177,8 +243,17 @@ function section(checks: Check[], inset = 0, uncertain = false) {
   };
 }
 export type Section = ReturnType<typeof section>;
-function checks(s: Move) {
-  const { x, y, z, axes } = frame(s);
+function checks(s: Move, withStairs = true) {
+  const f = frame(s),
+    space = workspace(s, f);
+  const { x, z } = space,
+    { y, axes } = f;
+  const height = 2 * y + s.carry;
+  function crew(limit: number, at: number): Check[] {
+    return s.crew === "yes"
+      ? [{ key: "workerHeight", gap: snap(limit - s.workerHeight), at }]
+      : [];
+  }
   // At the aperture show the instant a limiting corner actually crosses
   // the threshold, even for an oblique or tilted load.
   function crossing(axis: 0 | 1, lift = false) {
@@ -198,20 +273,38 @@ function checks(s: Move) {
   return {
     door: [
       check("doorWidth", 2 * x, crossing(0)),
-      check("doorHeight", 2 * y, crossing(1)),
+      check("doorHeight", height, crossing(1)),
+      ...(s.threshold > 0
+        ? [
+            {
+              key: "threshold" as const,
+              gap: snap(s.carry - s.threshold),
+              at: 100 - crossing(1),
+            },
+          ]
+        : []),
+      ...crew(s.doorHeight - s.threshold, 50),
     ],
     hall: [
       check("hallWidth", 2 * x, 10),
-      check("ceiling", 2 * y),
+      check("ceiling", height),
       ...(s.turn === "right" ? [check("exitWidth", 2 * x, 90)] : []),
+      ...crew(s.ceiling, 50),
     ],
     lift: [
       check("liftDoor", 2 * x, crossing(0, true)),
-      check("liftHeight", 2 * y, crossing(1, true)),
+      check("liftHeight", height, crossing(1, true)),
       check("carWidth", 2 * x, 100),
       check("carDepth", 2 * z, 100),
-      check("carHeight", 2 * y, 100),
+      check("carHeight", height, 100),
+      ...crew(
+        Math.min(s.carHeight, s.liftHeight),
+        s.carHeight < s.liftHeight ? 100 : 50,
+      ),
     ],
+    stairs: withStairs
+      ? [...stairChecks(s, f, space), ...crew(s.headroom, 17.5)]
+      : [],
   };
 }
 function hallway(s: Move, rows: Check[]) {
@@ -231,6 +324,7 @@ export function inspect(s: Move) {
     door: section(c.door),
     hall: hallway(s, c.hall),
     lift: section(c.lift),
+    stairs: section(c.stairs),
   };
 }
 
@@ -249,13 +343,17 @@ for (let i = 5; i < 90; i += 5) {
 export function suggest(s: Move, route: readonly Stage[]) {
   for (const pose of poses) {
     const next = { ...s, ...pose };
-    const c = checks(next);
+    const c = checks(next, route.includes("stairs"));
     if (route.some((k) => c[k].some((row) => row.gap <= 0))) continue;
     if (route.includes("hall") && s.turn === "right") {
       if (
         [45, 30, 60].some(
           (a) =>
-            corner(frame(next, next.yaw + a), s.hallWidth, s.exitWidth) <= 0,
+            corner(
+              workspace(next, frame(next, next.yaw + a), a),
+              s.hallWidth,
+              s.exitWidth,
+            ) <= 0,
         )
       )
         continue;
@@ -271,17 +369,41 @@ export function suggest(s: Move, route: readonly Stage[]) {
 export function position(s: Move, r: Section, percent: number) {
   const t = percent / 100,
     bend = s.stage === "hall" && s.turn === "right";
+  if (s.stage === "stairs") {
+    const start = frame(s);
+    const path = onStairs(s, start, workspace(s, start), t);
+    const yaw = s.yaw + path.rotation,
+      f = frame(s, yaw);
+    return { ...path, yaw, f, space: workspace(s, f, path.rotation) };
+  }
   const yaw =
     s.yaw + (bend ? 90 * Math.min(1, Math.max(0, (t - 0.25) * 2)) : 0);
-  const f = frame(s, yaw);
+  const f = frame(s, yaw),
+    space = workspace(s, f, yaw - s.yaw);
   let x = 0,
-    z = (f.z + 200) * (1 - 2 * t);
+    z = (space.z + 200) * (1 - 2 * t);
   if (bend) {
-    x = f.x + r.inset + Math.max(0, 4 * t - 3) * (s.hallWidth + 200 - r.inset);
-    z = f.z + r.inset + Math.max(0, 1 - 4 * t) * (s.exitWidth + 200 - r.inset);
+    x =
+      space.x +
+      r.inset +
+      Math.max(0, 4 * t - 3) * (s.hallWidth + 200 - r.inset);
+    z =
+      space.z +
+      r.inset +
+      Math.max(0, 1 - 4 * t) * (s.exitWidth + 200 - r.inset);
   } else if (s.stage === "lift") {
-    z = (f.z + 150) * (1 - t) - (s.carDepth * t) / 2;
+    z = (space.z + 150) * (1 - t) - (s.carDepth * t) / 2;
   }
-  return { x, y: f.y, z, yaw, f };
+  return {
+    x,
+    y: f.y + s.carry,
+    z,
+    yaw,
+    f,
+    space,
+    floor: 0,
+    phase: "flat" as const,
+    rotation: yaw - s.yaw,
+  };
 }
 export type Position = ReturnType<typeof position>;

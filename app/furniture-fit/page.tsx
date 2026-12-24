@@ -7,9 +7,9 @@ import "./moving.css";
 type Props = { searchParams: Promise<Query> };
 export async function generateMetadata({ searchParams }: Props) {
   const title =
-    "Furniture Fit Calculator for Doors, Hallways & Elevators | CompareBySize";
+    "Furniture Fit Calculator for Doors, Stairs & Elevators | CompareBySize";
   const description =
-    "Move a sofa, mattress or wardrobe through a doorway, around a corner and into an elevator in 3D. Check clearances and try different carrying angles.";
+    "Check a furniture move in 3D through doors, around corners, up stairs and into elevators. Test stair landings, thresholds, carrying angles and space for movers.";
   const url = origin + movingPath;
   return {
     title,
