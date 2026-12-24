@@ -64,7 +64,7 @@ test("keyboard only", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Share comparison" }),
   ).toBeFocused();
-  const stepsToPreset = 11;
+  const stepsToPreset = 12;
   for (let n = 0; n < stepsToPreset; n++) await press("Tab");
   await expect(page.getByRole("button", { name: "55″" }).first()).toBeFocused();
   await press("Enter");

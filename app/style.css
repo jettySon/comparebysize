@@ -2012,7 +2012,7 @@ body:has(.qrDialog[open]) {
 }
 
 .modeTabs .sofaLink + .deskLink { margin-left: 0; }
-@media (min-width: 781px) and (max-width: 1010px) {
+@media (min-width: 781px) and (max-width: 1130px) {
   .modeTabs :is(button,.deskLink) { padding-inline: 6px; gap: 5px; font-size: 13px; }
   .modeTabs .deskLink span:first-of-type { display: none; }
   .modeTabs .deskLink span:last-child { display: inline; }
@@ -2020,7 +2020,7 @@ body:has(.qrDialog[open]) {
 @media (max-width: 780px) {
   .modeTabs :is(button,.deskLink) { flex-direction: column; gap: 3px; line-height: 1.1; padding: 0 0 6px; min-height: 52px; }
 }
-@media (max-width: 350px) {
+@media (max-width: 510px) {
   .modeTabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .modeTabs .deskLink { margin: 0; }
 }

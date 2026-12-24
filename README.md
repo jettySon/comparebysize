@@ -38,6 +38,24 @@ npm start -- -H 127.0.0.1 -p 3132
 
 Google Chrome이 설치된 환경에서 다른 터미널로 `npm run browser`를 실행하면 Playwright가 3132 포트의 프로덕션 서버를 Chrome과 WebKit에서 검사한다. WebKit의 iPhone 에뮬레이션은 실제 iOS Safari 검증과 구분한다.
 
+## M10 · 가구 반입 시뮬레이터
+
+홈의 **Moving**에서 [Furniture fit simulator](https://comparebysize.com/furniture-fit)를 연다. 거실의 **Check delivery fit**은 소파 폭과 전체 깊이, 단위, 활성화된 방문의 폭과 예시 높이를 전달한다. 리클라이너는 닫힌 상태로 계산한다. 소파 높이 기본값 95cm는 실측치로 바꾼다.
+
+1. **Edit sizes**에서 소파, 옷장, 매트리스, 상자를 골라 다리와 손잡이를 포함한 외곽 길이·깊이·높이를 입력한다. 포장 두께는 각 면에 더해진다.
+2. **Doorway**, **Hallway**, **Elevator**를 차례로 선택해 통과할 수 있는 최소 치수를 입력한다. 복도는 직선 또는 90도 모퉁이, 엘리베이터는 입구와 내부를 별도로 계산한다. 계단 없는 경로에서 엘리베이터를 쓰지 않는다면 **Include elevator**를 해제한다.
+3. **Rotate**로 수평 회전하고 **Tilt up**으로 긴 축을 들어 올리거나 **Roll**로 옆으로 눕힌다. 추천 버튼은 현재 설정의 모든 구간 또는 선택한 구간에서 여유가 확인된 예시만 제시한다. 다른 자세는 슬라이더로 확인한다.
+4. 재생하거나 진행 막대를 움직인다. **Tightest**로 가장 좁은 지점을 보고 확대 버튼으로 가구를 따라간다. **Plan**은 위에서 본 경로이고 **Front**는 입구에 투영한 외곽이다. WebGL을 사용할 수 없으면 평면도와 치수표를 쓴다. 기기에서 이름별로 저장하거나 **Share**로 설정 링크를 보낸다.
+
+여유는 양쪽을 합친 치수 차이다. 모퉁이는 두 복도 폭을 동시에 줄일 수 있는 양이나 늘려야 하는 양을 추정한다. 딱 맞거나 회전 여유가 수치 오차 이내인 경우 통과 추천에서 제외한다. 각 구간 시작 전에 자세를 잡을 공간이 있다고 가정한다. 가구는 휘지 않는 직육면체로 보고 입구에는 정면으로 직진한다. 구간 사이의 연결 공간, 손과 작업자, 계단, 문턱, 분해·변형과 다른 진입 궤적은 별도 확인이 필요하다. 재생은 막히는 경우에도 시도한 경로 끝까지 보여 준다.
+
+```sh
+node --import tsx --test tests/moving.test.ts
+TEST_URL=http://127.0.0.1:3245 npm run browser -- tests/moving.spec.ts --workers=1
+```
+
+위 브라우저 명령은 `npm start -- -H 127.0.0.1 -p 3245`로 띄운 프로덕션 서버를 사용한다.
+
 ## M9 · 소파와 3D 거실
 
 [Living room planner](https://comparebysize.com/living-room-planner)에서 예시 거실을 바로 편집한다. TV 비교의 **Living room** 또는 모바일 **Sofas**로 들어가면 비교 중인 화면 2~4개와 기준, 단위, 시청 거리, 선택한 TV와 3D 방 설정을 가져온다. 2D에서는 기준 TV를 사용한다.

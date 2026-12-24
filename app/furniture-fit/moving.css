@@ -1,0 +1,524 @@
+.moving {
+  padding-bottom: 48px;
+  font-variant-numeric: tabular-nums;
+}
+.moving :is(a, button):focus-visible {
+  outline: 3px solid #f29319;
+  outline-offset: 2px;
+}
+.moving a {
+  color: #145bc8;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.moving a:hover {
+  text-decoration: underline;
+}
+.moving p {
+  display: block;
+  color: #52617a;
+  line-height: 1.55;
+  font-size: 14px;
+  margin: 0;
+}
+.mvHeading,
+.mvRow,
+.mvOrbit,
+.mvPlayback,
+.mvResult,
+.mvAdvice,
+.mvStations,
+.mvLift,
+.mvChecks nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mvHeading {
+  margin: 24px 0 20px;
+}
+.mvHeading h1 {
+  margin-right: auto;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.17;
+}
+.mvGrid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 18px;
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  min-width: 0;
+}
+.mvCard {
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 15px #27427106;
+  border-radius: 20px;
+  min-width: 0;
+  padding: 20px;
+}
+.mvCard h2 {
+  font-size: 19px;
+  line-height: 1.28;
+}
+.mvRow {
+  justify-content: space-between;
+  gap: 5px;
+}
+.mvAngles {
+  grid-column: 1;
+  grid-row: 1;
+  padding-top: 11px;
+}
+.mvCard label {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: #405370;
+}
+.mvAngles label {
+  display: grid;
+  grid-template-columns: 65px 1fr 46px;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+.mvAngles button {
+  color: #155ac6;
+}
+.mvAngles output {
+  font-weight: 800;
+  text-align: right;
+  color: #195dcc;
+}
+.mvCard input[type="range"] {
+  accent-color: var(--blue);
+  cursor: pointer;
+  min-width: 0;
+}
+.mvAngles p {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  margin: 4px 0;
+}
+.mvMeasure {
+  grid-column: 1;
+  grid-row: 2/4;
+}
+.mvItems,
+.mvFields {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 13px 0;
+}
+.mvItems {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.mvItems button {
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  padding: 10px 0;
+}
+.mvItems button[aria-pressed="true"],
+.mvStations button[aria-pressed="true"] {
+  border-color: #397afa;
+  background: #eef5ff;
+  color: #155bc8;
+}
+.mvMeasure .livingField {
+  display: block;
+  min-width: 0;
+  font-size: 12px;
+  color: #425471;
+}
+.mvMeasure .livingField input {
+  border: 1px solid #d0d9e6;
+  border-radius: 10px;
+  padding: 0 11px;
+  margin-top: 4px;
+  font-size: 16px;
+}
+.mvMeasure .livingField span {
+  color: #b62a18;
+}
+.mvMeasure .mvRow {
+  margin: 16px 0 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.mvMeasure .group button {
+  flex: 1;
+}
+.mvLift {
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.mvLift input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--blue);
+}
+.mvPreview {
+  grid-column: 2;
+  grid-row: 1/3;
+  padding: 14px;
+  scroll-margin-top: 8px;
+}
+.mvStations {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mvStations button {
+  flex: 1;
+  line-height: 1.3;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 3px;
+}
+.mvStations small {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+}
+.moving [data-status] {
+  color: #8c5408;
+}
+.moving [data-status="Clear"] {
+  color: #057161;
+}
+.moving [data-status="Blocked"] {
+  color: #b4361b;
+}
+.mvScene {
+  position: relative;
+  height: clamp(345px, 45vh, 490px);
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 48% 38%, #fcfdff, #e5ecf7);
+  overflow: hidden;
+}
+.mvScene canvas,
+.mvScene svg.diagram {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  inset: 0;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.mvScene canvas:active {
+  cursor: grabbing;
+}
+.mvScene svg.diagram {
+  padding: 36px 20px;
+  cursor: default;
+}
+.mvViews,
+.mvOrbit,
+.mvBadge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  box-shadow: 0 2px 8px #1f42751c;
+  background: #fff;
+  border-radius: 11px;
+}
+.mvViews.group {
+  background: #fff;
+  padding: 0;
+}
+.mvViews.group button {
+  font-size: 13px;
+  padding: 0 11px;
+}
+.mvViews.group [aria-pressed="true"] {
+  background: #16365e;
+  color: white;
+  box-shadow: none;
+}
+.mvOrbit {
+  inset: auto 10px 10px auto;
+  gap: 0;
+}
+.mvBadge {
+  top: auto;
+  bottom: 12px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #435978;
+  pointer-events: none;
+}
+.mvPlayback {
+  margin: 10px 0;
+  gap: 10px;
+}
+.mvPlayback button {
+  flex: none;
+}
+.mvPlayback input {
+  flex: 1;
+  width: 0;
+}
+.mvPlayback button.primary {
+  padding: 0;
+}
+.mvPlayback button.primary svg {
+  margin: 0;
+}
+.mvPlayback output {
+  font-size: 13px;
+  text-align: right;
+  min-width: 40px;
+}
+.mvPlayback button:last-child {
+  padding: 0 7px;
+  color: #225490;
+  gap: 5px;
+}
+.mvResult,
+.mvAdvice {
+  padding: 12px 14px;
+  background: #fff5de;
+  border-radius: 12px;
+}
+.mvResult[data-status="Clear"] {
+  background: #e6f7f2;
+}
+.mvResult[data-status="Blocked"] {
+  background: #fff0ea;
+}
+.mvResult p {
+  color: inherit;
+}
+.mvResult a,
+.mvAdvice button {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.mvAdvice {
+  background: none;
+  padding-bottom: 0;
+}
+.mvAdvice > svg {
+  color: #ad6906;
+}
+.mvAdvice button {
+  background: #eaf2ff;
+  color: #1457c8;
+  padding: 0 13px;
+}
+.mvAdvice button:hover {
+  background: #dbeaff;
+}
+.mvChecks {
+  grid-column: 2;
+  grid-row: 3;
+}
+.mvChecks p {
+  margin-top: 9px;
+}
+.mvChecks table {
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+  margin: 14px 0 22px;
+}
+.mvChecks :is(th, td) {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.mvChecks thead {
+  font-size: 12px;
+  background: #f6f8fc;
+  color: #506283;
+}
+.mvChecks td:last-child,
+.mvChecks thead th:last-child {
+  text-align: right;
+}
+.mvChecks nav {
+  margin-top: 12px;
+  gap: 18px;
+}
+@media (max-width: 1000px) {
+  .mvGrid {
+    grid-template-columns: 318px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .mvCard {
+    padding: 14px;
+  }
+  .mvPreview {
+    padding: 10px;
+  }
+  .mvAdvice,
+  .mvResult {
+    padding: 9px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .mvAdvice {
+    flex-wrap: wrap;
+  }
+  .mvAdvice button {
+    margin-left: 0;
+    flex-grow: 1;
+  }
+  .mvAdvice > svg,
+  .mvStations svg {
+    display: none;
+  }
+  .mvStations button {
+    text-align: center;
+  }
+  .mvCard p,
+  .mvChecks table {
+    font-size: 13px;
+  }
+  .mvItems button {
+    font-size: 11px;
+  }
+}
+@media (max-width: 830px) {
+  .mvGrid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .moving.wrap {
+    max-width: 620px;
+  }
+  .mvHeading {
+    margin: 14px 0;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .mvHeading h1 {
+    font-size: 23px;
+  }
+  .mvHeading > button span {
+    display: none;
+  }
+  .mvScene {
+    height: clamp(272px, 38svh, 400px);
+  }
+  .mvAdvice {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .mvAdvice button {
+    flex: 0 1 auto;
+    min-width: 86px;
+    padding: 0 8px;
+  }
+  .mvPlayback {
+    gap: 6px;
+  }
+  .mvPlayback button:last-child {
+    padding: 0 2px;
+    font-size: 13px;
+  }
+  .mvAngles {
+    padding-top: 7px;
+  }
+  .mvPreview {
+    border-radius: 16px;
+  }
+  .mvMeasure {
+    scroll-margin-top: 10px;
+  }
+}
+@media (max-width: 510px) {
+  .mvHeading h1 {
+    flex-basis: 100%;
+    font-size: 24px;
+  }
+  .mvHeading .group {
+    margin-right: auto;
+  }
+  .mvStations {
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .mvStations button {
+    font-size: 13px;
+    padding: 6px 2px;
+  }
+  .mvViews.group button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .mvScene svg.diagram {
+    padding: 48px 10px;
+  }
+  .mvScene canvas {
+    top: 39px;
+    height: calc(100% - 73px);
+  }
+  .mvViews,
+  .mvOrbit {
+    left: 5px;
+    top: 5px;
+  }
+  .mvOrbit {
+    inset: auto 5px 5px auto;
+  }
+  .mvBadge {
+    bottom: 7px;
+  }
+  .mvPlayback {
+    margin: 6px 0;
+  }
+  .mvAdvice,
+  .mvResult {
+    font-size: 13px;
+  }
+  .mvAdvice {
+    padding: 8px 2px 0;
+  }
+  .mvAdvice button,
+  .mvResult a,
+  .mvResult p,
+  .mvAdvice p {
+    font-size: 12px;
+  }
+  .mvChecks :is(th, td) {
+    padding: 8px 2px;
+    font-size: 12px;
+  }
+  .mvItems button {
+    font-size: clamp(10px, 3.1vw, 12px);
+  }
+}
+.mvScene .mvZoom {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: white;
+  box-shadow: 0 2px 8px #1f42751c;
+}
+.mvScene .mvZoom[aria-pressed="true"] {
+  background: #16365e;
+  color: white;
+}
+.mvMeasure .mvInline {
+  font-size: 13px;
+  font-weight: 800;
+}
+@media (max-width: 510px) {
+  .mvScene .mvZoom {
+    top: 5px;
+    right: 5px;
+  }
+}

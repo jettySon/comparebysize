@@ -9,7 +9,7 @@ import { QRReceipt } from "./qr";
 import { readQR } from "./qr-model";
 import type { Entry } from "./saved-model";
 import { returnLayout, resumeLiving, livingQuery, type Living } from "./living-model";
-import { bedPath, deskPath, livingPath } from "./catalog";
+import { bedPath, deskPath, livingPath, movingPath } from "./catalog";
 import { changed, signal, observeJourney } from "./usage";
 import {
   lazy,
@@ -22,6 +22,7 @@ import {
 } from "react";
 import {
   BedDouble,
+  Truck,
   Sofa,
   MonitorCog,
   ScanLine,
@@ -446,6 +447,9 @@ export default function Comparison({
           </a>
           <a className="deskLink bedLink" href={bedPath} aria-label="Bed size comparison">
             <BedDouble /> Beds
+          </a>
+          <a className="deskLink bedLink" href={movingPath} aria-label="Furniture fit simulator">
+            <Truck /> Moving
           </a>
         </nav>
         {ar && (

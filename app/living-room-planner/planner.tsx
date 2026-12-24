@@ -28,7 +28,7 @@ import {
 } from "../living-model";
 import { seatAngle } from "../studio-model";
 import { screen, encode, units, type Unit } from "../model";
-import { bedPath, deskPath } from "../catalog";
+import { bedPath, deskPath, movingPath } from "../catalog";
 import { DeviceSave } from "../saved";
 import { measure } from "../bed-size-comparison/drawing";
 import { Editor, formNames, type Tab } from "./editor";
@@ -202,6 +202,20 @@ export default function Planner({
   }
   const r = report(s),
     tools = { s, r, change };
+  const delivery = new URLSearchParams({
+    kind: "sofa",
+    length: String(s.sw),
+    depth: String(
+      Number(
+        (
+          s.sd + (r.parts.length > 1 && s.form !== "recliner" ? s.reach : 0)
+        ).toFixed(4),
+      ),
+    ),
+    height: "950",
+    ...(s.entry ? { doorWidth: String(s.door.size), doorHeight: "2030" } : {}),
+    unit: s.unit,
+  });
   const compare = "/?" + encode(toTV(s)) + "#living=" + livingQuery(s);
   const fmt = (v: number) => measure(v, s.unit);
   return (
@@ -282,6 +296,13 @@ export default function Planner({
         <div className="livingInfo">
           <section>
             <h2>Will this sofa fit?</h2>
+            <a href={movingPath + "?" + delivery}>
+              Check delivery fit <ArrowUpRight />
+            </a>
+            <p>
+              Uses the full footprint with recliners closed. Replace the example{" "}
+              {fmt(950)} height with your measured height.
+            </p>
             <p>
               Your {fmt(s.width)} × {fmt(s.depth)} room has a {fmt(s.sw)} wide
               sofa. Its total depth is{" "}
