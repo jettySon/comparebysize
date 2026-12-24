@@ -1,3 +1,4 @@
+import { openings } from "./storage-model";
 import type { Footprint } from "./bedroom-model";
 import {
   pieces,
@@ -30,7 +31,13 @@ export function passage(
       : [to === "left" ? f.left - r : f.left + f.w + r, f.l / 2];
   const { x, y, vx, vy } = doorGeometry(door, f);
   const boxes: Rect[] = [{ x: f.left, y: 0, w: f.w, d: f.l }];
-  for (const k of pieces) if (layout[k]) boxes.push(layout[k]);
+  for (const k of pieces) {
+    const p = layout[k];
+    if (!p) continue;
+    const { drawer, leaves } = openings(k, p);
+    boxes.push(p, ...leaves);
+    if (drawer) boxes.push(drawer);
+  }
   if (!door.out)
     boxes.push({
       x: Math.min(x, x + vx * door.size),

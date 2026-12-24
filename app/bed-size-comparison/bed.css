@@ -942,3 +942,82 @@
   outline: 3px solid #f29319;
   outline-offset: 2px;
 }
+
+.storageBar {
+  padding: 6px 12px 10px;
+  background: #f1f5fb;
+  border-radius: 12px;
+  color: #415370;
+  font-size: 13px;
+}
+.storageBar strong {
+  color: #203457;
+  margin-right: auto;
+  font-size: 14px;
+}
+.storageBar .bedRow {
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.storageBar button {
+  font-size: 13px;
+  padding: 0 7px;
+}
+.storageBar button:disabled {
+  color: #5e718c;
+  cursor: default;
+}
+.gapChange {
+  font-weight: 800;
+  margin-top: 4px;
+  color: #123e80;
+}
+.storageFields {
+  margin-top: 14px;
+  padding-top: 2px;
+  border-top: 1px solid #d7dfeb;
+}
+.storageFields .bedFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  margin-top: 10px;
+}
+.storageFields button {
+  height: 46px;
+  background: white;
+  border: 1px solid #c7d9f3;
+  font-size: 14px;
+}
+.storageFields button[aria-pressed="true"] {
+  background: #155ac6;
+  color: white;
+}
+@media (max-width: 480px) {
+  .storageFields button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .storageFields button svg {
+    display: none;
+  }
+  .storageBar {
+    padding-inline: 8px;
+  }
+  .storageBar button {
+    padding: 0 5px;
+  }
+  .storageFields .bedFields label {
+    font-size: 12px;
+  }
+}
+.gapChange span {
+  color: #415370;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.furnish .checkStorage {
+  width: 100%;
+  margin-top: 8px;
+  background: white;
+  font-size: 14px;
+}

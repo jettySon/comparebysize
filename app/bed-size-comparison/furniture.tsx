@@ -1,3 +1,4 @@
+import { passage } from "../passage";
 import { useRef, useState, type PointerEvent } from "react";
 import {
   Archive,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import type { Bedroom, Footprint } from "../bedroom-model";
 import {
+  analyze,
   doorGeometry,
   horizontal,
   newItem,
@@ -28,6 +30,7 @@ import {
   type Furniture,
 } from "../furniture-model";
 import { units, type Unit } from "../model";
+import { drawerTravel, fronts } from "../storage-model";
 import { measure } from "./drawing";
 
 const labels: Record<ObjectId | "door", string> = {
@@ -122,17 +125,181 @@ function Length({
     </div>
   );
 }
-export function FurnitureEditor({
-  route,
-  room,
-  f,
+function toggleStorage(layout: Layout, open: boolean) {
+  const next = { ...layout };
+  for (const key of pieces) {
+    const p = layout[key];
+    if (p)
+      next[key] = {
+        ...p,
+        drawerOpen: open,
+        ...(key === "wardrobe" ? { doorsOpen: open } : {}),
+      };
+  }
+  return next;
+}
+function openingLabel(k: ObjectId, drawer: boolean) {
+  return labels[k] + (drawer ? " drawer" : "");
+}
+function StorageBar({
   layout,
   analysis,
-  selected,
-  select,
-  change,
+  f,
   unit,
+  change,
+  route,
+  room,
 }: EditorProps) {
+  if (!analysis.storage.length) return null;
+  const count =
+    analysis.storage.filter((o) => o.drawer).length +
+    Number(!!layout.wardrobe?.doorsOpen);
+  const total = analysis.storage.length + Number(!!layout.wardrobe);
+  const closed = toggleStorage(layout, false);
+  const baseline = count > 0 ? analyze(closed, f) : analysis;
+  const clearWhenClosed =
+    count > 0 &&
+    layout.door &&
+    !route &&
+    !baseline.bad.size &&
+    passage(f, closed, room.pathWidth, room.destination);
+  const changed = (["left", "right", "foot"] as const).filter(
+    (side) => analysis.gaps[side] < baseline.gaps[side] - 1e-7,
+  );
+  return (
+    <div className="storageBar">
+      <div className="bedRow">
+        <strong>{layout.wardrobe ? "Doors & drawers" : "Drawers"}</strong>
+        <button
+          disabled={count === 0}
+          onClick={() => change({ layout: closed })}
+        >
+          Close all
+        </button>
+        <button
+          disabled={count === total}
+          onClick={() => change({ layout: toggleStorage(layout, true) })}
+        >
+          Open all
+        </button>
+      </div>
+      <div aria-live="polite">
+        {count === 0
+          ? "All closed"
+          : "Open · " +
+            analysis.storage
+              .flatMap(({ key, drawer }) => [
+                ...(key === "wardrobe" && layout.wardrobe?.doorsOpen
+                  ? ["Wardrobe doors"]
+                  : []),
+                ...(drawer ? [labels[key] + " drawer"] : []),
+              ])
+              .join(", ")}
+        {changed.map((side) => {
+          const source = analysis.gapSources[side];
+          return (
+            <div key={side} className="gapChange">
+              {side[0].toUpperCase() + side.slice(1)} gap ·{" "}
+              {measure(baseline.gaps[side], unit)} →{" "}
+              {measure(analysis.gaps[side], unit)}
+              {source && (
+                <span>
+                  {" "}
+                  ({labels[source.key]} {source.part})
+                </span>
+              )}
+            </div>
+          );
+        })}
+        {clearWhenClosed && (
+          <div className="gapChange">
+            The {measure(room.pathWidth, unit)} path is clear with all storage
+            closed.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+function StorageFields({
+  piece,
+  wardrobe,
+  unit,
+  edit,
+}: {
+  piece: Furniture;
+  wardrobe: boolean;
+  unit: Unit;
+  edit: (patch: Partial<Furniture>) => void;
+}) {
+  const front = piece.front ?? "pair";
+  const width = piece.turn % 2 ? piece.d : piece.w;
+  return (
+    <div className="storageFields">
+      {wardrobe && (
+        <>
+          <div className="bedFields">
+            <label>
+              Wardrobe doors
+              <select
+                value={front}
+                onChange={(e) =>
+                  edit({ front: fronts[e.target.selectedIndex] })
+                }
+              >
+                <option value="pair">Double</option>
+                <option value="left">Left hinge</option>
+                <option value="right">Right hinge</option>
+                <option value="sliding">Sliding</option>
+              </select>
+            </label>
+            <button
+              aria-pressed={!!piece.doorsOpen}
+              onClick={() => edit({ doorsOpen: !piece.doorsOpen })}
+            >
+              <PanelsTopLeft />
+              {piece.doorsOpen ? "Close doors" : "Open doors"}
+            </button>
+          </div>
+          <p>
+            {front === "sliding"
+              ? "Panels slide within the wardrobe."
+              : "90° swing · " +
+                measure(width / (front === "pair" ? 2 : 1), unit) +
+                " per door. Hinges as you face the wardrobe."}
+          </p>
+        </>
+      )}
+      <div className="bedFields">
+        <Length
+          label="Drawer travel"
+          n={drawerTravel(piece)}
+          min={1}
+          max={2000}
+          unit={unit}
+          edit={(pull) => edit({ pull })}
+        />
+        <button
+          aria-pressed={!!piece.drawerOpen}
+          onClick={() => edit({ drawerOpen: !piece.drawerOpen })}
+        >
+          <Archive />
+          {piece.drawerOpen ? "Close drawer" : "Open drawer"}
+        </button>
+      </div>
+      <p>
+        {wardrobe ? "The lower drawer opens separately. " : ""}Measure from the
+        closed front to the fully open drawer.
+        {!piece.pull &&
+          " Default travel is 80% of depth, up to " + measure(350, unit) + "."}
+      </p>
+    </div>
+  );
+}
+
+export function FurnitureEditor(props: EditorProps) {
+  const { route, room, f, layout, analysis, selected, select, change, unit } =
+    props;
   const key = selected && layout[selected] ? selected : null;
   const piece = key && key !== "door" ? layout[key] : undefined,
     door = key === "door" ? layout.door : undefined;
@@ -154,15 +321,39 @@ export function FurnitureEditor({
     change({ layout: next });
     select(null);
   }
+  function showPlan() {
+    if (room.camera !== "plan") change({ camera: "plan" });
+    requestAnimationFrame(() => {
+      const el = document.getElementById("bedroom-plan");
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: "center" });
+    });
+  }
   const from = door && horizontal(door) ? "left" : "top";
   return (
     <div className="furnish">
+      <StorageBar {...props} />
       <div aria-live="polite">
         {" "}
-        {analysis.collisions.map(({ a, b, w, d }) => (
-          <div className="itemClash" key={a + b}>
-            {labels[a]} and {labels[b]} overlap by {measure(w, unit)} ×{" "}
-            {measure(d, unit)}.
+        {analysis.collisions.map(({ a, b, w, d, drawerA, drawerB }) => (
+          <div className="itemClash" key={a + b + drawerA + drawerB}>
+            {openingLabel(a, drawerA)} and {openingLabel(b, drawerB)} overlap by{" "}
+            {measure(w, unit)} × {measure(d, unit)}.
+          </div>
+        ))}
+        {analysis.swingConflicts.map((k) => (
+          <div key={"swing" + k} className="itemClash">
+            Wardrobe door swing{" "}
+            {k === "door"
+              ? "overlaps the room door swing."
+              : k === "wall"
+                ? "extends beyond the room."
+                : "hits " + openingLabel(k, analysis.swingDrawers.has(k)) + "."}
+          </div>
+        ))}
+        {analysis.drawerWalls.map((k) => (
+          <div key={k + "drawer"} className="itemClash">
+            {labels[k]} drawer extends beyond the room.
           </div>
         ))}
         {analysis.outside.map((k) => (
@@ -172,8 +363,8 @@ export function FurnitureEditor({
         ))}
         {analysis.blocked.map((k) => (
           <div className="itemClash" key={k + "door"}>
-            {labels[k]} blocks the door {layout.door?.out ? "opening" : "swing"}
-            .
+            {openingLabel(k, analysis.drawerBlocks.has(k))} blocks the door{" "}
+            {layout.door?.out ? "opening" : "swing"}.
           </div>
         ))}
       </div>
@@ -290,6 +481,27 @@ export function FurnitureEditor({
                 edit={(y) => edit({ y })}
               />
             </div>
+          )}
+          {piece && (
+            <StorageFields
+              key={"storage" + key}
+              piece={piece}
+              wardrobe={key === "wardrobe"}
+              unit={unit}
+              edit={edit}
+            />
+          )}
+          {piece && (piece.doorsOpen || piece.drawerOpen) && (
+            <button className="checkStorage" onClick={showPlan}>
+              {analysis.bad.size
+                ? "Review conflicts"
+                : layout.door
+                  ? route
+                    ? "Path clear"
+                    : "Path blocked"
+                  : "Check gaps"}{" "}
+              · See plan
+            </button>
           )}
           {door && (
             <>
@@ -432,15 +644,7 @@ export function FurnitureEditor({
                 ? "The shaded path shows the space used."
                 : "Try a smaller width or move the furniture."}
           </p>
-          <button
-            className="showPath"
-            onClick={() => {
-              if (room.camera !== "plan") change({ camera: "plan" });
-              const el = document.getElementById("bedroom-plan");
-              el?.focus({ preventScroll: true });
-              el?.scrollIntoView({ block: "center" });
-            }}
-          >
+          <button className="showPath" onClick={showPlan}>
             View floor plan
           </button>
         </div>
@@ -485,8 +689,10 @@ export function SpaceList({
           (layout.door.out
             ? "Outward doors check the opening only."
             : "The shaded area checks a 90° inward swing.")}{" "}
-        Free floor excludes furniture. Drawer and wardrobe door travel are not
-        modeled.
+        Open drawers use the full front width. Free floor excludes furniture and
+        extended drawers. Dashed arcs check the full swing. Gaps and paths use
+        doors at 90°. Handles, panel thickness and height differences are
+        ignored.
       </p>
     </>
   );
@@ -570,7 +776,7 @@ export function PlanItems({
   };
   const door = layout.door,
     g = door && doorGeometry(door, f);
-  const ink = analysis.blocked.length ? "#bc3525" : "#086d60";
+  const ink = analysis.doorBlocked ? "#bc3525" : "#086d60";
   const size = door?.size ?? 0;
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
@@ -635,6 +841,57 @@ export function PlanItems({
           </g>
         </g>
       )}
+      <defs>
+        <clipPath id="storageFloor">
+          <rect width={f.width} height={f.depth} />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#storageFloor)" pointerEvents="none">
+        {analysis.storage.map(
+          ({ key, drawer, swings, x, y, ux, uy, vx, vy, width }) => {
+            const color = analysis.bad.has(key) ? "#bf3522" : tones[key];
+            const pull = drawerTravel(layout[key]!);
+            return (
+              <g key={key} stroke={color} fill={color}>
+                {drawer && (
+                  <g
+                    data-drawer={key}
+                    transform={`matrix(${ux} ${uy} ${vx} ${vy} ${x} ${y})`}
+                  >
+                    <rect
+                      width={width}
+                      height={pull}
+                      fillOpacity=".29"
+                      strokeWidth={2 / scale}
+                    />
+                    <path
+                      d={`M${width * 0.3} ${pull * 0.8}h${width * 0.4}`}
+                      strokeWidth={4 / scale}
+                      strokeLinecap="round"
+                    />
+                  </g>
+                )}
+                {swings.map(({ x, y, ux, uy, vx, vy, radius: r }, i) => (
+                  <g
+                    key={i}
+                    data-swing={i}
+                    transform={`matrix(${ux} ${uy} ${vx} ${vy} ${x} ${y})`}
+                  >
+                    <path
+                      d={`M0 0 H${r} A${r} ${r} 0 0 1 0 ${r}Z`}
+                      fillOpacity=".16"
+                      strokeDasharray={`${5 / scale} ${3 / scale}`}
+                      strokeWidth={2 / scale}
+                    />
+                    <path d={`M0 0 V${r}`} strokeWidth={5 / scale} />
+                    <circle r={4 / scale} />
+                  </g>
+                ))}
+              </g>
+            );
+          },
+        )}
+      </g>
       {pieces.map((k) => {
         const p = layout[k];
         if (!p) return null;
@@ -667,6 +924,14 @@ export function PlanItems({
                 strokeWidth={2 / scale}
               />
             </g>
+            {k === "wardrobe" && p.front === "sliding" && p.doorsOpen && (
+              <path
+                transform={`translate(${p.w / 2} ${p.d / 2}) rotate(${p.turn * 90})`}
+                d={`M0 ${(p.turn % 2 ? p.w : p.d) * 0.28}h${(p.turn % 2 ? p.d : p.w) * 0.32}`}
+                stroke="white"
+                strokeWidth={3 / scale}
+              />
+            )}
             <text
               x={p.w / 2}
               y={p.d / 2 + fs * 0.32}

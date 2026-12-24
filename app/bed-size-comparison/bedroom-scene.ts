@@ -1,3 +1,4 @@
+import { drawerTravel } from "../storage-model";
 import {
   doorGeometry,
   pieces,
@@ -178,36 +179,107 @@ export function createBedroom(canvas: HTMLCanvasElement) {
       const oak = red ? "#cc503a" : "#92603f",
         top = red ? "#f99179" : "#d4a478";
       shadow(group, 0, 0, w * 1.4, d * 1.4);
+      const travel = p.drawerOpen ? drawerTravel(p) : 0;
+      function drawer(
+        level: number,
+        height: number,
+        face: string,
+        extension = travel,
+      ) {
+        const front = d / 2 + extension;
+        if (extension > 0) {
+          const mid = (d + extension) / 2;
+          block(
+            group,
+            0,
+            level - height / 2 + 13,
+            mid,
+            w - 40,
+            15,
+            extension,
+            "#784d33",
+            3,
+          );
+          for (const side of [-1, 1])
+            block(
+              group,
+              side * (w / 2 - 22),
+              level - 6,
+              mid,
+              14,
+              height - 24,
+              extension,
+              top,
+              4,
+            );
+        }
+        block(
+          group,
+          0,
+          level,
+          front - 8,
+          w - 16,
+          height,
+          22,
+          red ? top : face,
+          6,
+        );
+        block(group, 0, level, front + 10, w * 0.25, 14, 18, "#534535", 4);
+      }
       if (k === "wardrobe") {
-        // Cutaway wardrobe to keep the bed visible at the front of the scene.
-
-        block(group, 0, 622, 0, w, 1200, d, oak, 14);
+        const style = p.front ?? "pair",
+          sliding = style === "sliding";
+        const two = style === "pair" || sliding;
+        const span = two ? w / 2 : w;
+        const panel = red ? top : "#ebd3ad";
+        block(group, 0, 622, -26, w, 1200, d - 52, oak, 14);
         block(group, 0, 1224, 0, w, 32, d, top, 9);
-        for (const side of [-1, 1]) {
-          block(
-            group,
-            (side * w) / 4,
-            650,
-            d / 2 - 6,
-            w / 2 - 14,
-            1100,
-            24,
-            red ? top : "#ebd3ad",
-            10,
-          );
-          block(
-            group,
-            side * Math.min(42, w * 0.18),
-            638,
-            d / 2 + 10,
-            14,
-            230,
-            18,
-            "#534535",
-            5,
-          );
+        for (const shelf of [270, 580, 890])
+          block(group, 0, shelf, d / 2 - 30, w - 22, 23, 50, top, 5);
+        drawer(154, 193, panel);
+        for (const side of two ? [-1, 1] : [style === "left" ? -1 : 1]) {
+          const hinge = side * (w / 2 - 10);
+          if (p.doorsOpen && !sliding) {
+            block(group, hinge, 746, d / 2 + span / 2, 20, 912, span, panel, 7);
+            block(
+              group,
+              hinge - side * 15,
+              720,
+              d / 2 + span - 38,
+              16,
+              170,
+              14,
+              "#534535",
+              5,
+            );
+            const fan = new T.Mesh(
+              new T.CircleGeometry(span, 48, 0, Math.PI / 2),
+              fans[+red],
+            );
+            fan.rotation.x = Math.PI / 2;
+            fan.scale.x = -side;
+            fan.position.set((side * w) / 2, 24, d / 2);
+            group.add(fan);
+          } else {
+            const center =
+              sliding && p.doorsOpen ? w / 4 : two ? (side * w) / 4 : 0;
+            const z = d / 2 - (sliding && side === 1 ? 36 : 12);
+            block(group, center, 746, z, span - 9, 912, 21, panel, 7);
+            block(
+              group,
+              center - side * (span / 2 - 32),
+              720,
+              z + 16,
+              14,
+              170,
+              13,
+              "#534535",
+              4,
+            );
+          }
         }
       } else if (k === "desk") {
+        drawer(643, 110, "#ebd3ad");
         block(group, 0, 734, 0, w, 58, d, top, 14);
         for (const side of [-1, 1]) {
           block(group, side * (w / 2 - 45), 360, 0, 42, 704, d * 0.9, oak, 6);
@@ -218,20 +290,8 @@ export function createBedroom(canvas: HTMLCanvasElement) {
       } else {
         block(group, 0, 274, 0, w, 480, d, red ? oak : "#63938a", 12);
         block(group, 0, 518, 0, w, 38, d, top, 8);
-        for (const level of [170, 376]) {
-          block(
-            group,
-            0,
-            level,
-            d / 2 - 7,
-            w - 23,
-            188,
-            22,
-            red ? top : "#a6c3b8",
-            8,
-          );
-          block(group, 0, level, d / 2 + 4, w * 0.25, 15, 18, oak, 5);
-        }
+        drawer(170, 188, "#a6c3b8", 0);
+        drawer(376, 188, "#a6c3b8");
         block(
           group,
           0,
@@ -260,7 +320,7 @@ export function createBedroom(canvas: HTMLCanvasElement) {
     if (!door) return;
     const g = doorGeometry(door, f),
       r = door.size;
-    const red = report.blocked.length > 0,
+    const red = report.doorBlocked,
       ink = red ? "#b6391f" : "#147968";
     const group = new T.Group();
     group.matrixAutoUpdate = false;
@@ -509,14 +569,19 @@ export function createBedroom(canvas: HTMLCanvasElement) {
             new T.Vector3(x, y, z).applyMatrix4(camera.matrixWorldInverse),
           );
     for (const key of pieces) {
-      const p = layout[key];
-      if (!p) continue;
-      for (const x of [p.x, p.x + p.w])
-        for (const z of [p.y, p.y + p.d])
-          for (const y of [0, key === "wardrobe" ? 1240 : 820])
-            bounds.expandByPoint(
-              new T.Vector3(x, y, z).applyMatrix4(camera.matrixWorldInverse),
-            );
+      if (!layout[key]) continue;
+      const storage = check?.storage.find((o) => o.key === key);
+      for (const p of [
+        layout[key]!,
+        ...(storage?.leaves ?? []),
+        ...(storage?.drawer ? [storage.drawer] : []),
+      ])
+        for (const x of [p.x, p.x + p.w])
+          for (const z of [p.y, p.y + p.d])
+            for (const y of [0, key === "wardrobe" ? 1240 : 820])
+              bounds.expandByPoint(
+                new T.Vector3(x, y, z).applyMatrix4(camera.matrixWorldInverse),
+              );
     }
     const center = bounds.getCenter(new T.Vector3()),
       size = bounds.getSize(new T.Vector3());

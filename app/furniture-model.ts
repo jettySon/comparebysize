@@ -1,3 +1,10 @@
+import {
+  fronts,
+  openings,
+  sweepHits,
+  swingsOverlap,
+  type Storage,
+} from "./storage-model";
 import type { Footprint } from "./bedroom-model";
 
 export const pieces = ["wardrobe", "nightstand", "second", "desk"] as const;
@@ -5,7 +12,7 @@ export const walls = ["top", "right", "bottom", "left"] as const;
 export type Piece = (typeof pieces)[number];
 export type Item = Piece | "door";
 export type Rect = { x: number; y: number; w: number; d: number };
-export type Furniture = Rect & { turn: 0 | 1 | 2 | 3 };
+export type Furniture = Rect & Storage & { turn: 0 | 1 | 2 | 3 };
 export type Door = {
   wall: (typeof walls)[number];
   offset: number;
@@ -44,7 +51,16 @@ export function layoutParams(l: Layout) {
   const result: Record<string, string> = {};
   for (const key of pieces) {
     const p = l[key];
-    if (p) result["item_" + key] = [p.x, p.y, p.w, p.d, p.turn].join(",");
+    if (!p) continue;
+    const fields: (string | number)[] = [p.x, p.y, p.w, p.d, p.turn];
+    if (p.front || p.doorsOpen || p.drawerOpen || p.pull)
+      fields.push(
+        key === "wardrobe" ? (p.front ?? "pair") : "none",
+        Number(!!p.doorsOpen),
+        Number(!!p.drawerOpen),
+        p.pull ?? 0,
+      );
+    result["item_" + key] = fields.join(",");
   }
   const d = l.door;
   if (d)
@@ -58,7 +74,11 @@ export function readLayout(q: URLSearchParams, size: Size): Layout | null {
     const values = q.getAll("item_" + key);
     if (!values.length) continue;
     const v = values[0].split(",");
-    if (values.length !== 1 || v.length !== 5) return null;
+    if (
+      values.length !== 1 ||
+      (v.length !== 5 && (key === "door" || v.length !== 9))
+    )
+      return null;
     if (key === "door") {
       const wall = walls.find((w) => w === v[0]);
       if (
@@ -86,7 +106,25 @@ export function readLayout(q: URLSearchParams, size: Size): Layout | null {
       if (!v.slice(0, 4).every((a) => number.test(a)) || !/^[0123]$/.test(v[4]))
         return null;
       const [x, y, w, d, turn] = v.map(Number);
-      const obj = { x, y, w, d, turn: turn as Furniture["turn"] };
+      const obj: Furniture = { x, y, w, d, turn: turn as Furniture["turn"] };
+      if (v.length === 9) {
+        const [, , , , , style, doors, drawer, pull] = v;
+        if (
+          !/^[01]$/.test(doors) ||
+          !/^[01]$/.test(drawer) ||
+          !number.test(pull) ||
+          (pull !== "0" && (+pull < 1 || +pull > 2000))
+        )
+          return null;
+        if (key === "wardrobe") {
+          const front = fronts.find((t) => t === style);
+          if (!front) return null;
+          if (front !== "pair") obj.front = front;
+          if (doors === "1") obj.doorsOpen = true;
+        } else if (style !== "none" || doors !== "0") return null;
+        if (drawer === "1") obj.drawerOpen = true;
+        if (+pull) obj.pull = +pull;
+      }
       if (
         Math.min(w, d) < 150 ||
         Math.max(w, d) > 4000 ||
@@ -124,6 +162,7 @@ export function turnLayout(layout: Layout, size: Size, clockwise: boolean) {
     const p = layout[k];
     if (!p) continue;
     next[k] = {
+      ...p,
       x: clockwise ? within(size.depth - p.y - p.d, size.depth) : p.y,
       y: clockwise ? p.x : within(size.width - p.x - p.w, size.width),
       w: p.d,
@@ -191,56 +230,65 @@ export function doorGeometry(door: Door, f: Size) {
   };
 }
 export function blocksDoor(r: Rect, door: Door, size: Size) {
-  const { x, y, ux, uy, vx, vy } = doorGeometry(door, size);
-  const dx = r.x - x,
-    dy = r.y - y;
-  const u = dx * ux + dy * uy,
-    v = dx * vx + dy * vy;
-  const u2 = u + r.w * ux + r.d * uy,
-    v2 = v + r.w * vx + r.d * vy;
-  const lo = Math.min(u, u2),
-    hi = Math.max(u, u2),
-    near = Math.min(v, v2);
-  if (hi <= eps || lo >= door.size - eps || Math.max(v, v2) <= eps)
-    return false;
-  if (door.out) return near <= eps;
-  // Exact rectangle vs quarter disk, with boundary-only contact excluded.
-  return Math.hypot(Math.max(0, lo), Math.max(0, near)) < door.size - eps;
+  return sweepHits(
+    r,
+    { ...doorGeometry(door, size), radius: door.size },
+    door.out,
+  );
 }
 function overlap(start: number, len: number, other: number, otherLen: number) {
   return Math.min(start + len, other + otherLen) - Math.max(start, other);
 }
 export function analyze(layout: Layout, f: Footprint) {
   const bed: Rect = { x: f.left, y: 0, w: f.w, d: f.l };
-  const objects: [ObjectId, Rect][] = [["bed", bed]];
+  const storage = pieces.flatMap((k) =>
+    layout[k] ? [openings(k, layout[k])] : [],
+  );
+  const objects: { id: ObjectId; solids: Rect[]; leaves: Rect[] }[] = [
+    { id: "bed", solids: [bed], leaves: [] },
+  ];
+  const swingConflicts = new Set<ObjectId | "door" | "wall">();
+  const swingDrawers = new Set<ObjectId>();
+  const drawerWalls: Piece[] = [];
+  const drawerBlocks = new Set<ObjectId>();
   const bad = new Set<ObjectId>();
   const outside: Piece[] = [],
     blocked: ObjectId[] = [];
-  const collisions: { a: ObjectId; b: ObjectId; w: number; d: number }[] = [];
+  const collisions: {
+    a: ObjectId;
+    b: ObjectId;
+    w: number;
+    d: number;
+    drawerA: boolean;
+    drawerB: boolean;
+  }[] = [];
   const spaces: { a: ObjectId; b: ObjectId; gap: number }[] = [];
   const gaps = { left: f.left, right: f.right, foot: f.foot };
+  type Source = { key: Piece; part: "drawer" | "door" | "body" };
+  const gapSources: Partial<Record<keyof typeof gaps, Source>> = {};
   const anchors = {
     left: [f.left / 2, f.l * 0.77],
     right: [f.width - f.right / 2, f.l * 0.77],
     foot: [f.left + f.w / 2, f.l + f.foot / 2],
   };
   let area = f.free ?? 0;
-  for (const k of pieces) {
-    const p = layout[k];
-    if (!p) continue;
-    objects.push([k, p]);
-    area -= p.w * p.d;
-    if (p.x + p.w > f.width + eps || p.y + p.d > f.depth + eps) {
-      outside.push(k);
-      bad.add(k);
-    }
+  function beyond(r: Rect) {
+    return (
+      r.x < -eps ||
+      r.y < -eps ||
+      r.x + r.w > f.width + eps ||
+      r.y + r.d > f.depth + eps
+    );
+  }
+  function considerGap(p: Rect, source: Source) {
     const ox = overlap(bed.x, bed.w, p.x, p.w),
       oy = overlap(0, bed.d, p.y, p.d);
-    if (oy > eps) {
+    if (oy > eps || (p.d === 0 && oy >= -eps)) {
       const side = p.x + p.w / 2 < bed.x + bed.w / 2 ? "left" : "right";
       const distance =
         side === "left" ? bed.x - p.x - p.w : p.x - bed.x - bed.w;
       if (distance < gaps[side]) {
+        gapSources[side] = source;
         gaps[side] = Math.max(0, distance);
         anchors[side] = [
           side === "left"
@@ -250,33 +298,99 @@ export function analyze(layout: Layout, f: Footprint) {
         ];
       }
     }
-    if (ox > eps && p.y + p.d >= bed.d - eps && p.y - bed.d < gaps.foot) {
+    if (
+      (ox > eps || (p.w === 0 && ox >= -eps)) &&
+      p.y + p.d >= bed.d - eps &&
+      p.y - bed.d < gaps.foot
+    ) {
+      gapSources.foot = source;
       gaps.foot = Math.max(0, p.y - bed.d);
       anchors.foot = [Math.max(p.x, bed.x) + ox / 2, bed.d + gaps.foot / 2];
     }
   }
-  for (const [i, [a, r]] of objects.entries()) {
-    if (layout.door && blocksDoor(r, layout.door, f)) {
-      bad.add(a);
-      blocked.push(a);
+  for (const { key, drawer, leaves, swings } of storage) {
+    const body = layout[key]!;
+    const solids = drawer ? [body, drawer] : [body];
+    objects.push({ id: key, solids, leaves });
+    for (const r of solids) {
+      area -= r.w * r.d;
+      if (beyond(r)) {
+        (r === body ? outside : drawerWalls).push(key);
+        bad.add(key);
+      }
+      considerGap(r, { key, part: r === body ? "body" : "drawer" });
     }
-    for (const [b, p] of objects.slice(i + 1)) {
-      const w = overlap(r.x, r.w, p.x, p.w),
-        d = overlap(r.y, r.d, p.y, p.d);
-      if (w > eps && d > eps) {
+    for (const leaf of leaves) {
+      considerGap(leaf, { key, part: "door" });
+      if (beyond(leaf)) swingConflicts.add("wall");
+    }
+    const door = layout.door;
+    if (
+      door &&
+      !door.out &&
+      swings.some((s) =>
+        swingsOverlap(s, { ...doorGeometry(door, f), radius: door.size }),
+      )
+    )
+      swingConflicts.add("door");
+  }
+  const swings = storage.find((o) => o.key === "wardrobe")?.swings ?? [];
+  for (const [i, { id: a, solids, leaves }] of objects.entries()) {
+    const door = layout.door;
+    if (door) {
+      const hit = solids.findIndex((r) => blocksDoor(r, door, f));
+      if (hit >= 0) {
         bad.add(a);
-        bad.add(b);
-        collisions.push({ a, b, w, d });
-      } else {
-        const distance = Math.hypot(Math.min(w, 0), Math.min(d, 0));
-        spaces.push({ a, b, gap: distance < eps ? 0 : distance });
+        blocked.push(a);
+        if (hit === 1) drawerBlocks.add(a);
       }
     }
+    if (a !== "wardrobe") {
+      const hit = solids.findIndex((r) => swings.some((s) => sweepHits(r, s)));
+      if (hit >= 0) {
+        bad.add(a);
+        swingConflicts.add(a);
+        if (hit === 1) swingDrawers.add(a);
+      }
+    }
+    for (const other of objects.slice(i + 1)) {
+      const b = other.id;
+      let gap = Infinity;
+      for (const r of [...solids, ...leaves])
+        for (const p of [...other.solids, ...other.leaves]) {
+          const w = overlap(r.x, r.w, p.x, p.w),
+            d = overlap(r.y, r.d, p.y, p.d);
+          if (w > eps && d > eps) {
+            bad.add(a);
+            bad.add(b);
+            collisions.push({
+              a,
+              b,
+              w,
+              d,
+              drawerA: r === solids[1],
+              drawerB: p === other.solids[1],
+            });
+            gap = -1;
+          } else
+            gap = Math.min(gap, Math.hypot(Math.min(w, 0), Math.min(d, 0)));
+        }
+      if (gap >= 0) spaces.push({ a, b, gap: gap < eps ? 0 : gap });
+    }
   }
+  if (swingConflicts.size) bad.add("wardrobe");
+  const doorBlocked = blocked.length > 0 || swingConflicts.has("door");
   for (const k of ["left", "right", "foot"] as const)
     if (Math.abs(gaps[k]) < eps) gaps[k] = 0;
   return {
     bad,
+    storage,
+    drawerWalls,
+    drawerBlocks,
+    doorBlocked,
+    swingConflicts: [...swingConflicts],
+    swingDrawers,
+    gapSources,
     outside,
     blocked,
     collisions,
@@ -284,7 +398,13 @@ export function analyze(layout: Layout, f: Footprint) {
     gaps,
     anchors,
     free:
-      !f.fits || outside.length || collisions.length ? null : Math.max(0, area),
+      !f.fits ||
+      outside.length ||
+      drawerWalls.length ||
+      collisions.length ||
+      swingConflicts.size
+        ? null
+        : Math.max(0, area),
   };
 }
 export type Analysis = ReturnType<typeof analyze>;
