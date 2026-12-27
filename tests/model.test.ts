@@ -66,3 +66,16 @@ test("room link validation and precision", () => {
     assert.equal(parse("distance=" + x), null);
   assert.equal(readLength("2.8", 1000), 2800);
 });
+
+test("55 to 65 inch screen edges and horizontal view at eight feet", () => {
+  const smaller = screen(55);
+  const larger = screen(65);
+  const delta = difference(larger, smaller);
+  assert.equal(delta.p.toFixed(1), "39.7");
+  assert.equal(difference(smaller, larger).p.toFixed(1), "-28.4");
+  assert.equal((delta.w / 2 / units.in).toFixed(1), "4.4");
+  assert.equal((delta.h / 2 / units.in).toFixed(1), "2.5");
+  const seat = { ...initial, distance: 2438.4 };
+  assert.equal(placement(smaller, seat).angle.toFixed(1), "28.0");
+  assert.equal(placement(larger, seat).angle.toFixed(1), "32.9");
+});

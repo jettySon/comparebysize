@@ -1,11 +1,18 @@
-import { initial, difference, placement, screen, type State } from "./model";
+import {
+  initial,
+  difference,
+  placement,
+  screen,
+  units,
+  type State,
+} from "./model";
 export const origin = "https://comparebysize.com";
 export const guides = [
   {
     pair: "55-vs-65",
     sizes: [55, 65],
-    topic: "Space on each side",
-    question: "How much extra space do I need on each side?",
+    topic: "Size comparison and dimensions",
+    question: "How much bigger is a 65-inch TV than a 55-inch TV?",
     wall: 1500,
   },
   {
@@ -36,12 +43,17 @@ export function matching(sizes: number[]) {
   );
 }
 export function title(guide?: Guide) {
+  if (guide?.pair === "55-vs-65")
+    return "55 vs 65 Inch TV Size Comparison & Dimensions";
   return guide
     ? guide.sizes.join(" vs ") + " inch TV: " + guide.topic
     : "TV Size Comparison Calculator & Dimensions Chart";
 }
 export function cm(mm: number) {
-  return (mm / 10).toFixed(1) + " cm";
+  return (mm / units.cm).toFixed(1) + " cm";
+}
+export function inches(mm: number) {
+  return (mm / units.in).toFixed(1) + " in";
 }
 export function describe(guide?: Guide) {
   if (!guide)
@@ -51,13 +63,7 @@ export function describe(guide?: Guide) {
   const room = defaults(guide);
   switch (guide.pair) {
     case "55-vs-65":
-      return (
-        "A centered 65-inch screen extends " +
-        cm(diff.w / 2) +
-        " farther on each side than a 55-inch screen. With the same center height, it also reaches " +
-        cm(diff.h / 2) +
-        " higher and lower."
-      );
+      return `A 65-inch TV has ${diff.p.toFixed(1)}% more screen area and is ${inches(diff.w)} (${cm(diff.w)}) wider than a 55-inch TV. Compare them side by side or preview both on your wall.`;
     case "65-vs-75":
       return (
         "A 75-inch screen has " +

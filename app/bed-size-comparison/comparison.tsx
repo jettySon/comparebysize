@@ -12,6 +12,7 @@ import {
   Share2,
   UsersRound,
   ArrowUpRight,
+  ArrowDown,
 } from "lucide-react";
 import { bedPath, deskPath } from "../catalog";
 import {
@@ -31,6 +32,7 @@ import { adjustRoom, type Bedroom } from "../bedroom-model";
 import Drawing, { measure, dimensions } from "./drawing";
 
 const shortcuts = [
+  ["Full vs Queen", "us-full", "us-queen"],
   ["Queen vs King", "us-queen", "us-king"],
   ["King vs California King", "us-king", "us-cal-king"],
   ["US vs UK King", "us-king", "uk-king"],
@@ -169,8 +171,11 @@ function Selector({
 function SizeGuide({ unit, market }: { unit: Unit; market: string }) {
   const [code, select] = useState(market);
   const m = markets.find((m) => m.id === code) ?? markets[0];
+  const byWidth = [...m.sizes].sort(
+    (a, b) => a.width - b.width || a.length - b.length,
+  );
   return (
-    <section>
+    <section id="mattress-size-chart" tabIndex={-1} className="mattressChart">
       <h2>Mattress size chart</h2>
       <select
         value={m.id}
@@ -184,19 +189,24 @@ function SizeGuide({ unit, market }: { unit: Unit; market: string }) {
         ))}
       </select>
       <table aria-label={m.name + " mattress sizes"}>
+        <caption>Mattress sizes from narrowest to widest</caption>
         <thead>
           <tr>
             <th>Size</th>
-            <th>Width</th>
+            <th aria-sort="ascending">Width</th>
             <th>Length</th>
           </tr>
         </thead>
         <tbody>
-          {m.sizes.map((size) => (
+          {byWidth.map((size) => (
             <tr key={size.id}>
               <th scope="row">{size.name}</th>
-              <td>{measure(size.width, unit)}</td>
-              <td>{measure(size.length, unit)}</td>
+              {[size.width, size.length].map((mm, i) => (
+                <td key={i}>
+                  {measure(mm, unit)}{" "}
+                  <span>{measure(mm, unit === "in" ? "cm" : "in")}</span>
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
@@ -211,7 +221,13 @@ function SizeGuide({ unit, market }: { unit: Unit; market: string }) {
 }
 const subscribe = () => () => {};
 const invalid = "We couldn’t read this comparison. Showing US Queen and King.";
-export default function BedComparison({ start }: { start: Beds | null }) {
+export default function BedComparison({
+  start,
+  children,
+}: {
+  start: Beds | null;
+  children: React.ReactNode;
+}) {
   const ready = useSyncExternalStore(
     subscribe,
     () => true,
@@ -263,6 +279,10 @@ export default function BedComparison({ start }: { start: Beds | null }) {
   const changeRoom = (patch: Partial<Bedroom>, replace = false) =>
     update({ room: adjustRoom(s.room, patch) }, false, replace);
   const d = bedDifference(s);
+  const label = (bed: Bed, letter: string) =>
+    bed.market === "custom"
+      ? letter
+      : bed.market.toUpperCase() + " " + bed.name;
   const signed = (n: number, zero = "Same") =>
     n === 0 ? zero : (n > 0 ? "+" : "−") + measure(Math.abs(n), unit);
   const percent =
@@ -322,6 +342,26 @@ export default function BedComparison({ start }: { start: Beds | null }) {
           <button disabled={!ready} onClick={() => update(initialBeds, true)}>
             <RotateCcw /> Reset
           </button>
+        </div>
+        <div className="bedAnswer">
+          <p>
+            {d.perPerson === 0 ? (
+              "Both mattresses have the same width."
+            ) : (
+              <>
+                {sleepers === 2 && "For two sleepers, "}
+                {label(b, "B")} offers{" "}
+                <b>
+                  {measure(Math.abs(d.perPerson), unit)}{" "}
+                  {d.perPerson > 0 ? "more" : "less"} width
+                </b>{" "}
+                {sleepers === 2 && "each "}than {label(a, "A")}.
+              </>
+            )}
+          </p>
+          <a href="#mattress-size-chart">
+            Size chart <ArrowDown aria-hidden="true" />
+          </a>
         </div>
         <noscript>
           Enable JavaScript to change sizes and share this comparison.
@@ -555,6 +595,7 @@ export default function BedComparison({ start }: { start: Beds | null }) {
           </section>
           <SizeGuide key={a.market} market={a.market} unit={unit} />
         </fieldset>
+        {children}
         <nav className="bedFooter" aria-label="More comparisons">
           <Link href="/" prefetch={false}>
             TV size comparison

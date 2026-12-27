@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import Comparison from "./comparison";
+import { PageSchema } from "./page-schema";
 import { parse, placement, screen, units, difference, encode } from "./model";
 import {
   cm,
   defaults,
   describe,
   guides,
+  inches,
   matching,
   origin,
   path,
@@ -90,33 +92,13 @@ export function seo(query: Query, guide?: Guide): Metadata {
 }
 export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
   const { base, state, custom } = resolve(query, guide);
-  const site = {
-    "@type": "WebSite",
-    "@id": origin + "/#website",
-    name: "CompareBySize",
-    url: origin + "/",
-  };
   return (
     <>
       {!custom && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@graph": [
-                site,
-                {
-                  "@type": "WebPage",
-                  url: origin + path(guide),
-                  name: title(guide),
-                  description: describe(guide),
-                  inLanguage: "en",
-                  isPartOf: { "@id": site["@id"] },
-                },
-              ],
-            }).replace(/</g, "\\u003c"),
-          }}
+        <PageSchema
+          url={origin + path(guide)}
+          name={title(guide)}
+          description={describe(guide)}
         />
       )}
       <Comparison
@@ -193,7 +175,7 @@ export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
               .map((g) => (
                 <Link key={g.pair} prefetch={false} href={path(g)}>
                   <span>
-                    {g.sizes.join("″ vs ")}″<small>{g.topic}</small>
+                    {g.sizes.join("″ vs ")}″ TV<small>{g.topic}</small>
                   </span>
                   <ArrowUpRight />
                 </Link>
@@ -233,12 +215,12 @@ export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
             </p>
             <p>
               Saved comparisons live in this browser. Exported files contain
-              names and settings. Only share them with people you trust.
-              Import reads the file on your device. Share links exclude names.
-              A QR code contains one comparison and can include its saved name.
-              Anyone who scans the code can read it.
-              Photos and display calibration are never part of a comparison
-              backup. Advertising and analytics are off.
+              names and settings. Only share them with people you trust. Import
+              reads the file on your device. Share links exclude names. A QR
+              code contains one comparison and can include its saved name.
+              Anyone who scans the code can read it. Photos and display
+              calibration are never part of a comparison backup. Advertising and
+              analytics are off.
             </p>
           </details>
         </div>
@@ -246,17 +228,25 @@ export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
     </>
   );
 }
-function inches(mm: number) {
-  return (mm / units.in).toFixed(1) + " in";
-}
-
 function GuideText({ guide }: { guide: Guide }) {
   const [a, b] = guide.sizes.map((d) => screen(d));
   const room = defaults(guide);
   const delta = difference(b, a);
+  const is55 = guide.pair === "55-vs-65";
+  const length = (mm: number) =>
+    is55 ? (
+      <>
+        {inches(mm)} <span>{cm(mm)}</span>
+      </>
+    ) : (
+      cm(mm)
+    );
+  const atEightFeet = (tv: ReturnType<typeof screen>) =>
+    placement(tv, { ...room, distance: 8 * 12 * units.in }).angle.toFixed(1) +
+    "°";
   const rows = [
-    ["Width", cm(a.w), cm(b.w)],
-    ["Height", cm(a.h), cm(b.h)],
+    ["Width", length(a.w), length(b.w)],
+    ["Height", length(a.h), length(b.h)],
     [
       "Screen area",
       ...[a, b].map(
@@ -264,23 +254,34 @@ function GuideText({ guide }: { guide: Guide }) {
           Math.round(t.area / units.in ** 2).toLocaleString("en-US") + " in²",
       ),
     ],
+    ...(is55 ? [["View at 8 ft", atEightFeet(a), atEightFeet(b)]] : []),
     [
       "View at 2.8 m",
       ...[a, b].map((t) => placement(t, room).angle.toFixed(1) + "°"),
     ],
     ["Space per side", ...[a, b].map((t) => cm(placement(t, room).side))],
-  ];
+  ] as const;
   return (
     <article>
       <h2>{guide.question}</h2>
-      <p>{describe(guide)}</p>
-      <h3>How much wider and taller is the {b.d}-inch TV?</h3>
+      {is55 ? (
+        <p>
+          The 10-inch difference is measured diagonally. At the same 16:9 aspect
+          ratio, that gives the 65-inch TV {delta.p.toFixed(1)}% more screen
+          area.
+        </p>
+      ) : (
+        <>
+          <p>{describe(guide)}</p>
+          <h3>How much wider and taller is the {b.d}-inch TV?</h3>
+        </>
+      )}
       <p>
         Compared with a {a.d}-inch screen, the {b.d}-inch screen is{" "}
         {inches(delta.w)} ({cm(delta.w)}) wider and {inches(delta.h)} (
         {cm(delta.h)}) taller. These measurements exclude the frame and stand.
       </p>
-      <table>
+      <table className={is55 ? "sizeChart" : undefined}>
         <caption>16:9 screens centered on a {room.wall / 10} cm wall</caption>
         <thead>
           <tr>
@@ -299,8 +300,23 @@ function GuideText({ guide }: { guide: Guide }) {
           ))}
         </tbody>
       </table>
-      {guide.pair === "55-vs-65" ? (
+      {is55 ? (
         <>
+          <h3>How much extra wall space do I need on each side?</h3>
+          <p>
+            Keep the center of your 55-inch screen fixed. Mark{" "}
+            {inches(delta.w / 2)} ({cm(delta.w / 2)}) beyond each side and{" "}
+            {inches(delta.h / 2)} ({cm(delta.h / 2)}) above and below the
+            picture. Those marks outline a 65-inch screen.
+          </p>
+          <h3>What changes from an 8-foot sofa distance?</h3>
+          <p>
+            At 8 ft, the 55-inch screen spans {atEightFeet(a)} of your
+            horizontal view. The 65-inch screen spans {atEightFeet(b)} from the
+            same seat. To see the difference from your own seat, enter the
+            distance from your eyes to the screen in the room planner and switch
+            to the 3D room.
+          </p>
           <h3>Can I keep the same shelf and soundbar?</h3>
           <p>
             On a 150 cm shelf, the 65-inch screen leaves{" "}

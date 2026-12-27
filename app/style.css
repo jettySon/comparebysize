@@ -2024,3 +2024,20 @@ body:has(.qrDialog[open]) {
   .modeTabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .modeTabs .deskLink { margin: 0; }
 }
+
+main > .sizeAnswer {
+  display: block;
+  color: #41516a;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: -16px 0 26px;
+}
+.sizeAnswer b {
+  color: #163f97;
+}
+@media (max-width: 830px) {
+  main > .sizeAnswer {
+    margin: -7px 0 16px;
+    font-size: 14px;
+  }
+}

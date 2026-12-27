@@ -38,6 +38,8 @@ npm start -- -H 127.0.0.1 -p 3132
 
 Google Chrome이 설치된 환경에서 다른 터미널로 `npm run browser`를 실행하면 Playwright가 3132 포트의 프로덕션 서버를 Chrome과 WebKit에서 검사한다. WebKit의 iPhone 에뮬레이션은 실제 iOS Safari 검증과 구분한다.
 
+55/65인치 TV와 침대 비교 페이지의 검색용 HTML, 키보드 조작, 360px·1440px 결과만 검사할 때는 `npm run browser -- tests/search.spec.ts --workers=2`를 사용한다. 다른 포트로 실행했다면 `TEST_URL=http://127.0.0.1:3245`처럼 서버 주소를 명령 앞에 지정한다.
+
 ## M10 · 가구 반입 시뮬레이터
 
 홈의 **Moving**에서 [Furniture fit simulator](https://comparebysize.com/furniture-fit)를 연다. 거실의 **Check delivery fit**은 소파 폭과 전체 깊이, 단위, 활성화된 방문의 폭과 예시 높이를 전달한다. 리클라이너는 닫힌 상태로 계산한다. 소파 높이 기본값 95cm는 실측치로 바꾼다.
@@ -104,7 +106,7 @@ TEST_URL=http://127.0.0.1:3245 npm run browser -- tests/moving.spec.ts --workers
 홈의 **Beds**에서 [침대 비교](https://comparebysize.com/bed-size-comparison)를 연다. 기본 비교는 미국 Queen과 King이다. A와 B의 국가와 규격을 독립적으로 선택한다. 국가를 바꾸면 같은 규격 이름을 우선하며 해당 이름이 없으면 폭이 가장 가까운 항목을 선택한다. **Custom size**는 국가 메뉴에서 선택한다. 폭 600~3000mm와 길이 1200~3000mm 범위에서 입력한 후 Enter를 누르거나 입력란에서 나가면 적용한다.
 
 - **Side by side**는 같은 축척에서 성인 1~2명과 반려동물 예시를 보여준다. **Overlay**는 머리 쪽 중앙을 맞춘다. A가 기준이고 교체 버튼을 누르면 증감량과 면적 변화율의 분모가 바뀐다. 성인별 폭은 반려동물과 자세를 고려하지 않고 전체 폭을 성인 수로 나눈 값이다.
-- 미국, 영국, 호주, 독일, 일본, 한국의 37개 예시 치수와 출처는 `app/bed-model.ts`에 있다. **Mattress size chart**에서 국가별 출처를 열 수 있다. 제품에 따라 치수가 다르며 프레임과 헤드보드는 제외한다.
+- 미국, 영국, 호주, 독일, 일본, 한국의 37개 예시 치수와 출처는 `app/bed-model.ts`에 있다. **Size chart**에서 국가를 고르면 폭이 좁은 순서로 규격과 출처를 볼 수 있다. 인치를 선택하면 cm를, cm나 mm를 선택하면 인치를 함께 표시한다. 제품에 따라 치수가 다르며 프레임과 헤드보드는 제외한다.
 - **Share comparison**은 규격, 직접 입력한 치수, 단위, 보기, 성인 수와 키, 반려동물 표시 여부를 URL로 공유한다. 로컬 프로덕션 서버에서 `npm run browser -- tests/beds.spec.ts`로 검사한다.
 
 ## M5 · 듀얼 모니터와 주간 점검

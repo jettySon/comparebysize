@@ -9,7 +9,7 @@ import { QRReceipt } from "./qr";
 import { readQR } from "./qr-model";
 import type { Entry } from "./saved-model";
 import { returnLayout, resumeLiving, livingQuery, type Living } from "./living-model";
-import { bedPath, deskPath, livingPath, movingPath } from "./catalog";
+import { bedPath, deskPath, livingPath, movingPath, cm, inches } from "./catalog";
 import { changed, signal, observeJourney } from "./usage";
 import {
   lazy,
@@ -61,6 +61,30 @@ const AR = lazy(() => import("./ar"));
 const colors = ["#7348d9", "#1462ed", "#00816e", "#ba510a"];
 const presets = [55, 65, 75, 85];
 type TV = ReturnType<typeof screen> & { i: number };
+function SizeAnswer({
+  baseline,
+  candidate,
+  unit,
+}: {
+  baseline: TV;
+  candidate: TV;
+  unit: Unit;
+}) {
+  const { w, p } = difference(candidate, baseline);
+  const width = Math.abs(w);
+  const value = unit === "cm"
+    ? inches(width) + " (" + cm(width) + ")"
+    : (width / units[unit]).toFixed(1) + " " + unit;
+  return (
+    <p className="sizeAnswer">
+      At 16:9, the {candidate.d}″ screen is{" "}
+      <b>{value} {w > 0 ? "wider" : "narrower"}</b> and has{" "}
+      <b>{Math.abs(p).toFixed(1)}% {p > 0 ? "more" : "less"} area</b>{" "}
+      than the {baseline.d}″ screen.
+    </p>
+  );
+}
+
 function Diagram({
   items,
   s,
@@ -400,6 +424,9 @@ export default function Comparison({
             Reset
           </button>
         </div>
+        {preset && sizes.length === 2 && sizes.includes(55) && sizes.includes(65) && (
+          <SizeAnswer baseline={ref} candidate={items[1 - base]} unit={unit} />
+        )}
         <nav ref={viewsNav} className="modeTabs" aria-label="Compare views">
           <button
             aria-label="2D compare"

@@ -80,3 +80,11 @@ test("Strict settings and bounded custom dimensions survive a shared link", () =
   ])
     assert.equal(parse(key), null, key);
 });
+
+test("US Full to Queen adds three inches per sleeper and five inches of length", () => {
+  const state = parse("a=us-full&b=us-queen&sleepers=2")!;
+  const delta = bedDifference(state);
+  assert.ok(Math.abs(delta.perPerson - 76.2) < 1e-8);
+  assert.equal(delta.length, 127);
+  assert.equal(bedDifference({ ...state, sleepers: 1 }).perPerson, delta.width);
+});
