@@ -24,7 +24,7 @@ import {
 } from "../living-model";
 import { seatAngle } from "../studio-model";
 import { screen, encode, units, type Unit } from "../model";
-import { bedPath, deskPath, movingPath } from "../catalog";
+import { bedPath, deskPath, movingPath, heightPath } from "../catalog";
 import { DeviceSave } from "../saved";
 import { measure } from "../bed-size-comparison/drawing";
 import { Editor, formNames, type Tab } from "./editor";
@@ -383,6 +383,7 @@ export default function Planner({
             />
           </Suspense>
         )}
+        <a className="inline-flex min-h-11 items-center text-blue-700 underline" href={heightPath+"?object=sofa&width="+s.sw}>Compare this sofa with your height</a>
       </main>
     </>
   );

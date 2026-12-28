@@ -19,6 +19,7 @@ import {
 } from "./living-model";
 import {
   bedPath,
+  heightPath,
   deskPath,
   livingPath,
   movingPath,
@@ -795,6 +796,7 @@ export default function Comparison({
           <Info />
           16:9 screens only. Frames, stands and mounting clearance are excluded.
         </p>
+        <a className="inline-flex min-h-11 items-center text-blue-700 underline" href={heightPath+"?object=tv&tv="+ref.d}>Compare the {ref.d}″ TV with your height</a>
       </main>
       {guide && (
         <div className="wrap reading">

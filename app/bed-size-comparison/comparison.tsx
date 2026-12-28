@@ -16,9 +16,10 @@ import {
   ArrowUpRight,
   ArrowDown,
 } from "lucide-react";
-import { bedPath, deskPath } from "../catalog";
+import { bedPath, deskPath, heightPath } from "../catalog";
 import {
   bedDifference,
+  bedKey,
   bedQuery,
   customBed,
   findBed,
@@ -599,6 +600,7 @@ export default function BedComparison({
           </Link>
           <a href={deskPath}>Dual monitors</a>
         </nav>
+        <a className="inline-flex min-h-11 items-center text-blue-700 underline" href={heightPath+"?object=bed&bed="+bedKey(a)+"&people="+height}>Compare your height with the {a.name} mattress length</a>
       </main>
     </>
   );

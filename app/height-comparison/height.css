@@ -1,0 +1,243 @@
+.ht {
+  padding: 14px 0 24px;
+}
+.ht .htBar,
+.htBar a,
+.htActions,
+.htUnits,
+.htMeasure,
+.htRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ht .htBar {
+  justify-content: space-between;
+}
+.htBar a {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  gap: 0;
+}
+.htBar a span,
+.htJump {
+  color: var(--blue);
+}
+.ht h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  margin-top: 20px;
+  line-height: 1.1;
+}
+.ht p {
+  display: block;
+  line-height: 1.6;
+  margin: 9px 0 18px;
+}
+.htLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 365px;
+  gap: 22px;
+  align-items: start;
+}
+.htCard {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: white;
+  padding: 20px;
+  min-width: 0;
+  scroll-margin-top: 12px;
+}
+.ht h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.ht button {
+  gap: 6px;
+  padding: 0 10px;
+}
+.htUnits {
+  background: #eef3fc;
+  border-radius: 12px;
+  padding: 3px;
+  gap: 0;
+}
+.ht button[aria-pressed="true"] {
+  background: #e3eeff;
+  color: #124dad;
+}
+.htUnits button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 5px #203e7426;
+}
+.htGraph {
+  overflow-x: auto;
+  margin: 12px 0;
+  border: 1px solid #dce6f4;
+  border-radius: 14px;
+  background: #f6f9ff;
+}
+.ht .htGraph svg.heightArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+}
+.htSummary {
+  font-size: clamp(17px, 2vw, 21px);
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: #173f82;
+}
+.ht :is(th, td) {
+  font-size: 14px;
+  padding: 11px 4px;
+  overflow-wrap: anywhere;
+}
+.ht :is(td, th):not(:first-child) {
+  text-align: right;
+}
+.ht :is(th, td):last-child {
+  width: 31%;
+}
+.htActions button {
+  flex: 1;
+  border: 1px solid var(--line);
+}
+.ht [role="status"] {
+  margin-top: 8px;
+  color: #224f92;
+}
+.htPerson {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0 14px;
+}
+.htPerson .htBar {
+  margin-bottom: 5px;
+}
+.htPerson button:first-of-type {
+  margin-left: auto;
+  font-size: 13px;
+}
+.ht select,
+.ht label {
+  border: 1px solid #c9d5e5;
+  background: white;
+  border-radius: 9px;
+  font-size: 16px;
+  min-height: 46px;
+  padding: 0 8px;
+  min-width: 0;
+  width: 100%;
+  font-weight: 700;
+}
+.ht input {
+  min-width: 0;
+  font-size: 16px;
+}
+.htRow {
+  align-items: flex-start;
+}
+.htRow select {
+  width: 32%;
+  flex: none;
+}
+.htMeasure {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.htMeasure label {
+  flex: 1;
+  color: #506483;
+  font-size: 13px;
+  gap: 2px;
+}
+.htMeasure small {
+  color: #aa3524;
+  width: 100%;
+}
+.htEditor > div > div > .htMeasure,
+.htEditor > div > .htMeasure {
+  margin: 5px 0 10px;
+}
+.htEditor .htAdd {
+  width: 100%;
+  border: 1px dashed #a4bbdf;
+  color: #1456bb;
+  margin: 14px 0 23px;
+}
+.htOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+.htOptions button {
+  padding: 0 2px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+}
+.htJump {
+  display: none;
+}
+.ht :is(select, a, .htGraph):focus-visible {
+  outline: 3px solid #ef8d20;
+  outline-offset: 2px;
+}
+.ht article {
+  max-width: 780px;
+  margin: 32px auto;
+}
+.ht article p {
+  font-size: 16px;
+}
+@media (max-width: 900px) {
+  .htLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .htCard {
+    padding: 13px;
+  }
+  .htJump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+  }
+  .ht h2 {
+    font-size: 18px;
+  }
+  .ht :is(th, td) {
+    font-size: 13px;
+    padding: 10px 2px;
+  }
+  .ht table {
+    margin-top: 0;
+  }
+  .htRow select {
+    padding: 0 4px;
+    font-size: 15px;
+  }
+  .htPerson .htBar {
+    gap: 2px;
+  }
+  .htGraph {
+    margin: 8px 0;
+  }
+}
+
+.htName {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.htEditor .htRow .htMeasure {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .ht h2.htSide {
+    display: none;
+  }
+}

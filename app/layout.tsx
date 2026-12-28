@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { initial, encode } from "./model";
 import { standard } from "./studio-model";
-import { bedPath, deskPath, livingPath, movingPath, ppiPath } from "./catalog";
+import {
+  heightPath,
+  bedPath,
+  deskPath,
+  livingPath,
+  movingPath,
+  ppiPath,
+} from "./catalog";
 import "@fontsource-variable/manrope";
 import "./style.css";
 export const metadata = {
@@ -37,6 +44,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             >
               3D TV viewing simulator
             </a>
+            <a href={heightPath}>Height comparison simulator</a>
             <a href={ppiPath}>Monitor PPI &amp; display scaling</a>
             <a href={deskPath}>Dual monitor desk layout</a>
             <a href={deskPath + "?view=seated"}>3D desk preview</a>

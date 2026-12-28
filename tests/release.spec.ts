@@ -18,7 +18,8 @@ test("search entry points are fully rendered before any JavaScript", async ({
   expect(await (await request.get("/robots.txt")).text()).toContain(
     site + "/sitemap.xml",
   );
-  expect(sitemap.match(/<loc>/g) ?? []).toHaveLength(9);
+  expect(sitemap.match(/<loc>/g) ?? []).toHaveLength(10);
+  expect(sitemap).toContain(site + "/height-comparison");
   expect(sitemap).toContain(site + "/monitor-ppi-calculator");
   expect(sitemap).toContain(site + "/furniture-fit");
   expect(sitemap).toContain(site + "/living-room-planner");

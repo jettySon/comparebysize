@@ -206,9 +206,16 @@ npm run weekly
 - 수집되지 않은 값은 빈칸으로 두고 관찰된 0만 숫자로 기록한다. 집계표에는 합계만 넣는다. 도구는 중복 주차·기기와 모순된 단계별 수를 거부한다. 관찰 결과에 따른 점검 순서는 [실행 계획](docs/PLAN.md)에 있다.
 - 운영 방문자 분석은 꺼져 있고 자동 전송이나 보고서 자동 수집은 없다. 실험 서버에서만 TV 비교 화면을 한 번 열 때마다 `cbs-stage`로 단계 이름을 확인한다. 로컬 모의 결과를 실적에 합산하지 않는다. 실사용 수집 전에는 동의와 개인정보 안내를 검토한다.
 
+## M12 사람과 사물의 높이 비교
+
+- `/height-comparison`에서 165cm와 180cm 두 사람과 65인치 화면을 비교한다. 최대 10명을 추가하고 **Set reference**로 기준을 바꾼다. 입력 후 Enter 또는 다른 필드로 이동하면 반영된다. ft / in은 두 칸을 모두 입력한 후 적용한다.
+- TV 비교 결과의 기준 TV, 침대 비교의 첫 매트리스와 성인 키, 거실의 소파 폭을 각 화면 아래 링크로 가져온다. 사물은 한 번에 하나를 표시한다. 매트리스는 길이를 수직으로, TV는 화면 하단을 바닥에 맞춰 표시한다. 소파는 가정한 높이 95cm를 실측값으로 바꿀 수 있다.
+- **Copy link**는 현재 키와 선택한 사물 설정을 주소에 담는다. 클립보드가 막히면 직접 복사할 수 있다. **Save PNG**는 SVG를 브라우저에서 PNG로 저장한다. 내보내지 못할 때는 링크 공유를 안내한다.
+- `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3292`로 실행한다. 다른 터미널에서 `TEST_URL=http://127.0.0.1:3292 npm run browser -- tests/height.spec.ts tests/entry.spec.ts tests/release.spec.ts --workers=2`로 검사한다. 추가 의존성은 없다.
+
 ## M4 공개 준비와 로컬 검증
 
-- 검색 진입은 TV 4개와 책상·PPI·침대·거실·반입까지 대표 주소 9개로 구성한다. `/monitor-ppi-calculator`는 27인치 QHD와 4K를 바로 비교하고 입력값을 책상 배치로 전달한다. `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3282`로 실행하고 별도 터미널에서 `TEST_URL=http://127.0.0.1:3282 npm run browser -- tests/entry.spec.ts tests/search.spec.ts tests/release.spec.ts --workers=2`로 확인한다.
+- 검색 진입은 TV 4개와 책상·PPI·침대·거실·반입·키 비교까지 대표 주소 10개로 구성한다. `/monitor-ppi-calculator`는 27인치 QHD와 4K를 바로 비교하고 입력값을 책상 배치로 전달한다. `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3282`로 실행하고 별도 터미널에서 `TEST_URL=http://127.0.0.1:3282 npm run browser -- tests/entry.spec.ts tests/search.spec.ts tests/release.spec.ts --workers=2`로 확인한다.
 - TV 대표 주소는 `/`, `/tv/55-vs-65`, `/tv/65-vs-75`, `/tv/75-vs-85`다. 대표 URL과 사이트맵 기준 도메인은 `app/catalog.ts`에서 관리한다.
 - 쿼리가 있는 비교는 서버에서 설정을 복원하고 noindex와 대표 URL을 제공한다. 공유 이미지에는 TV 크기와 기준만 사용한다. 공유 카드 생성과 검색 메타데이터에 Next.js 서버 런타임이 필요하다. 별도 데이터베이스는 사용하지 않는다.
 - **Saved comparisons**에서 TV 비교 여러 개를 이름별로 저장할 수 있다. **Restore**를 누르면 해당 크기, 단위, 배치, 거실 설정과 3D 시점을 불러오고 비교 화면으로 이동한다.
