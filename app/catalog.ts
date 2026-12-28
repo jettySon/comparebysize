@@ -89,3 +89,4 @@ export const deskPath = "/dual-monitor-desk-calculator";
 export const bedPath = "/bed-size-comparison";
 export const movingPath = "/furniture-fit";
 export const livingPath = "/living-room-planner";
+export const ppiPath = "/monitor-ppi-calculator";

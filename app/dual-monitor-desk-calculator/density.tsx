@@ -1,3 +1,5 @@
+import { Field } from "./field";
+import { ratios } from "../desk-model";
 import type { Desk, Monitor } from "../desk-model";
 import { density, matchingScale, resolutions, scales } from "../density";
 
@@ -6,10 +8,12 @@ export default function Density({
   desk,
   change,
   ready,
+  standalone = false,
 }: {
   desk: Desk;
   change: (side: Side, patch: Partial<Monitor>) => void;
   ready: boolean;
+  standalone?: boolean;
 }) {
   const left = density(desk.left),
     right = density(desk.right);
@@ -26,8 +30,10 @@ export default function Density({
     <fieldset id="density" disabled={!ready} className="density">
       <legend>Resolution, PPI &amp; OS scaling</legend>
       <p>
-        Choose each panel’s native resolution. Change the diagonal or aspect
-        ratio in Left or Right above. Changing the ratio resets the resolution.
+        Choose each panel’s native resolution.{" "}
+        {!standalone &&
+          "Change the diagonal or aspect ratio in Left or Right above. "}{" "}
+        Changing the ratio resets the resolution.
       </p>
       <div className="densityPair">
         {(["left", "right"] as const).map((side) => {
@@ -40,6 +46,34 @@ export default function Density({
                 {name} · {m.diagonal}″ · {m.ratio}{" "}
                 {m.portrait ? "· Portrait" : ""}
               </h3>
+              {standalone && (
+                <>
+                  <Field
+                    name={name + " diagonal"}
+                    prop="diagonal"
+                    unit="in"
+                    value={m.diagonal}
+                    onChange={(diagonal) => change(side, { diagonal })}
+                  />
+                  <label className="deskField">
+                    Aspect ratio
+                    <select
+                      aria-label={name + " aspect ratio"}
+                      value={m.ratio}
+                      onChange={(e) =>
+                        change(side, {
+                          ratio: e.target.value as Monitor["ratio"],
+                          native: 0,
+                        })
+                      }
+                    >
+                      {ratios.map((r) => (
+                        <option key={r}>{r}</option>
+                      ))}
+                    </select>
+                  </label>
+                </>
+              )}
               <label className="deskField">
                 Native resolution
                 <select

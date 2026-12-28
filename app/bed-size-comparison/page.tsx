@@ -1,37 +1,26 @@
-import { bedPath, origin } from "../catalog";
+import { toolSearch } from "../tool-search";
+import { bedPath } from "../catalog";
 import { bedDifference, findBed, initialBeds, readBeds } from "../bed-model";
 import { footprint } from "../bedroom-model";
-import { PageSchema } from "../page-schema";
+
 import { dimensions, measure } from "./drawing";
 import { linkParams, type Query } from "../link-params";
 import BedComparison from "./comparison";
 import "./bed.css";
 
 type Props = { searchParams: Promise<Query> };
-const name = "Bed Size Comparison Chart in Inches and cm";
-const title = name + " | CompareBySize";
-const description =
-  "Compare mattress sizes from Twin to California King. See how much space each sleeper gets on a Queen vs King and check the fit in a 3D bedroom.";
-const url = origin + bedPath;
-export async function generateMetadata({ searchParams }: Props) {
-  const index = Object.keys(await searchParams).length === 0;
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    robots: { index, follow: true },
-    openGraph: { title, description, url, siteName: "CompareBySize" },
-  };
-}
-
+const search = toolSearch(
+  bedPath,
+  "Bed Size Comparison Chart in Inches and cm",
+  "Compare mattress sizes from Twin to California King. See how much space each sleeper gets on a Queen vs King and check the fit in a 3D bedroom.",
+);
+export const generateMetadata = search.metadata;
 export default async function BedPage({ searchParams }: Props) {
   const query = await searchParams;
   const params = linkParams(query);
   return (
     <>
-      {!Object.keys(query).length && (
-        <PageSchema url={url} name={name} description={description} />
-      )}
+      <search.Schema query={query} />
       <BedComparison start={readBeds(params)}>
         <USGuide />
       </BedComparison>

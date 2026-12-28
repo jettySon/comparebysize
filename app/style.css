@@ -2088,3 +2088,60 @@ main > .sizeAnswer {
     position: static;
   }
 }
+
+.toolLinks {
+  border-top: 1px solid var(--line);
+  padding: 24px 0 48px;
+  margin-top: 36px;
+}
+.toolLinks div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 0 16px;
+  margin-top: 12px;
+}
+.toolLinks a,
+.ppiTool > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #174fa9;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 14px;
+}
+.toolLinks a:focus-visible {
+  outline: 3px solid #e68910;
+}
+.ppiTool {
+  max-width: 850px;
+  padding: 12px 0;
+}
+.ppiTool h1 {
+  font-size: clamp(24px, 4vw, 34px);
+}
+.ppiTool h2 {
+  font-size: 20px;
+  margin: 20px 0 8px;
+}
+.ppiTool p,
+.density p,
+.density strong {
+  display: block;
+  line-height: 1.55;
+}
+.density strong {
+  font-size: 17px;
+}
+.ppiTool .density {
+  margin-top: 12px;
+  width: 100%;
+}
+.ppiTool .deskField input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.ppiTool .deskField span {
+  display: flex;
+}

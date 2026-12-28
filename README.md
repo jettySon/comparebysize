@@ -208,6 +208,7 @@ npm run weekly
 
 ## M4 공개 준비와 로컬 검증
 
+- 검색 진입은 TV 4개와 책상·PPI·침대·거실·반입까지 대표 주소 9개로 구성한다. `/monitor-ppi-calculator`는 27인치 QHD와 4K를 바로 비교하고 입력값을 책상 배치로 전달한다. `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3282`로 실행하고 별도 터미널에서 `TEST_URL=http://127.0.0.1:3282 npm run browser -- tests/entry.spec.ts tests/search.spec.ts tests/release.spec.ts --workers=2`로 확인한다.
 - TV 대표 주소는 `/`, `/tv/55-vs-65`, `/tv/65-vs-75`, `/tv/75-vs-85`다. 대표 URL과 사이트맵 기준 도메인은 `app/catalog.ts`에서 관리한다.
 - 쿼리가 있는 비교는 서버에서 설정을 복원하고 noindex와 대표 URL을 제공한다. 공유 이미지에는 TV 크기와 기준만 사용한다. 공유 카드 생성과 검색 메타데이터에 Next.js 서버 런타임이 필요하다. 별도 데이터베이스는 사용하지 않는다.
 - **Saved comparisons**에서 TV 비교 여러 개를 이름별로 저장할 수 있다. **Restore**를 누르면 해당 크기, 단위, 배치, 거실 설정과 3D 시점을 불러오고 비교 화면으로 이동한다.

@@ -3,6 +3,7 @@ import {
   path,
   origin,
   deskPath,
+  ppiPath,
   bedPath,
   livingPath,
   movingPath,
@@ -11,6 +12,7 @@ export default function sitemap() {
   return [
     ...[undefined, ...guides].map((g) => path(g)),
     deskPath,
+    ppiPath,
     bedPath,
     livingPath,
     movingPath,
