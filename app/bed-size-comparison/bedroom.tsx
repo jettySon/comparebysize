@@ -43,7 +43,7 @@ const names = {
   extraLength: "Extra length",
 };
 
-function Field({ s, change, field }: Props & { field: Distance }) {
+export function Field({ s, change, field }: Props & { field: Distance }) {
   const [error, warn] = useState(false);
   const { unit, room } = s;
   const current = String(Number((room[field] / units[unit]).toFixed(3)));
@@ -186,7 +186,7 @@ export function RoomSettings({ s, change }: Props) {
   );
 }
 
-function FloorPlan({ s, tools }: { s: Beds; tools: EditorProps }) {
+export function FloorPlan({ s, tools }: { s: Beds; tools: EditorProps }) {
   const { f, layout, analysis } = tools;
   const { width, depth, left, w, l, fits } = f;
   const color =

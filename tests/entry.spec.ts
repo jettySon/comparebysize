@@ -13,7 +13,7 @@ test("all canonical tools have readable results, metadata and crawlable links", 
   });
   const xml = await (await request.get("/sitemap.xml")).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  expect(new Set(urls).size).toBe(10);
+  expect(new Set(urls).size).toBe(11);
   await p.goto("/");
   const links = await p
     .locator("a[href]")

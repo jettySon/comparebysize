@@ -16,7 +16,8 @@ import {
   ArrowUpRight,
   ArrowDown,
 } from "lucide-react";
-import { bedPath, deskPath, heightPath } from "../catalog";
+import {finderQuery, fromComparison} from "../bed-finder";
+import { finderPath,bedPath, deskPath, heightPath } from "../catalog";
 import {
   bedDifference,
   bedKey,
@@ -361,6 +362,7 @@ export default function BedComparison({
             Size chart <ArrowDown aria-hidden="true" />
           </a>
         </div>
+        <a className="w-fit" href={finderPath+"?"+finderQuery(fromComparison(s))}>Find beds that fit this room <ArrowUpRight/></a>
         <noscript>
           Enable JavaScript to change sizes and share this comparison.
         </noscript>

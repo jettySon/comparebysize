@@ -297,7 +297,7 @@ function StorageFields({
   );
 }
 
-export function FurnitureEditor(props: EditorProps) {
+export function FurnitureEditor(props: EditorProps & { hidePathFields?: boolean }) {
   const { route, room, f, layout, analysis, selected, select, change, unit } =
     props;
   const key = selected && layout[selected] ? selected : null;
@@ -607,7 +607,7 @@ export function FurnitureEditor(props: EditorProps) {
           Drag items in Floor plan or choose an item to edit its dimensions.
         </p>
       )}
-      {layout.door && (
+      {layout.door && !props.hidePathFields && (
         <div className="routeFields">
           <div className="bedFields">
             <Length

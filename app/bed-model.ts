@@ -120,6 +120,7 @@ export function bedKey(b: Bed) {
     : b.market + "-" + b.id;
 }
 export type Beds = {
+  finderAccess?: "all" | "edge";
   a: Bed;
   b: Bed;
   unit: Unit;
@@ -141,6 +142,7 @@ export const initialBeds: Beds = {
 };
 export function bedQuery(s: Beds) {
   return new URLSearchParams({
+    ...(s.finderAccess ? { finderAccess: s.finderAccess } : {}),
     a: bedKey(s.a),
     b: bedKey(s.b),
     unit: s.unit,
@@ -159,6 +161,12 @@ export function bedQuery(s: Beds) {
   }).toString();
 }
 export function readBeds(q: URLSearchParams): Beds | null {
+  const access = q.get("finderAccess");
+  if (
+    q.getAll("finderAccess").length > 1 ||
+    (access !== null && access !== "all" && access !== "edge")
+  )
+    return null;
   const room = readBedroom(q);
   if (!room) return null;
   const defaultParams = new URLSearchParams(bedQuery(initialBeds));
@@ -192,6 +200,7 @@ export function readBeds(q: URLSearchParams): Beds | null {
     view,
     room,
     sleepers: sleepers === "1" ? 1 : 2,
+    ...(access ? { finderAccess: access } : {}),
     height: +height,
     pet: pet === "1",
   };

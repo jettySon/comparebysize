@@ -2,6 +2,7 @@ import Link from "next/link";
 import { initial, encode } from "./model";
 import { standard } from "./studio-model";
 import {
+  finderPath,
   heightPath,
   bedPath,
   deskPath,
@@ -48,6 +49,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <a href={ppiPath}>Monitor PPI &amp; display scaling</a>
             <a href={deskPath}>Dual monitor desk layout</a>
             <a href={deskPath + "?view=seated"}>3D desk preview</a>
+            <a href={finderPath}>Find a bed for your room</a>
             <a href={bedPath}>Mattress dimensions chart</a>
             <a href={bedPath + "?view=room"}>3D bedroom layout</a>
             <a href={livingPath}>Sofa &amp; TV placement</a>

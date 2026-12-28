@@ -1,0 +1,219 @@
+.finder {
+  padding-top: 12px;
+}
+.finder h1 {
+  font-size: clamp(25px, 3vw, 38px);
+  line-height: 1.17;
+  margin: 15px 0 20px;
+}
+.finder h2 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+.finder button {
+  gap: 6px;
+  padding: 0 10px;
+}
+.finder .findBar {
+  margin: 6px 0;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.finder .findBar button,
+.finder .findPlan > .bedRow button {
+  border: 1px solid #dae3f3;
+  color: #174f9a;
+  background: white;
+  white-space: nowrap;
+}
+.finder section {
+  background: white;
+  border: 1px solid #dfe5ef;
+  border-radius: 17px;
+}
+.finder .findAnswer {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background: #edf5ff;
+  border-color: #c5dcfc;
+}
+.findAnswer > div:first-child {
+  flex: 1;
+}
+.findAnswer h2 {
+  font-size: clamp(21px, 2vw, 28px);
+  color: #153978;
+  margin: 4px 0;
+}
+.findAnswer span {
+  font-size: 13px;
+  color: #42577c;
+}
+.finder .findAnswer p {
+  margin: 4px 0 0;
+  line-height: 1.45;
+}
+.finder .findPrimary {
+  background: #145fec;
+  border-radius: 10px;
+  padding: 0 16px;
+  color: white;
+  justify-content: center;
+  font-weight: 800;
+}
+.finder .findPrimary:hover {
+  background: #104cb8;
+  text-decoration: none;
+}
+.findGaps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 14px;
+  font-size: 13px;
+  text-align: center;
+  text-transform: capitalize;
+}
+.findGaps span {
+  grid-column: 1/-1;
+}
+.findGaps output {
+  display: block;
+  font-weight: 800;
+  font-size: 15px;
+  text-transform: none;
+}
+.findGrid {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(335px, 34%) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  margin: 10px 0 20px;
+}
+.finder .roomSettings label {
+  display: block;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+  color: #465878;
+}
+.finder .roomSettings select {
+  margin-top: 6px;
+}
+.finder .roomSettings .bedFields {
+  margin: 0;
+}
+.finder .roomSettings details {
+  margin-top: 18px;
+}
+.findPresets {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+.findPresets button {
+  flex: 1;
+  color: #1853ae;
+  font-size: 13px;
+  background: #f0f5fe;
+  padding: 0 3px;
+}
+.finder .roomSettings .bedSwitch button {
+  min-width: 44px;
+}
+.finder .findPlan p {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.finder .bedroomStage {
+  background: #f3f7fc;
+  border-radius: 12px;
+  height: clamp(245px, 25vw, 345px);
+  margin-top: 12px;
+}
+.finder table {
+  table-layout: fixed;
+}
+.finder th,
+.finder td {
+  padding: 10px 6px;
+  overflow-wrap: anywhere;
+}
+.finder thead th:last-child {
+  width: 18%;
+}
+.finder small {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #596982;
+}
+.finder article {
+  margin: 26px auto;
+  max-width: 800px;
+}
+.finder article h2 {
+  margin-top: 22px;
+}
+.finder article p {
+  font-size: 15px;
+}
+.finder [role="status"] {
+  color: #184897;
+}
+@media (max-width: 900px) {
+  .findGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .finder .findAnswer {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .findAnswer > div:first-child {
+    flex-basis: 100%;
+  }
+  .finder .findPrimary {
+    margin-left: auto;
+  }
+}
+@media (max-width: 540px) {
+  .finder section {
+    padding: 13px;
+  }
+  .finder .findAnswer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .finder .findPrimary {
+    margin: 0;
+  }
+  .finder th,
+  .finder td {
+    padding: 8px 2px;
+    font-size: 13px;
+  }
+  .finder .findBar {
+    font-size: 13px;
+  }
+  .finder .findBar button {
+    font-size: 13px;
+    padding: 0 6px;
+  }
+  .findGaps {
+    gap: 4px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .finder h2 {
+    font-size: 17px;
+  }
+  .finder .findAnswer h2 {
+    font-size: 21px;
+  }
+}
+.finder .findTurn {
+  color: #134fa9;
+  background: #edf5ff;
+  margin-top: 10px;
+}

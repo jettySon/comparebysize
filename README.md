@@ -213,9 +213,17 @@ npm run weekly
 - **Copy link**는 현재 키와 선택한 사물 설정을 주소에 담는다. 클립보드가 막히면 직접 복사할 수 있다. **Save PNG**는 SVG를 브라우저에서 PNG로 저장한다. 내보내지 못할 때는 링크 공유를 안내한다.
 - `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3292`로 실행한다. 다른 터미널에서 `TEST_URL=http://127.0.0.1:3292 npm run browser -- tests/height.spec.ts tests/entry.spec.ts tests/release.spec.ts --workers=2`로 검사한다. 추가 의존성은 없다.
 
+## M13 방 크기와 가구에 맞는 침대 추천
+
+- `/bed-size-finder`에서 방 가로·깊이, 국가별 규격, 필요한 통로 폭과 접근할 면, 매트리스 외 프레임 여유를 지정한다. 숫자는 Enter 또는 포커스 이동으로 반영한다. 평면도에서 방문·옷장·협탁·책상을 추가하고 드래그하거나 입력란으로 조정할 수 있다.
+- 3D 침실에서 지원하는 위치에 맞춰 머리판을 각 벽에 붙이고 남는 폭의 0~100%를 1% 간격으로 중앙부터 검사한다. 현재 벽부터 시계 방향으로 방을 돌리며 가능한 첫 배치를 쓴다. 폭이 넓은 순서로 추천하고 폭이 같으면 더 긴 규격을 먼저 표시한다. 평면도는 가구를 편집하는 동안 현재 방향을 유지한다. 다른 벽이 더 넓은 침대를 수용하면 **Show recommended … layout**으로 전환한다.
+- 방문이 있으면 지정한 폭의 정사각형이 열린 방문에서 선택한 침대 면 중앙까지 도달해야 한다. 방문이 없으면 해당 면에서 가장 좁은 여유만 확인한다. 서랍과 옷장 문은 열어 둔 상태에서 개폐 공간을 반영한다. 3D 침실로 넘긴 추천 배치는 A에 적용하고, B는 같은 위치의 비교용이다.
+- 기존 침대 비교의 **Find beds that fit this room**은 현재 방과 가구, 사용자 지정 매트리스를 가져온다. 추천 결과의 **Open in 3D**는 배치를 3D 침실로 넘기며 **Copy room link**는 현재 입력을 공유한다.
+- `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3302`로 실행하고 별도 터미널에서 `TEST_URL=http://127.0.0.1:3302 npm run browser -- tests/finder.spec.ts tests/entry.spec.ts tests/bedroom.spec.ts --workers=2`로 검사한다. 별도 패키지 설치는 필요 없다.
+
 ## M4 공개 준비와 로컬 검증
 
-- 검색 진입은 TV 4개와 책상·PPI·침대·거실·반입·키 비교까지 대표 주소 10개로 구성한다. `/monitor-ppi-calculator`는 27인치 QHD와 4K를 바로 비교하고 입력값을 책상 배치로 전달한다. `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3282`로 실행하고 별도 터미널에서 `TEST_URL=http://127.0.0.1:3282 npm run browser -- tests/entry.spec.ts tests/search.spec.ts tests/release.spec.ts --workers=2`로 확인한다.
+- 검색 진입은 TV 4개와 책상·PPI·침대·거실·반입·키 비교·침대 추천까지 대표 주소 11개로 구성한다. `/monitor-ppi-calculator`는 27인치 QHD와 4K를 바로 비교하고 입력값을 책상 배치로 전달한다. `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3282`로 실행하고 별도 터미널에서 `TEST_URL=http://127.0.0.1:3282 npm run browser -- tests/entry.spec.ts tests/search.spec.ts tests/release.spec.ts --workers=2`로 확인한다.
 - TV 대표 주소는 `/`, `/tv/55-vs-65`, `/tv/65-vs-75`, `/tv/75-vs-85`다. 대표 URL과 사이트맵 기준 도메인은 `app/catalog.ts`에서 관리한다.
 - 쿼리가 있는 비교는 서버에서 설정을 복원하고 noindex와 대표 URL을 제공한다. 공유 이미지에는 TV 크기와 기준만 사용한다. 공유 카드 생성과 검색 메타데이터에 Next.js 서버 런타임이 필요하다. 별도 데이터베이스는 사용하지 않는다.
 - **Saved comparisons**에서 TV 비교 여러 개를 이름별로 저장할 수 있다. **Restore**를 누르면 해당 크기, 단위, 배치, 거실 설정과 3D 시점을 불러오고 비교 화면으로 이동한다.
