@@ -1,12 +1,8 @@
 "use client";
+import { linkParams } from "../link-params";
+import { useReady } from "../use-ready";
 import Link from "next/link";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   BedDouble,
@@ -49,7 +45,6 @@ import { Field } from "../length-field";
 import { stairs } from "../stair-model";
 import { Stage } from "./stage";
 
-const subscribe = () => () => {};
 const invalid = "Invalid move link. Showing the example sofa instead.";
 const names = {
   sofa: "Sofa",
@@ -196,7 +191,9 @@ function Measurements({ s, change, r }: Tools & { r: Section }) {
             <button
               key={kind}
               aria-pressed={s.kind === kind}
-              onClick={() => change({ kind, ...items[kind], ...level })}
+              onClick={() => {
+                if (s.kind !== kind) change({ kind, ...items[kind], ...level });
+              }}
             >
               <Icon />
               {names[kind]}
@@ -372,17 +369,13 @@ function Measurements({ s, change, r }: Tools & { r: Section }) {
   );
 }
 export default function Planner({ start }: { start: Move | null }) {
-  const ready = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const ready = useReady();
   const [s, set] = useState(start ?? example),
     [notice, say] = useState(start ? "" : invalid),
     [link, show] = useState("");
   useEffect(() => {
     function back() {
-      const v = readMove(new URLSearchParams(location.search));
+      const v = readMove(linkParams(location.search));
       set(v ?? example);
       say(v ? "" : invalid);
       show("");

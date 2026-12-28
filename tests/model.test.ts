@@ -79,3 +79,66 @@ test("55 to 65 inch screen edges and horizontal view at eight feet", () => {
   assert.equal(placement(smaller, seat).angle.toFixed(1), "28.0");
   assert.equal(placement(larger, seat).angle.toFixed(1), "32.9");
 });
+
+import { linkParams } from "../app/link-params";
+import { magnitude, areaChange } from "../app/tv-format";
+import { standBase } from "../app/studio-model";
+
+test("stand placement fixes the bottom for each size and keeps the wall height", () => {
+  const room = { ...initial, height: 1234 };
+  for (const tv of [screen(65), screen(75), screen(84.99)]) {
+    const stand = placement(tv, room, "stand");
+    assert.equal(stand.bottom, standBase);
+    assert.equal(stand.center, standBase + tv.h / 2);
+    const wall = placement(tv, room);
+    assert.equal(wall.center, 1234);
+    assert.equal(wall.bottom, 1234 - tv.h / 2);
+    assert.equal(wall.angle, stand.angle);
+  }
+});
+
+test("campaign tags only affect inbound links, not model or save validation", () => {
+  const query = {
+    sizes: "65,85",
+    wall: "1780",
+    utm_source: "family",
+    utm_medium: ["a", "b"],
+  };
+  const params = linkParams(query);
+  assert.deepEqual(parse(params.toString()), {
+    ...initial,
+    sizes: [65, 85],
+    wall: 1780,
+  });
+  assert.equal(
+    linkParams("?sizes=65,85&wall=1780&utm_source=x&utm_campaign=y").toString(),
+    params.toString(),
+  );
+  assert.equal(parse("utm_source=family"), null);
+  for (const extra of [
+    { sizes: ["55,65", "65,85"] },
+    { wall: "-1" },
+    { utm_unknown: "x" },
+  ])
+    assert.equal(parse(linkParams({ ...query, ...extra }).toString()), null);
+});
+
+test("legacy side-by-side left alignment resolves to center only in that view", () => {
+  assert.equal(parse("align=Left")?.align, "Left");
+  assert.equal(parse("align=Left&view=Side+by+side")?.align, "Center");
+  assert.equal(parse("align=Bottom&view=Side+by+side")?.align, "Bottom");
+});
+
+test("small TV changes keep their direction without displaying a zero change", () => {
+  const a = screen(64.99),
+    b = screen(65);
+  const d = difference(b, a);
+  assert.equal(magnitude(d.w / 10), "<0.1");
+  assert.equal(magnitude(d.h / 10), "<0.1");
+  assert.equal(magnitude(d.w), "0.2");
+  assert.equal(magnitude(0), "0.0");
+  assert.equal(areaChange(d.p), "<0.1% more");
+  assert.equal(areaChange(difference(a, b).p), "<0.1% less");
+  assert.equal(areaChange(33.136), "+33.1%");
+  assert.equal(areaChange(-24.89), "-24.9%");
+});

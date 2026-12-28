@@ -2041,3 +2041,50 @@ main > .sizeAnswer {
     font-size: 14px;
   }
 }
+
+.standHeight {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.standHeight button,
+.sizeActions button:first-child {
+  color: var(--blue);
+}
+.copyComparison {
+  display: block;
+  padding: 10px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.copyComparison input {
+  display: block;
+  font-size: 16px;
+}
+.sizeActions {
+  display: none;
+}
+@media (max-width: 780px) {
+  .preview {
+    scroll-margin-top: 12px;
+  }
+  .preview:focus-visible {
+    outline: 3px solid #f29319;
+  }
+  .sizeActions {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .sizeActions button {
+    flex: 1;
+    font-size: 13px;
+  }
+  .sizeActions button:first-child {
+    background: #edf3ff;
+  }
+  /* Keep keyboard focus visible, including when tabbing back up the page. */
+  .studioGrid:has(:focus-visible:not(.livePanel *)) .stage > .livePanel {
+    position: static;
+  }
+}

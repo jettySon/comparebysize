@@ -1,6 +1,6 @@
 import { livingPath, origin } from "../catalog";
 import { readLiving } from "../living-model";
-import type { Query } from "../search";
+import { linkParams, type Query } from "../link-params";
 import Planner from "./planner";
 import "./living.css";
 
@@ -19,10 +19,7 @@ export async function generateMetadata({ searchParams }: Props) {
   };
 }
 export default async function LivingPage({ searchParams }: Props) {
-  const q = new URLSearchParams();
-  for (const [key, value] of Object.entries(await searchParams))
-    for (const v of Array.isArray(value) ? value : [value])
-      if (v !== undefined) q.append(key, v);
+  const q = linkParams(await searchParams);
   const adjusted =
     !q.has("couch") &&
     ((q.has("distance") &&

@@ -1,3 +1,4 @@
+import { areaChange } from "../../tv-format";
 import { ImageResponse } from "next/og";
 import { parse, screen, difference } from "../../model";
 
@@ -76,7 +77,7 @@ export function GET(request: Request) {
                 fontSize: 36,
               }}
             >
-              {t === ref ? "Baseline" : (p > 0 ? "+" : "") + p.toFixed(1) + "%"}
+              {t === ref ? "Baseline" : areaChange(p)}
             </div>
           </div>
         );

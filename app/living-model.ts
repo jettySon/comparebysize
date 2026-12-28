@@ -2,7 +2,7 @@ import { encode, initial, parse, screen, type State } from "./model";
 import {
   readStudio,
   seatAngle,
-  standBase,
+  screenCenter,
   standard,
   type Studio,
 } from "./studio-model";
@@ -57,7 +57,6 @@ export function fromTV(state: State = initial): Living {
     ...room,
     distance,
     height: exact(clamp(base.height, 1, 4000)),
-    tv: room.camera === "flat" ? base.sizes[base.base] : room.tv,
     camera: "room",
     form: "straight",
     seats: 3,
@@ -193,7 +192,7 @@ export function report(s: Living) {
     back: s.depth - main.y - main.d,
   };
   const tv = screen(s.tv);
-  const center = s.mount === "stand" ? standBase + tv.h / 2 : s.height;
+  const center = screenCenter(s.mount, tv.h, s.height);
   const eyeX = s.offset + s.seat;
   const angle = seatAngle(tv.w, s.distance, eyeX);
   const out = (p: Rect) =>

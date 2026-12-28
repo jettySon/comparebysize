@@ -94,6 +94,13 @@ export function readStudio(q: URLSearchParams): Studio | null {
 }
 export const sofaFov = 64;
 export const standBase = 490;
+export function screenCenter(
+  mount: Studio["mount"],
+  h: number,
+  wallCenter: number,
+) {
+  return mount === "stand" ? standBase + h / 2 : wallCenter;
+}
 export function seatAngle(width: number, distance: number, offset: number) {
   return (
     ((Math.atan2(width / 2 - offset, distance) +

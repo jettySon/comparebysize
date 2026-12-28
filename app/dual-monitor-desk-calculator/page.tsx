@@ -1,6 +1,6 @@
 import { deskPath, origin } from "../catalog";
 import { readDesk } from "../desk-model";
-import type { Query } from "../search";
+import { linkParams, type Query } from "../link-params";
 import Planner from "./planner";
 import "./desk.css";
 
@@ -21,10 +21,6 @@ export async function generateMetadata({ searchParams }: Props) {
 }
 
 export default async function DeskPage({ searchParams }: Props) {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(await searchParams)) {
-    for (const v of Array.isArray(value) ? value : [value])
-      if (v !== undefined) params.append(key, v);
-  }
+  const params = linkParams(await searchParams);
   return <Planner start={readDesk(params)} />;
 }

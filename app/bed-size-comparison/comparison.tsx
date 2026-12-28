@@ -1,6 +1,8 @@
 "use client";
+import { linkParams } from "../link-params";
+import { useReady } from "../use-ready";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeftRight,
   BedDouble,
@@ -219,7 +221,6 @@ function SizeGuide({ unit, market }: { unit: Unit; market: string }) {
     </section>
   );
 }
-const subscribe = () => () => {};
 const invalid = "We couldn’t read this comparison. Showing US Queen and King.";
 export default function BedComparison({
   start,
@@ -228,17 +229,13 @@ export default function BedComparison({
   start: Beds | null;
   children: React.ReactNode;
 }) {
-  const ready = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const ready = useReady();
   const [s, set] = useState(start ?? initialBeds);
   const [notice, say] = useState(start ? "" : invalid);
   const [manual, copy] = useState("");
   useEffect(() => {
     const restore = () => {
-      const state = readBeds(new URLSearchParams(location.search));
+      const state = readBeds(linkParams(location.search));
       set(state ?? initialBeds);
       say(state ? "" : invalid);
       copy("");

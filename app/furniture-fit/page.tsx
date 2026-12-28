@@ -1,6 +1,6 @@
 import { movingPath, origin } from "../catalog";
 import { readMove } from "../moving-model";
-import type { Query } from "../search";
+import { linkParams, type Query } from "../link-params";
 import Planner from "./planner";
 import "./moving.css";
 
@@ -20,9 +20,6 @@ export async function generateMetadata({ searchParams }: Props) {
   };
 }
 export default async function MovingPage({ searchParams }: Props) {
-  const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(await searchParams))
-    for (const val of Array.isArray(v) ? v : [v])
-      if (val !== undefined) q.append(k, val);
+  const q = linkParams(await searchParams);
   return <Planner start={readMove(q)} />;
 }

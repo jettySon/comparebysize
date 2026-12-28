@@ -18,6 +18,7 @@ import {
   standard,
   seatAngle,
   standBase,
+  screenCenter,
   sofaProjection,
   sofaFov,
 } from "./studio-model";
@@ -46,7 +47,7 @@ function FlatView({ input, fov }: { input: SceneInput; fov: number }) {
   const projection = (x: number, y: number) =>
     sofaProjection(x, y, distance, settings.seat, settings.eye, fov);
   function shape(tv: typeof screen) {
-    const center = settings.mount === "stand" ? standBase + tv.h / 2 : height;
+    const center = screenCenter(settings.mount, tv.h, height);
     return [
       [-1, 1],
       [1, 1],
@@ -316,7 +317,7 @@ export default function Simulator({ state, change, device, calibrate }: Props) {
   const sofa = s.camera === "sofa" || status === "fallback";
   const tv = screen(s.tv),
     ref = screen(sizes[base]);
-  const actual = s.mount === "wall" ? height : standBase + tv.h / 2;
+  const actual = screenCenter(s.mount, tv.h, height);
   const calibration =
     sofa && device && sameDisplay(device.display, display) ? device : null;
   const fov = viewFov(frame.width, calibration);

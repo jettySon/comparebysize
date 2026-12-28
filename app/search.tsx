@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import Comparison from "./comparison";
+import { linkParams, type Query } from "./link-params";
+import { magnitude } from "./tv-format";
 import { PageSchema } from "./page-schema";
 import { parse, placement, screen, units, difference, encode } from "./model";
 import {
@@ -17,16 +19,11 @@ import {
   type Guide,
 } from "./catalog";
 
-export type Query = Record<string, string | string[] | undefined>;
+export type { Query } from "./link-params";
 function resolve(query: Query, guide?: Guide) {
   const base = defaults(guide);
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined)
-      for (const v of Array.isArray(value) ? value : [value])
-        params.append(key, v);
-  }
-  const custom = params.size > 0;
+  const params = linkParams(query);
+  const custom = Object.keys(query).length > 0;
   const state = parse(params.toString(), base);
   const canonical =
     custom && state && params.has("sizes") ? matching(state.sizes) : guide;
@@ -53,7 +50,7 @@ export function seo(query: Query, guide?: Guide): Metadata {
               "The " +
               d +
               "-inch TV has " +
-              Math.abs(p).toFixed(1) +
+              magnitude(p) +
               "% " +
               (p > 0 ? "more" : "less") +
               " screen area."
@@ -104,13 +101,11 @@ export function SearchPage({ query, guide }: { query: Query; guide?: Guide }) {
       <Comparison
         defaults={base}
         start={state}
-        preset={!!guide}
+        guide={guide && <GuideText guide={guide} />}
         lab={process.env.CBS_LOCAL_LAB === "1"}
       />
       <div className="wrap reading">
-        {guide ? (
-          <GuideText guide={guide} />
-        ) : (
+        {!guide && (
           <article>
             <h2>TV size chart in inches and centimeters</h2>
             <p>

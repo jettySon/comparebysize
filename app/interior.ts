@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { paint } from "./interior-art";
 import {
   orbitCamera,
-  standBase,
+  screenCenter,
   verticalFov,
   type Studio,
 } from "./studio-model";
@@ -463,8 +463,7 @@ function furnish(s: Studio) {
     outline.visible = settings.outline && reference.d !== screen.d;
     outline.position.set(
       0,
-      (settings.mount === "stand" ? standBase + reference.h / 2 : height) /
-        1000,
+      screenCenter(settings.mount, reference.h, height) / 1000,
       0.004,
     );
     outline.scale.set(reference.w / 1000, reference.h / 1000, 1);

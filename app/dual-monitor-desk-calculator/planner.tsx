@@ -1,4 +1,6 @@
 "use client";
+import { linkParams } from "../link-params";
+import { useReady } from "../use-ready";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
@@ -138,6 +140,7 @@ const sides = ["left", "right"] as const;
 type Side = (typeof sides)[number];
 const names = { desk: "Desk", left: "Left", right: "Right", seat: "Seat" };
 export default function Planner({ start }: { start: Desk | null }) {
+  const ready = useReady();
   const [preview, openPreview] = useState<"photo" | "ar" | null>(null);
   const [desk, set] = useState(start ?? defaultDesk);
   const [incoming, receive] = useState<Entry | null>(null);
@@ -165,13 +168,14 @@ export default function Planner({ start }: { start: Desk | null }) {
   useEffect(() => {
     function restore() {
       openPreview(null);
-      const scan = !location.search && location.hash.startsWith("#qr=");
+      const params = linkParams(location.search);
+      const scan = !params.size && location.hash.startsWith("#qr=");
       const entry = scan ? readQR("desk", location.hash) : null;
       receive(entry);
       const state =
         scan && !entry
           ? null
-          : readDesk(new URLSearchParams(entry?.query ?? location.search));
+          : readDesk(entry ? new URLSearchParams(entry.query) : params);
       clearDrafts((n) => n + 1);
       set(state ?? defaultDesk);
       select(state && is3D(state.view) ? "seat" : "desk");
@@ -309,24 +313,29 @@ export default function Planner({ start }: { start: Desk | null }) {
               CompareBy<span>Size</span>
             </strong>
           </Link>
-          <button className="primary" aria-label="Share setup" onClick={share}>
+          <button
+            disabled={!ready}
+            className="primary"
+            aria-label="Share setup"
+            onClick={share}
+          >
             <Share2 />
             Share<span> setup</span>
           </button>
         </div>
       </header>
-      <main className="wrap">
+      <main className="wrap" aria-busy={!ready}>
         <div className="deskHeading">
           <div className="flex items-center justify-between">
             <Link href="/" prefetch={false}>
               <ArrowLeft /> TV<span className="deskBackText">comparison</span>
             </Link>
             <div className="deskMedia">
-              <button onClick={() => openPreview("photo")}>
+              <button disabled={!ready} onClick={() => openPreview("photo")}>
                 <ImagePlus />
                 Desk photo
               </button>
-              <button onClick={() => openPreview("ar")}>
+              <button disabled={!ready} onClick={() => openPreview("ar")}>
                 <Camera />
                 Desk AR
               </button>
@@ -347,6 +356,7 @@ export default function Planner({ start }: { start: Desk | null }) {
           <div className="flex justify-between items-center">
             <h1>Dual monitor desk calculator</h1>
             <button
+              disabled={!ready}
               aria-label="Reset setup"
               onClick={() => {
                 select("desk");
@@ -378,7 +388,11 @@ export default function Planner({ start }: { start: Desk | null }) {
             <input readOnly value={manual} onFocus={(e) => e.target.select()} />
           </label>
         )}
-        <div className="deskGrid" data-three={three}>
+        <fieldset
+          disabled={!ready}
+          className="deskGrid min-w-0"
+          data-three={three}
+        >
           <section className="deskPreview" aria-label="Desk preview">
             <div className="deskToolbar">
               <div className="group">
@@ -560,7 +574,7 @@ export default function Planner({ start }: { start: Desk | null }) {
               }}
             />
           </section>
-        </div>
+        </fieldset>
         <article className="deskNotes">
           <h2>How much space do two monitors need?</h2>
           <p>
@@ -599,7 +613,12 @@ export default function Planner({ start }: { start: Desk | null }) {
             extra space for cables, mounting hardware and ventilation. Shared
             links include your dimensions and settings.
           </p>
-          <a className="inline-flex min-h-11 items-center text-blue-700 underline" href={bedPath}>Compare bed and mattress sizes</a>
+          <a
+            className="inline-flex min-h-11 items-center text-blue-700 underline"
+            href={bedPath}
+          >
+            Compare bed and mattress sizes
+          </a>
         </article>
       </main>
     </div>

@@ -2,7 +2,7 @@ import * as T from "three";
 import { oak, paint, print } from "../interior-art";
 import { doorGeometry, type Rect } from "../furniture-model";
 import { screen } from "../model";
-import { sofaFov, verticalFov, standBase } from "../studio-model";
+import { sofaFov, verticalFov, screenCenter } from "../studio-model";
 import type { Living, Report, Item } from "../living-model";
 import { block, couch, palette, clear } from "./sofa";
 
@@ -305,7 +305,7 @@ export function livingScene(canvas: HTMLCanvasElement) {
           block(tv, C + sign * w * 0.38, 450, 55, 44, 80, 160, metal);
       if (s.outline && s.sizes[s.base] !== s.tv) {
         const ref = screen(s.sizes[s.base]);
-        const y = s.mount === "stand" ? standBase + ref.h / 2 : r.center;
+        const y = screenCenter(s.mount, ref.h, r.center);
         const frame = new T.Line(
           new T.BufferGeometry().setFromPoints(
             [

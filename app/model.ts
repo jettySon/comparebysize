@@ -1,4 +1,10 @@
-import { readStudio, standard, type Studio } from "./studio-model";
+import {
+  readStudio,
+  standard,
+  screenCenter,
+  standBase,
+  type Studio,
+} from "./studio-model";
 export const units = { cm: 10, mm: 1, in: 25.4 };
 export type Unit = keyof typeof units;
 export function screen(d: number, a = 16, b = 9) {
@@ -11,6 +17,9 @@ export function difference(s: Screen, r: Screen) {
 }
 export const views = ["Overlay", "Side by side"];
 export const aligns = ["Center", "Bottom", "Left"];
+export function alignmentFor(view: string, align: string) {
+  return view === views[1] && align === "Left" ? "Center" : align;
+}
 export type Room = { distance: number; wall: number; height: number };
 export type State = Room & {
   sizes: number[];
@@ -85,7 +94,7 @@ export function parse(query: string, defaults: State = initial): State | null {
     base: +base,
     unit: unit as Unit,
     view,
-    align,
+    align: alignmentFor(view, align),
   };
 }
 
@@ -94,7 +103,11 @@ export function readLength(text: string, factor = 1) {
   const mm = Number(text) * factor;
   return mm >= 1 && mm <= 100000 ? mm : null;
 }
-export function placement(tv: Screen, { distance, wall, height }: Room) {
+export function placement(
+  tv: Screen,
+  { distance, wall, height }: Room,
+  mount: Studio["mount"] = "wall",
+) {
   if (![distance, wall, height].every((n) => Number.isFinite(n) && n > 0))
     throw new RangeError("Invalid room dimensions");
   const gap = wall - tv.w;
@@ -102,6 +115,7 @@ export function placement(tv: Screen, { distance, wall, height }: Room) {
     angle: (2 * Math.atan(tv.w / (2 * distance)) * 180) / Math.PI,
     gap,
     side: gap / 2,
-    bottom: height - tv.h / 2,
+    center: screenCenter(mount, tv.h, height),
+    bottom: mount === "stand" ? standBase : height - tv.h / 2,
   };
 }

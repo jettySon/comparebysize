@@ -1,12 +1,8 @@
 "use client";
+import { linkParams } from "../link-params";
+import { useReady } from "../use-ready";
 import Link from "next/link";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   ArrowLeft,
   Share2,
@@ -34,7 +30,6 @@ import { measure } from "../bed-size-comparison/drawing";
 import { Editor, formNames, type Tab } from "./editor";
 import { Stage, type Tools } from "./stage";
 const AR = lazy(() => import("./sofa-ar"));
-const subscribe = () => () => {};
 const invalid = "This layout link is invalid. Showing an example room.";
 const messages: Record<Report["problems"][number], string> = {
   sofaWall:
@@ -142,11 +137,7 @@ export default function Planner({
   start: Living | null;
   adjusted: boolean;
 }) {
-  const ready = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const ready = useReady();
   const [s, set] = useState(start ?? fromTV());
   const [tab, setTab] = useState<Tab>("sofa");
   const [notice, say] = useState(
@@ -160,7 +151,7 @@ export default function Planner({
   const [ar, preview] = useState(false);
   useEffect(() => {
     function back() {
-      const value = readLiving(new URLSearchParams(location.search));
+      const value = readLiving(linkParams(location.search));
       set(value ?? fromTV());
       say(value ? "" : invalid);
       show("");

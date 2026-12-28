@@ -176,3 +176,11 @@ test("A return trip restores furniture and reverses studio-only room and offset 
   assert.equal(next.table.x, s.table.x + 300);
   assert.deepEqual(read(livingQuery(next)), next);
 });
+
+test("switching the TV view to 2D retains the preview independently of baseline", () => {
+  const studio = { ...standard(75, initial.distance), camera: "flat" as const };
+  const tv = { ...initial, studio };
+  assert.equal(read(encode(tv))!.tv, 75);
+  assert.equal(resumeLiving(demo, tv).tv, 75);
+  assert.equal(fromTV({ ...initial, base: 1 }).tv, 75);
+});

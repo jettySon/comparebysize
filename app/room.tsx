@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { magnitude } from "./tv-format";
 import { House, Info } from "lucide-react";
 import {
   screen,
@@ -23,7 +24,8 @@ type Props = {
 };
 
 export default function RoomPanel({ state, change, colors }: Props) {
-  const { unit, sizes, base } = state;
+  const { unit, sizes, base, studio } = state;
+  const stand = studio?.mount === "stand";
   const [draft, set] = useState<{ field: Field; text: string } | null>(null);
   const factor = (field: Field) =>
     field === "distance" && unit === "cm" ? 1000 : units[unit];
@@ -34,22 +36,18 @@ export default function RoomPanel({ state, change, colors }: Props) {
     const tv = screen(d);
     return {
       ...tv,
-      ...placement(tv, room),
+      ...placement(tv, room, studio?.mount),
       color: colors[i],
       baseline: i === base,
     };
   });
   const span = Math.max(room.wall, ...tvs.map((t) => t.w));
-  const half = Math.max(...tvs.map((t) => t.h)) / 2;
-  const scale = Math.min(
-    440 / span,
-    202 / (half + Math.max(half, room.height)),
-  );
-  const floor = 228 - Math.max(0, half - room.height) * scale;
-  const center = floor - room.height * scale;
+  const low = Math.min(0, ...tvs.map((t) => t.bottom));
+  const high = Math.max(...tvs.map((t) => t.bottom + t.h));
+  const scale = Math.min(440 / span, 202 / (high - low));
+  const floor = 228 + low * scale;
   function length(mm: number) {
-    const v = Math.abs(mm) / units[unit];
-    return (v > 0 && v < 0.05 ? "<0.1" : v.toFixed(1)) + " " + unit;
+    return magnitude(mm / units[unit]) + " " + unit;
   }
   return (
     <section
@@ -76,6 +74,19 @@ export default function RoomPanel({ state, change, colors }: Props) {
       <div className="planner">
         <div>
           {(Object.keys(fields) as Field[]).map((field) => {
+            if (field === "height" && stand)
+              return (
+                <div key={field} className="standHeight">
+                  Screen bottom on stand · {length(tvs[0].bottom)}
+                  <button
+                    onClick={() =>
+                      change({ studio: { ...studio, mount: "wall" } })
+                    }
+                  >
+                    Switch to wall mount
+                  </button>
+                </div>
+              );
             const active = draft?.field === field;
             const invalid = active && edited === null;
             const value = String(
@@ -145,7 +156,7 @@ export default function RoomPanel({ state, change, colors }: Props) {
                 <rect
                   key={t.d}
                   x={250 - (t.w * scale) / 2}
-                  y={center - (t.h * scale) / 2}
+                  y={floor - (t.bottom + t.h) * scale}
                   width={t.w * scale}
                   height={t.h * scale}
                   fill={t.color}
@@ -155,12 +166,22 @@ export default function RoomPanel({ state, change, colors }: Props) {
                   strokeDasharray={t.baseline ? "8 5" : undefined}
                 />
               ))}
-            <circle cx="250" cy={center} r="4" fill="#15223c" />
+            {!stand && (
+              <circle
+                cx="250"
+                cy={floor - room.height * scale}
+                r="4"
+                fill="#15223c"
+              />
+            )}
             <text x="250" y="252" textAnchor="middle" fontSize="17">
               Floor
             </text>
           </svg>
-          <figcaption>Centered on the wall · Scaled illustration</figcaption>
+          <figcaption>
+            {stand ? "Aligned on the stand" : "Centered on the wall"} · Scaled
+            illustration
+          </figcaption>
         </figure>
       </div>
       <div aria-live="polite">

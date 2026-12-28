@@ -3,7 +3,7 @@ import { bedDifference, findBed, initialBeds, readBeds } from "../bed-model";
 import { footprint } from "../bedroom-model";
 import { PageSchema } from "../page-schema";
 import { dimensions, measure } from "./drawing";
-import type { Query } from "../search";
+import { linkParams, type Query } from "../link-params";
 import BedComparison from "./comparison";
 import "./bed.css";
 
@@ -25,14 +25,11 @@ export async function generateMetadata({ searchParams }: Props) {
 }
 
 export default async function BedPage({ searchParams }: Props) {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(await searchParams)) {
-    for (const v of Array.isArray(value) ? value : [value])
-      if (v !== undefined) params.append(key, v);
-  }
+  const query = await searchParams;
+  const params = linkParams(query);
   return (
     <>
-      {!params.size && (
+      {!Object.keys(query).length && (
         <PageSchema url={url} name={name} description={description} />
       )}
       <BedComparison start={readBeds(params)}>
