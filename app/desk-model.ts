@@ -1,7 +1,10 @@
+import { resolutions, scales } from "./density";
 import { screen, units, type Unit } from "./model";
 
 export const ratios = ["16:9", "16:10", "21:9", "32:9", "4:3", "5:4"] as const;
 export type Monitor = {
+  native: number;
+  scale: number;
   diagonal: number;
   ratio: (typeof ratios)[number];
   portrait: boolean;
@@ -52,6 +55,8 @@ export const limits = {
 } as const;
 
 const panel: Monitor = {
+  native: 0,
+  scale: 100,
   diagonal: 27,
   ratio: "16:9",
   portrait: false,
@@ -88,6 +93,11 @@ export function deskQuery({ left, right, ...desk }: Desk) {
         value === initialSeat[key as keyof typeof initialSeat]
       )
         continue;
+      if (
+        (key === "native" && value === 0) ||
+        (key === "scale" && value === 100)
+      )
+        continue;
       // The link parser accepts plain decimal lengths only.
       const text =
         typeof value === "number" && value > 0 && value < 1e-6
@@ -111,7 +121,10 @@ export function readDesk(params: URLSearchParams): Desk | null {
         : null;
     const key = side ? name.slice(2) : name;
     if (!Object.hasOwn(side ?? desk, key)) return null;
-    if (Object.hasOwn(limits, key)) {
+    if (side && key === "native" && /^\d{4}$/.test(raw)) side.native = +raw;
+    else if (side && key === "scale" && scales.some((n) => String(n) === raw))
+      side.scale = +raw;
+    else if (Object.hasOwn(limits, key)) {
       const [min, max] = limits[key as keyof typeof limits];
       if (
         (Object.hasOwn(seatLimits, key)
@@ -138,6 +151,10 @@ export function readDesk(params: URLSearchParams): Desk | null {
     )
       desk.view = raw;
     else return null;
+  }
+  for (const m of [desk.left, desk.right]) {
+    if (m.native && !resolutions[m.ratio].some(([w]) => w === m.native))
+      return null;
   }
   return desk;
 }

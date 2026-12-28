@@ -866,3 +866,79 @@ body:has(.deskControls .calibrate dialog[open]) {
   border-top: 1px solid var(--line);
   padding: 16px 0 0;
 }
+
+.density {
+  margin: 32px auto 0;
+  padding: 16px;
+  border: 1px solid #d6dfed;
+  border-radius: 16px;
+  min-width: 0;
+  max-width: 850px;
+  background: white;
+  scroll-margin-top: 80px;
+}
+.density legend {
+  font-size: clamp(17px, 3vw, 23px);
+  font-weight: 800;
+}
+.density p {
+  font-size: 14px;
+  color: #455674;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+.densityPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.densityPair h3 {
+  font-weight: 800;
+  font-size: 15px;
+}
+.densityPair .deskField {
+  font-size: 13px;
+  margin-top: 8px;
+}
+.densityPair select {
+  font-size: 16px;
+  padding: 0 2px;
+}
+.density table {
+  width: 100%;
+  table-layout: fixed;
+  margin: 18px 0;
+  font-size: clamp(12px, 2vw, 16px);
+  font-variant-numeric: tabular-nums;
+}
+.density :is(th, td) {
+  text-align: center;
+  border-bottom: 1px solid #dce4ef;
+  padding: 10px 0;
+}
+.density th:first-child {
+  text-align: left;
+}
+.density svg {
+  width: 94%;
+  max-width: 170px;
+  margin: 6px auto;
+}
+.density button {
+  min-height: 44px;
+  padding: 0 14px;
+  background: #2159bd;
+  color: white;
+  border-radius: 10px;
+}
+@media (max-width: 480px) {
+  .density {
+    padding: 9px;
+  }
+  .densityPair {
+    gap: 6px;
+  }
+  .densityPair select {
+    font-size: 14px;
+  }
+}

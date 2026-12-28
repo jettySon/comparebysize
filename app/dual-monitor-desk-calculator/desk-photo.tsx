@@ -189,7 +189,7 @@ export function PhotoDimensions({
             aria-label="Screen ratio"
             value={mixedRatio ? "" : screen.ratio}
             onChange={(e) =>
-              edit({ ratio: e.target.value as Monitor["ratio"] })
+              edit({ native: 0, ratio: e.target.value as Monitor["ratio"] })
             }
           >
             {mixedRatio && (

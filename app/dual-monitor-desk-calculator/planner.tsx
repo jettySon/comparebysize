@@ -1,4 +1,5 @@
 "use client";
+import Density from "./density";
 import { linkParams } from "../link-params";
 import { useReady } from "../use-ready";
 import dynamic from "next/dynamic";
@@ -259,7 +260,10 @@ export default function Planner({ start }: { start: Desk | null }) {
             <select
               value={m.ratio}
               onChange={(e) =>
-                change(side, { ratio: e.target.value as Monitor["ratio"] })
+                change(side, {
+                  native: 0,
+                  ratio: e.target.value as Monitor["ratio"],
+                })
               }
             >
               {ratios.map((r) => (
@@ -530,6 +534,12 @@ export default function Planner({ start }: { start: Desk | null }) {
                     Swap
                   </button>
                 </div>
+                <a
+                  className="inline-flex items-center min-h-11 text-blue-700 underline"
+                  href="#density"
+                >
+                  Compare PPI &amp; OS scaling ↓
+                </a>
                 <PairButtons desk={desk} update={update} />
                 <p>
                   Select Left or Right to edit one screen, rotate it or adjust
@@ -575,6 +585,7 @@ export default function Planner({ start }: { start: Desk | null }) {
             />
           </section>
         </fieldset>
+        <Density desk={desk} change={change} ready={ready} />
         <article className="deskNotes">
           <h2>How much space do two monitors need?</h2>
           <p>
