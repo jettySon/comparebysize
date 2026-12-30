@@ -16,6 +16,8 @@ TV, 모니터, 침대, 소파의 크기 차이를 같은 축척으로 비교하�
 
 `vercel.json`은 설치와 빌드 명령에서 npm이 인식하지 못하는 `npm_config_cache_dir`과 그 대문자 표기만 제거한다. 운영 빌드는 `npm ci --omit=dev` 후 `npm run build`를 실행한다. ESLint와 단위 테스트 실행기 tsx는 개발용으로만 설치한다. Next.js가 빌드 중 앱과 테스트 파일을 함께 타입 검사하므로 Three.js 타입, Playwright 테스트 타입과 QR 판독 테스트의 `jsqr`도 운영 빌드에 설치한다. `jsqr`는 테스트에서만 불러온다. 로컬에서 린트와 테스트를 실행하려면 아래와 같이 개발 의존성까지 설치한다.
 
+테스트 전용 모듈인 `jsqr`를 운영 빌드에도 설치하는 이유는 [Next.js에서 Vercel 배포 오류 TS2307을 재현하고 해결한 과정](https://jettyson.github.io/posts/nextjs-vercel-ts2307/)에서 확인할 수 있다. [English version](https://jettyson.github.io/en/posts/nextjs-vercel-ts2307/)
+
 ## 로컬 실행
 
 Node.js 24.14.0, npm 11.9.0에서 검증했다. Next.js App Router, TypeScript strict, Tailwind CSS와 SVG를 사용한다. 샌드박스에서 Turbopack의 내부 포트 바인딩이 차단되어 개발과 빌드에 Webpack을 사용한다.
