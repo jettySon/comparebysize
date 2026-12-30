@@ -2,6 +2,7 @@ import Link from "next/link";
 import { initial, encode } from "./model";
 import { standard } from "./studio-model";
 import {
+  tirePath,
   finderPath,
   heightPath,
   bedPath,
@@ -44,6 +45,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               }
             >
               3D TV viewing simulator
+            </a>
+            <a href={tirePath}>
+              Tire size comparison &amp; speedometer calculator
             </a>
             <a href={heightPath}>Height comparison simulator</a>
             <a href={ppiPath}>Monitor PPI &amp; display scaling</a>

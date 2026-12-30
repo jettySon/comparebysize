@@ -92,3 +92,4 @@ export const livingPath = "/living-room-planner";
 export const ppiPath = "/monitor-ppi-calculator";
 export const heightPath = "/height-comparison";
 export const finderPath = "/bed-size-finder";
+export const tirePath = "/tire-size-comparison";

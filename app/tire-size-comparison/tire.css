@@ -1,0 +1,350 @@
+.tires {
+  padding: 16px 0 38px;
+  font-variant-numeric: tabular-nums;
+}
+.tyBar,
+.tyBar a,
+.tySources,
+.tySwitch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tyBar {
+  justify-content: space-between;
+}
+.tyBar a {
+  margin-right: auto;
+  gap: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.tyBar a span {
+  color: var(--blue);
+}
+.tires h1 {
+  font-size: clamp(26px, 3vw, 38px);
+  margin-top: 16px;
+  line-height: 1.15;
+}
+.tires h2 {
+  font-size: 19px;
+  line-height: 1.25;
+}
+.tires p {
+  display: block;
+  line-height: 1.55;
+  margin: 10px 0 0;
+}
+.tires > p {
+  margin: 8px 0 19px;
+}
+.tires button {
+  padding: 0 12px;
+  gap: 6px;
+}
+.tires :is(select, a, summary):focus-visible {
+  outline: 3px solid #ee931c;
+  outline-offset: 2px;
+}
+.tyGrid {
+  display: grid;
+  grid-template-columns: minmax(335px, 35%) minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+  align-items: start;
+  grid-template-areas: "entry plot" "speed plot" "readings dimensions";
+}
+.tyGrid section {
+  min-width: 0;
+  padding: 18px;
+}
+.tySetup {
+  grid-area: entry;
+}
+.tySpeed {
+  grid-area: speed;
+}
+.tyReadings {
+  grid-area: readings;
+}
+.tyTable {
+  grid-area: dimensions;
+}
+.tyChart {
+  grid-area: plot;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.tyPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.tires :is(input, select) {
+  height: 46px;
+  width: 100%;
+  border-radius: 9px;
+  padding: 0 8px;
+  border: 1px solid #c6d4e7;
+  color: #132846;
+  font-size: 16px;
+  font-weight: 750;
+  background: white;
+  min-width: 0;
+}
+.tires label,
+.tyActual {
+  display: block;
+  margin: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #445774;
+  font-size: 13px;
+  font-weight: 750;
+}
+.tySize label,
+.tyKey {
+  color: var(--tint);
+  font-weight: 800;
+}
+.tySize label:before,
+.tyKey:before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  border-top: 3px var(--stroke) var(--tint);
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.tires .current {
+  --tint: #205bd3;
+  --stroke: solid;
+}
+.tires .candidate {
+  --tint: #007968;
+  --stroke: dashed;
+}
+.tires input {
+  margin: 6px 0;
+  text-transform: uppercase;
+}
+.tires input[readonly] {
+  text-transform: none;
+}
+.tires input[aria-invalid="true"] {
+  border-color: #b63722;
+}
+.tires small {
+  color: #982e22;
+  display: block;
+  font-weight: 700;
+}
+.tires select {
+  font-size: 14px;
+  background: #f3f7fe;
+  cursor: pointer;
+}
+.tySetup .tyBar button,
+.tyExtra button {
+  background: #edf4ff;
+  color: #114fae;
+}
+.tyExtra {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.tyExtra summary {
+  cursor: pointer;
+  line-height: 46px;
+  font-size: 14px;
+  color: #174f9d;
+  font-weight: 800;
+}
+.tyExtra button {
+  margin-top: 10px;
+}
+.tySwitch {
+  background: #edf2fa;
+  border-radius: 11px;
+  gap: 0;
+  padding: 3px;
+}
+.tySwitch button[aria-pressed="true"] {
+  background: white;
+  color: #1456bc;
+  box-shadow: 0 1px 4px #31477722;
+}
+.tyKey {
+  text-align: center;
+  font-size: 14px;
+}
+.tyKey span {
+  display: block;
+  color: #192c4b;
+  font-size: clamp(15px, 1.6vw, 22px);
+}
+.tireVisual {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  background: linear-gradient(#f7faff, #ecf2fa);
+  border-radius: 14px;
+  margin-top: 12px;
+  min-height: 195px;
+}
+.tireVisual svg.diagram {
+  width: 50%;
+  margin: auto;
+  max-height: 320px;
+}
+.tireVisual[data-overlay="true"] svg.diagram {
+  width: 82%;
+}
+.tyFacts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid var(--line);
+  padding: 15px 0;
+  margin-top: 14px;
+}
+.tyFacts div {
+  font-size: 13px;
+  text-align: center;
+  color: #536685;
+}
+.tyFacts div + div {
+  border-left: 1px solid var(--line);
+}
+.tires output {
+  display: block;
+  font-size: clamp(17px, 1.6vw, 23px);
+  font-weight: 800;
+  color: #144582;
+  letter-spacing: -0.035em;
+}
+.tyActual output {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+}
+.tires .tyError {
+  color: #174f98;
+  font-weight: 750;
+}
+.tires table {
+  border: 0;
+  box-shadow: none;
+  margin-top: 10px;
+}
+.tires :is(th, td) {
+  font-size: 14px;
+  text-align: right;
+  padding: 12px 4px;
+}
+.tires th:first-child {
+  text-align: left;
+}
+.tires thead th {
+  color: #536786;
+  font-size: 13px;
+}
+.tires tbody tr:last-child > * {
+  border: 0;
+}
+.tires article {
+  max-width: 810px;
+  margin: 36px auto;
+}
+.tires article h2 {
+  margin-top: 20px;
+}
+.tires article p {
+  font-size: 16px;
+}
+.tySources {
+  flex-wrap: wrap;
+  margin: 16px 0;
+  gap: 0 20px;
+}
+.tySources a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: #1453ad;
+  text-decoration: underline;
+}
+@media (max-width: 940px) {
+  .tyGrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "entry" "plot" "speed" "dimensions" "readings";
+    gap: 14px;
+  }
+  .tireVisual {
+    min-height: 0;
+  }
+  .tyChart .tyPair {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 520px) {
+  .tyGrid section {
+    padding: 12px;
+  }
+  .tires button {
+    font-size: 13px;
+    padding: 0 7px;
+  }
+  .tires > .tyBar a {
+    font-size: 16px;
+  }
+  .tires > .tyBar {
+    gap: 3px;
+  }
+  .tires > .tyBar i {
+    display: none;
+  }
+  .tires > .tyBar button svg {
+    display: none;
+  }
+  .tires h2 {
+    font-size: 17px;
+  }
+  .tires p {
+    font-size: 13px;
+  }
+  .tires .tySwitch button {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .tires select {
+    font-size: 13px;
+    padding: 0 2px;
+  }
+  .tyFacts div {
+    font-size: 12px;
+  }
+  .tyFacts output {
+    font-size: 16px;
+  }
+  .tires :is(th, td),
+  .tires thead th {
+    font-size: 12px;
+    padding: 10px 2px;
+    overflow-wrap: anywhere;
+  }
+  .tires table {
+    table-layout: fixed;
+  }
+  .tires .tyTable th:first-child {
+    width: 28%;
+  }
+  .tyPair {
+    gap: 6px;
+  }
+}
