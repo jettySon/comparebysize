@@ -255,6 +255,18 @@ export function FloorPlan({ s, tools }: { s: Beds; tools: EditorProps }) {
         stroke="#50627d"
         strokeWidth="5"
       />
+      {s.mat && (
+        <rect
+          aria-label="Selected rug"
+          x={x + s.mat.x * scale}
+          y={y + s.mat.y * scale}
+          width={s.mat.w * scale}
+          height={s.mat.d * scale}
+          fill="#ead5ba"
+          stroke="#a56632"
+          strokeWidth="2"
+        />
+      )}
       <text x={x + (width * scale) / 2} y={y - 14}>
         {measure(width, s.unit)}
       </text>
@@ -383,13 +395,14 @@ function Stage({ s, tools }: { s: Beds; tools: EditorProps }) {
           r.angle,
           r.layout,
           analysis,
+          s.mat,
         );
       } catch {
         fail(true);
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [engine, failed, f, r, analysis]);
+  }, [engine, failed, f, r, analysis, s.mat]);
   const angle = (x: number) =>
     limit(r.angle + ((drag.current?.x ?? x) - x) * 0.32);
   return (
@@ -547,6 +560,12 @@ export function RoomPreview({ s, change }: Props) {
           </button>
         </div>
       </div>
+      {s.mat && (
+        <p>
+          Selected rug · {measure(s.mat.w, s.unit)} × {measure(s.mat.d, s.unit)}
+          . Room clearances are measured from the bed.
+        </p>
+      )}
       {r.layout.door && ok && (
         <div
           className={"routeInfo" + (route ? "" : " noPassage")}

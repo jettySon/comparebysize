@@ -1,4 +1,5 @@
 "use client";
+import { turnRect } from "../furniture-model";
 import { linkParams } from "../link-params";
 import { useReady } from "../use-ready";
 import Link from "next/link";
@@ -16,8 +17,8 @@ import {
   ArrowUpRight,
   ArrowDown,
 } from "lucide-react";
-import {finderQuery, fromComparison} from "../bed-finder";
-import { finderPath,bedPath, deskPath, heightPath } from "../catalog";
+import { finderQuery, fromComparison } from "../bed-finder";
+import { rugPath, finderPath, bedPath, deskPath, heightPath } from "../catalog";
 import {
   bedDifference,
   bedKey,
@@ -32,7 +33,7 @@ import {
 } from "../bed-model";
 import { units, type Unit } from "../model";
 import { RoomSettings, RoomPreview } from "./bedroom";
-import { adjustRoom, type Bedroom } from "../bedroom-model";
+import { roomSize, adjustRoom, type Bedroom } from "../bedroom-model";
 import Drawing, { measure, dimensions } from "./drawing";
 
 const shortcuts = [
@@ -247,9 +248,23 @@ export default function BedComparison({
   }, []);
   function update(patch: Partial<Beds>, reset = false, replace = false) {
     const next = { ...s, ...patch };
+    const size = roomSize(next.room);
+    if (next.mat && next.room.wall !== s.room.wall)
+      next.mat = turnRect(
+        next.mat,
+        roomSize(s.room),
+        next.room.wall === "depth",
+      );
+    const mat = next.mat;
+    const lost =
+      mat &&
+      (mat.x + mat.w > size.width + 1e-7 || mat.y + mat.d > size.depth + 1e-7);
+    if (reset || lost) delete next.mat;
     set(next);
     copy("");
-    say("");
+    say(
+      lost && !reset ? "Room changed. Choose a new rug for this layout." : "",
+    );
     const url = bedPath + (reset ? "" : "?" + bedQuery(next));
     if (url !== location.pathname + location.search)
       if (replace) history.replaceState(null, "", url);
@@ -362,7 +377,20 @@ export default function BedComparison({
             Size chart <ArrowDown aria-hidden="true" />
           </a>
         </div>
-        <a className="w-fit" href={finderPath+"?"+finderQuery(fromComparison(s))}>Find beds that fit this room <ArrowUpRight/></a>
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            className="w-fit"
+            href={rugPath + "?" + bedQuery({ ...s, view: "room" })}
+          >
+            Compare rugs for this bedroom <ArrowUpRight />
+          </a>
+          <a
+            className="w-fit"
+            href={finderPath + "?" + finderQuery(fromComparison(s))}
+          >
+            Find beds that fit this room <ArrowUpRight />
+          </a>
+        </div>
         <noscript>
           Enable JavaScript to change sizes and share this comparison.
         </noscript>
@@ -602,7 +630,14 @@ export default function BedComparison({
           </Link>
           <a href={deskPath}>Dual monitors</a>
         </nav>
-        <a className="inline-flex min-h-11 items-center text-blue-700 underline" href={heightPath+"?object=bed&bed="+bedKey(a)+"&people="+height}>Compare your height with the {a.name} mattress length</a>
+        <a
+          className="inline-flex min-h-11 items-center text-blue-700 underline"
+          href={
+            heightPath + "?object=bed&bed=" + bedKey(a) + "&people=" + height
+          }
+        >
+          Compare your height with the {a.name} mattress length
+        </a>
       </main>
     </>
   );

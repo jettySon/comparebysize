@@ -24,7 +24,7 @@ import {
 } from "../living-model";
 import { seatAngle } from "../studio-model";
 import { screen, encode, units, type Unit } from "../model";
-import { bedPath, deskPath, movingPath, heightPath } from "../catalog";
+import { rugPath, bedPath, deskPath, movingPath, heightPath } from "../catalog";
 import { DeviceSave } from "../saved";
 import { measure } from "../bed-size-comparison/drawing";
 import { Editor, formNames, type Tab } from "./editor";
@@ -271,6 +271,12 @@ export default function Planner({
             <input readOnly value={link} onFocus={(e) => e.target.select()} />
           </label>
         )}
+        <a
+          className="inline-flex min-h-11 items-center gap-1 text-blue-700"
+          href={rugPath + "?" + livingQuery(s)}
+        >
+          Compare rugs for this sofa <ArrowUpRight />
+        </a>
         <fieldset className="livingGrid" disabled={!ready}>
           <div className="livingStage">
             <Stage {...tools} select={setTab} />
@@ -383,7 +389,12 @@ export default function Planner({
             />
           </Suspense>
         )}
-        <a className="inline-flex min-h-11 items-center text-blue-700 underline" href={heightPath+"?object=sofa&width="+s.sw}>Compare this sofa with your height</a>
+        <a
+          className="inline-flex min-h-11 items-center text-blue-700 underline"
+          href={heightPath + "?object=sofa&width=" + s.sw}
+        >
+          Compare this sofa with your height
+        </a>
       </main>
     </>
   );

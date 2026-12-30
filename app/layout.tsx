@@ -2,6 +2,7 @@ import Link from "next/link";
 import { initial, encode } from "./model";
 import { standard } from "./studio-model";
 import {
+  rugPaths,
   tirePath,
   finderPath,
   heightPath,
@@ -46,6 +47,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             >
               3D TV viewing simulator
             </a>
+            <a href={rugPaths[0]}>Rug size calculator for beds &amp; sofas</a>
+            <a href={rugPaths[1]}>Rug sizes for a queen bed</a>
+            <a href={rugPaths[2]}>Rug sizes for a king bed</a>
+            <a href={rugPaths[3]}>Living room rug sizes</a>
             <a href={tirePath}>
               Tire size comparison &amp; speedometer calculator
             </a>

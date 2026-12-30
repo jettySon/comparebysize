@@ -231,9 +231,18 @@ npm run weekly
 - 잘못 입력하면 마지막 유효값으로 결과를 유지한다. Esc로 해당 값으로 돌아간다. Copy link로 유효한 설정을 공유하며 클립보드를 쓸 수 없으면 직접 복사할 주소가 표시된다.
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3312`로 실행한다. 다른 터미널에서 `TEST_URL=http://127.0.0.1:3312 npm run browser -- --workers=2`로 전체를, `TEST_URL=http://127.0.0.1:3312 npm run browser -- tests/tire.spec.ts`로 M14를 확인한다.
 
+## M15 러그 크기 추천과 3D 배치
+
+- `/rug-size-calculator`에서 Bedroom 또는 Living room을 고른다. Room width와 Room depth는 가구를 바라보는 방향의 방 치수다. 수치 입력은 Enter 또는 포커스 이동으로 적용하고 Esc로 취소한다. 표시 단위(in, cm, mm)와 비교할 규격 목록(피트식 8종, 미터식 8종)은 따로 바꾼다.
+- 침실은 침대 프레임을 포함한 좌우와 발치의 노출 폭, 협탁 포함 여부, 책상·옷장 및 방문 회전 범위를 검사한다. 하단 배치는 침대 길이의 ⅔를 기본으로 최소 절반을 덮는다. 전체 배치는 침대 머리 쪽 벽에서 시작하며 협탁을 포함한다. 거실은 카우치·리클라이너를 포함한 소파 앞쪽 또는 전체, 커피 테이블, TV장, 출입문을 반영한다.
+- 기본 노출 폭은 침실 18인치, 퀸 전용 예시 20인치, 거실 6인치로 사용자가 조정할 수 있다. 소파 앞쪽 배치는 본체 아래로 최소 15cm 들어간다. 이 수치는 예시 설정이다. 표시한 후보 중 조건을 만족하는 가장 작은 규격을 추천한다. 중앙과 가구 경계 등 제한된 위치를 검사하며 모든 회전과 위치를 탐색하지 않는다. 문 아래 높이, 러그 두께, 실제 다리 위치와 서랍 이동은 별도로 확인한다.
+- Rug A와 Rug B에서 표준 규격, 직접 입력한 공통 Custom 규격 또는 가져온 기존 러그를 비교한다. 도면과 표의 너비는 가구를 가로지르는 방향이다. 피트 규격명은 짧은 변부터 표기한다. 벽을 벗어난 러그는 3D로 보내지 않는다. Copy link는 현재 방과 비교 설정만 공유한다.
+- 침대 추천에서 Find a rug for this bed, 침실·거실에서 Compare rugs 링크를 사용한다. View A in 3D 또는 View B in 3D로 선택한 치수와 좌표를 적용한다. 침실 회전 시 선택한 러그도 좌표계에 맞춰 회전한다. 방을 줄여 러그가 벽을 넘으면 침실에서 안내 후 선택을 해제한다.
+- `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3317`을 실행한다. 다른 터미널에서 `TEST_URL=http://127.0.0.1:3317 npm run browser -- --workers=2`로 전체 검사를 실행한다. 러그만 검사할 때는 `--workers=2` 앞에 `tests/rug.spec.ts`를 넣는다. 추가 설치는 없다.
+
 ## M4 공개 준비와 로컬 검증
 
-- 검색 진입은 TV 4개와 책상·PPI·침대·거실·반입·키 비교·침대 추천·타이어까지 대표 주소 12개로 구성한다. `/monitor-ppi-calculator`는 27인치 QHD와 4K를 바로 비교하고 입력값을 책상 배치로 전달한다. `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3282`로 실행하고 별도 터미널에서 `TEST_URL=http://127.0.0.1:3282 npm run browser -- tests/entry.spec.ts tests/search.spec.ts tests/release.spec.ts --workers=2`로 확인한다.
+- 검색 진입은 TV 4개와 책상·PPI·침대·거실·반입·키 비교·침대 추천·타이어와 러그 4개까지 대표 주소 16개로 구성한다. `/monitor-ppi-calculator`는 27인치 QHD와 4K를 바로 비교하고 입력값을 책상 배치로 전달한다. `npm run build` 후 `npm run start -- -H 127.0.0.1 -p 3282`로 실행하고 별도 터미널에서 `TEST_URL=http://127.0.0.1:3282 npm run browser -- tests/entry.spec.ts tests/search.spec.ts tests/release.spec.ts --workers=2`로 확인한다.
 - TV 대표 주소는 `/`, `/tv/55-vs-65`, `/tv/65-vs-75`, `/tv/75-vs-85`다. 대표 URL과 사이트맵 기준 도메인은 `app/catalog.ts`에서 관리한다.
 - 쿼리가 있는 비교는 서버에서 설정을 복원하고 noindex와 대표 URL을 제공한다. 공유 이미지에는 TV 크기와 기준만 사용한다. 공유 카드 생성과 검색 메타데이터에 Next.js 서버 런타임이 필요하다. 별도 데이터베이스는 사용하지 않는다.
 - **Saved comparisons**에서 TV 비교 여러 개를 이름별로 저장할 수 있다. **Restore**를 누르면 해당 크기, 단위, 배치, 거실 설정과 3D 시점을 불러오고 비교 화면으로 이동한다.

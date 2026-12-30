@@ -3,6 +3,7 @@ import {
   doorGeometry,
   pieces,
   type Layout,
+  type Rect,
   type Analysis,
 } from "../furniture-model";
 import * as T from "three";
@@ -111,6 +112,7 @@ export function createBedroom(canvas: HTMLCanvasElement) {
     interior.clear();
     interior.add(bed);
   }
+  let mat: Rect | undefined;
   let layout: Layout = {},
     check: Analysis | undefined;
   const fans = [false, true].map(
@@ -390,12 +392,12 @@ export function createBedroom(canvas: HTMLCanvasElement) {
       runnerLength = Math.min(l + 390, D * 0.89);
     block(
       interior,
-      mid,
+      mat ? mat.x + mat.w / 2 : mid,
       7,
-      runnerLength / 2 + D * 0.055,
-      runnerWidth,
+      mat ? mat.y + mat.d / 2 : runnerLength / 2 + D * 0.055,
+      mat?.w ?? runnerWidth,
       12,
-      runnerLength,
+      mat?.d ?? runnerLength,
       "#ffffff",
       0,
       rug,
@@ -591,8 +593,10 @@ export function createBedroom(canvas: HTMLCanvasElement) {
       angle: number,
       nextLayout: Layout,
       report: Analysis,
+      nextMat?: Rect,
     ) {
       if (
+        mat !== nextMat ||
         !state ||
         active !== id ||
         layout !== nextLayout ||
@@ -605,6 +609,7 @@ export function createBedroom(canvas: HTMLCanvasElement) {
         state.w !== f.w ||
         state.l !== f.l
       ) {
+        mat = nextMat;
         layout = nextLayout;
         build(f, id === "a", extraWidth, extraLength);
         furnish(f, report);

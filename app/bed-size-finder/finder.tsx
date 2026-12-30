@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Box, RotateCcw } from "lucide-react";
-import { bedPath, finderPath } from "../catalog";
+import { rugPath, bedPath, finderPath } from "../catalog";
 import { bedKey, bedQuery, markets, type Bed } from "../bed-model";
 import {
   exampleFinder,
@@ -187,6 +187,11 @@ export default function FinderApp({ start }: { start: Finder | null }) {
       </section>
       <div className="bedRow findBar">
         <a href="#ranked-beds">Compare sizes ({matches.length} fit) ↓</a>
+        {top && (
+          <a href={rugPath + "?" + bedQuery(preview(s, top))}>
+            Find a rug for this bed
+          </a>
+        )}
         <button disabled={!ready} onClick={share}>
           Copy room link
         </button>

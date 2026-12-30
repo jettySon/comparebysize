@@ -154,6 +154,14 @@ export function resizeLayout(layout: Layout, before: Size, after: Size) {
   if (layout.door) next.door = placeDoor(layout.door, after);
   return next;
 }
+export function turnRect(p: Rect, size: Size, clockwise: boolean): Rect {
+  return {
+    x: clockwise ? within(size.depth - p.y - p.d, size.depth) : p.y,
+    y: clockwise ? p.x : within(size.width - p.x - p.w, size.width),
+    w: p.d,
+    d: p.w,
+  };
+}
 // The scene always faces the head wall. Rotate the rest of the room around
 // the bed when the user changes walls, keeping objects fixed to the room.
 export function turnLayout(layout: Layout, size: Size, clockwise: boolean) {
@@ -163,10 +171,7 @@ export function turnLayout(layout: Layout, size: Size, clockwise: boolean) {
     if (!p) continue;
     next[k] = {
       ...p,
-      x: clockwise ? within(size.depth - p.y - p.d, size.depth) : p.y,
-      y: clockwise ? p.x : within(size.width - p.x - p.w, size.width),
-      w: p.d,
-      d: p.w,
+      ...turnRect(p, size, clockwise),
       turn: ((p.turn + (clockwise ? 1 : 3)) % 4) as Furniture["turn"],
     };
   }

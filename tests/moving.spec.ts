@@ -83,7 +83,7 @@ test("Keyboard, inch conversion, exact contact, named save and share without cli
   await p.goto(url);
   await ready(p);
   await button(p, "in").press("Enter");
-  await edit(p, "Depth in in", "32.5");
+  await edit(p, "Depth in inches", "32.5");
   expect(state(p).depth).toBe(825.5);
   await button(p, "mm").press("Space");
   await edit(p, "Door width in mm", "825.5");

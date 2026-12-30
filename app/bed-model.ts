@@ -2,8 +2,10 @@ import {
   defaultBedroom,
   readBedroom,
   roomParams,
+  roomSize,
   type Bedroom,
 } from "./bedroom-model";
+import type { Rect } from "./furniture-model";
 import type { Unit } from "./model";
 
 type Size = { id: string; name: string; width: number; length: number };
@@ -120,6 +122,7 @@ export function bedKey(b: Bed) {
     : b.market + "-" + b.id;
 }
 export type Beds = {
+  mat?: Rect;
   finderAccess?: "all" | "edge";
   a: Bed;
   b: Bed;
@@ -142,6 +145,7 @@ export const initialBeds: Beds = {
 };
 export function bedQuery(s: Beds) {
   return new URLSearchParams({
+    ...(s.mat ? { mat: [s.mat.x, s.mat.y, s.mat.w, s.mat.d].join(",") } : {}),
     ...(s.finderAccess ? { finderAccess: s.finderAccess } : {}),
     a: bedKey(s.a),
     b: bedKey(s.b),
@@ -169,6 +173,26 @@ export function readBeds(q: URLSearchParams): Beds | null {
     return null;
   const room = readBedroom(q);
   if (!room) return null;
+  let mat: Rect | undefined;
+  if (q.has("mat")) {
+    const fields = q.get("mat")!.split(",");
+    if (
+      q.getAll("mat").length !== 1 ||
+      fields.length !== 4 ||
+      fields.some((v) => !/^\d{1,5}(?:\.\d{1,4})?$/.test(v))
+    )
+      return null;
+    const [x, y, w, d] = fields.map(Number);
+    const size = roomSize(room);
+    if (
+      w < 200 ||
+      d < 200 ||
+      x + w > size.width + 1e-7 ||
+      y + d > size.depth + 1e-7
+    )
+      return null;
+    mat = { x, y, w, d };
+  }
   const defaultParams = new URLSearchParams(bedQuery(initialBeds));
   for (const key of defaultParams.keys())
     if (q.getAll(key).length > 1) return null;
@@ -200,6 +224,7 @@ export function readBeds(q: URLSearchParams): Beds | null {
     view,
     room,
     sleepers: sleepers === "1" ? 1 : 2,
+    ...(mat ? { mat } : {}),
     ...(access ? { finderAccess: access } : {}),
     height: +height,
     pet: pet === "1",

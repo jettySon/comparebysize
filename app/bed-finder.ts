@@ -49,6 +49,7 @@ export function fromComparison(state: Beds): Finder {
 export function finderQuery({ state, all, market }: Finder) {
   const q = new URLSearchParams(bedQuery({ ...state, view: "room" }));
   q.delete("finderAccess");
+  q.delete("mat");
   q.set("market", market);
   q.set("access", all ? "all" : "edge");
   return q.toString();

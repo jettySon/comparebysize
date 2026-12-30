@@ -93,3 +93,10 @@ export const ppiPath = "/monitor-ppi-calculator";
 export const heightPath = "/height-comparison";
 export const finderPath = "/bed-size-finder";
 export const tirePath = "/tire-size-comparison";
+export const rugPath = "/rug-size-calculator";
+export const rugPaths = [
+  rugPath,
+  "/rug-size-for-queen-bed",
+  "/rug-size-for-king-bed",
+  "/living-room-rug-size",
+];

@@ -26,7 +26,7 @@ export function Field({
       {label} ({unit})
       <input
         key={display + unit}
-        aria-label={label + " in " + unit}
+        aria-label={label + " in " + (unit === "in" ? "inches" : unit)}
         defaultValue={display}
         inputMode={min < 0 ? "text" : "decimal"}
         aria-invalid={!!error}
